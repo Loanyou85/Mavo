@@ -86,7 +86,7 @@ export function LoginForm({ next, defaultEmail = "", linkError = false }: { next
           <p className="text-lg font-semibold">📬 Regarde ta boîte mail</p>
           {viaCode ? (
             <p className="mt-1 text-[15px] text-muted">
-              On a envoyé un code à 6 chiffres à <strong className="text-ink">{email}</strong>. Entre-le ci-dessous. Pense à
+              On a envoyé un code de connexion à <strong className="text-ink">{email}</strong>. Entre-le ci-dessous. Pense à
               vérifier les indésirables.
             </p>
           ) : (
