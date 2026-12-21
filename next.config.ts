@@ -18,7 +18,6 @@ const nextConfig: NextConfig = {
     "/api/audits/[id]/relancer": CHROMIUM_FILES,
     "/api/webhooks/stripe": CHROMIUM_FILES,
     "/api/admin/audits/[id]/analyze": CHROMIUM_FILES,
-    "/api/test-rendu": CHROMIUM_FILES,
   },
   images: { formats: ["image/avif", "image/webp"] },
   async headers() {
