@@ -16,6 +16,7 @@ import { TrackOnMount } from "@/components/TrackOnMount";
 import { FunnelBars } from "@/components/FunnelBars";
 import { UrlForm } from "@/components/UrlForm";
 import { AnalysisProgress } from "@/components/AnalysisProgress";
+import { RetryAnalysis } from "@/components/RetryAnalysis";
 import { ANALYSIS_TIMEOUT_MS, DIAGNOSTIC_ERROR_PREFIX, autoAnalysisEnabled } from "@/lib/analysis/run";
 import { OFFERS } from "@/lib/constants";
 
@@ -62,10 +63,9 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
   // ---------- Audit en attente ----------
   if (!done) {
     if (!isOwner) notFound();
+    const startedAt = audit.analysis_started_at ?? audit.created_at;
     const analysing =
-      autoAnalysisEnabled() &&
-      !audit.analysis_error &&
-      Date.now() - new Date(audit.created_at).getTime() < ANALYSIS_TIMEOUT_MS;
+      autoAnalysisEnabled() && !audit.analysis_error && Date.now() - new Date(startedAt).getTime() < ANALYSIS_TIMEOUT_MS;
 
     if (analysing) {
       return (
@@ -78,9 +78,42 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
               s&apos;affichent ici dans moins d&apos;une minute.
             </p>
             <div className="mt-7">
-              <AnalysisProgress startedAt={audit.created_at} withScreens={Boolean(process.env.SCREENSHOT_API_URL)} />
+              <AnalysisProgress startedAt={startedAt} withScreens />
             </div>
           </div>
+        </section>
+      );
+    }
+
+    // Analyse ratée (ou trop longue) : tout se règle sur la page, jamais par e-mail.
+    if (autoAnalysisEnabled()) {
+      const lienRefuse = /Adresse refusée|Protocole refusé|Port refusé|ENOTFOUND|getaddrinfo/i.test(audit.analysis_error ?? "");
+      return (
+        <section className="container-page max-w-2xl py-12 sm:py-16">
+          <p className="eyebrow">Audit · {host}</p>
+          <div className="card mt-4 p-6 sm:p-8">
+            <span aria-hidden="true" className="text-3xl">🔄</span>
+            <h1 className="mt-3 text-[28px] leading-tight sm:text-[34px]">
+              {lienRefuse ? "On n'arrive pas à ouvrir ce lien." : "L'analyse a pris plus de temps que prévu."}
+            </h1>
+            <p className="mt-3 text-muted">
+              {lienRefuse
+                ? `Vérifie que ${host} s'ouvre bien dans ton navigateur, puis relance l'analyse. Si le lien est faux, refais l'audit avec la bonne adresse.`
+                : "Ton site a mis trop de temps à répondre. Relance l'analyse : ton résultat s'affichera ici, sur cette page, dans environ une minute."}
+            </p>
+            <div className="mt-6 flex flex-wrap items-start gap-3">
+              <RetryAnalysis auditId={audit.id} accessKey={key ?? undefined} />
+              <Link href="/audit" className="btn-secondary">
+                Refaire l&apos;audit avec un autre lien
+              </Link>
+            </div>
+          </div>
+          {access === "admin" && (
+            <p className="mt-4 text-sm">
+              Erreur : {audit.analysis_error ?? "délai dépassé"} ·{" "}
+              <Link className="link" href={`/admin/audits/${audit.id}`}>Remplir ce résultat (admin)</Link>
+            </p>
+          )}
         </section>
       );
     }
@@ -264,7 +297,9 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
-    const start = (pay?.created_at as string | undefined) ?? audit.completed_at ?? audit.created_at;
+    const paidAt = (pay?.created_at as string | undefined) ?? audit.completed_at ?? audit.created_at;
+    const retryAt = audit.analysis_started_at;
+    const start = retryAt && new Date(retryAt) > new Date(paidAt) ? retryAt : paidAt;
     if (Date.now() - new Date(start).getTime() < 6 * 60_000) diagStartedAt = start;
   }
   const hasNumbers = [audit.visits, audit.signups, audit.checkouts, audit.sales].some((v) => v !== null);
@@ -382,8 +417,13 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
           <h2 className="mt-2 text-xl">Diagnostic complet : {offert ? "inclus dans ton accès offert" : "paiement reçu"}</h2>
           <p className="mt-2 text-muted">
             On prépare ton analyse d&apos;entonnoir, ton plan d&apos;action et le prompt complet.
-            {" On le termine à la main : il s'affiche ici, sur cette page, sous 24\u00a0h."}
+            {" La rédaction a pris plus de temps que prévu : relance-la, il s'affichera ici dans une à deux minutes."}
           </p>
+          {autoAnalysisEnabled() && (
+            <div className="mt-5">
+              <RetryAnalysis auditId={audit.id} accessKey={key ?? undefined} label="Relancer le diagnostic" />
+            </div>
+          )}
         </section>
       ) : (
         <section className="mt-16" aria-labelledby="suite">

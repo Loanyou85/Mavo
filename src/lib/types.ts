@@ -32,6 +32,8 @@ export type Audit = {
   result_emailed_at: string | null;
   /** Audit express payé (2,99 €) : verdict et mini-prompt visibles. */
   express_paid: boolean;
+  /** Début de la dernière analyse automatique (création ou relance). */
+  analysis_started_at?: string | null;
   paid: boolean;
   diagnostic_status: "aucun" | "en_attente" | "livre";
   leakiest_step: string | null;

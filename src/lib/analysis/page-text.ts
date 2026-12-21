@@ -22,7 +22,7 @@ const MAX_BYTES = 2_000_000;
 const MAX_CHARS = 40_000;
 
 /** Refuse les adresses internes (protection SSRF : l'URL vient d'un visiteur). */
-function isPrivateAddress(ip: string): boolean {
+export function isPrivateAddress(ip: string): boolean {
   const v = ip.toLowerCase();
   if (v.startsWith("::ffff:")) return isPrivateAddress(v.slice(7));
   if (isIP(v) === 4) {
@@ -40,7 +40,7 @@ function isPrivateAddress(ip: string): boolean {
   return v === "::" || v === "::1" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe80");
 }
 
-async function assertPublicHost(u: URL) {
+export async function assertPublicHost(u: URL) {
   if (!["http:", "https:"].includes(u.protocol)) throw new Error("Protocole refusé.");
   if (u.port && !["80", "443"].includes(u.port)) throw new Error("Port refusé.");
   const host = u.hostname.replace(/^\[|\]$/g, "");

@@ -65,6 +65,8 @@ create table if not exists public.audits (
 -- Outil facultatif et liste des outils : remise à jour si la table existait déjà (script rejouable).
 alter table public.audits alter column tool drop not null;
 alter table public.audits add column if not exists analysis_error text;
+-- Début de la dernière analyse (création ou relance) : sert à afficher la progression.
+alter table public.audits add column if not exists analysis_started_at timestamptz;
 
 -- Audit express payant (2,99 €) : verdict et mini-prompt débloqués après paiement.
 -- À l'ajout de la colonne, les audits déjà faits (gratuits à l'époque) restent visibles.

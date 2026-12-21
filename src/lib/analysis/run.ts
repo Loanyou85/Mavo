@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/supabase/admin";
 import { captureSite, type Capture } from "@/lib/analysis/screenshots";
 import { readPage, type PageText } from "@/lib/analysis/page-text";
+import { renderSite } from "@/lib/analysis/browser";
 import { analyzeWithClaude, diagnoseWithClaude, type AiAudit } from "@/lib/analysis/analyze";
 import { auditLink, diagnosticEmail, resultEmail, sendEmail } from "@/lib/email";
 import type { Audit } from "@/lib/types";
@@ -15,25 +16,39 @@ export function autoAnalysisEnabled(): boolean {
 }
 
 /** Au-delà, la page de résultat arrête d'attendre et passe au relais manuel. */
-export const ANALYSIS_TIMEOUT_MS = 4 * 60_000;
+export const ANALYSIS_TIMEOUT_MS = 5 * 60_000;
 
-/** Captures (si un service est configuré) + texte de la page, en parallèle. */
+/**
+ * Ce que l'IA analyse, en parallèle :
+ * - le site ouvert dans un vrai navigateur (texte affiché + captures mobile et ordinateur),
+ *   indispensable pour les sites construits en JavaScript (Lovable, Bolt, v0…) ;
+ * - le HTML brut, en secours si le navigateur échoue ;
+ * - un service de captures externe, seulement s'il est configuré et que le navigateur n'a rien donné.
+ */
 export async function collectInputs(url: string): Promise<{ captures: Capture[]; page: PageText | null; notes: string[] }> {
   const notes: string[] = [];
-  const [shots, page] = await Promise.all([
-    process.env.SCREENSHOT_API_URL
-      ? captureSite(url).catch((e: Error) => {
-          notes.push(`captures : ${e.message}`);
-          return [] as Capture[];
-        })
-      : Promise.resolve([] as Capture[]),
+  const [rendered, raw] = await Promise.all([
+    renderSite(url).catch((e: Error) => {
+      notes.push(`navigateur : ${e.message}`);
+      return null;
+    }),
     readPage(url).catch((e: Error) => {
       notes.push(`lecture de la page : ${e.message}`);
       return null;
     }),
   ]);
-  if (page?.thin) notes.push("page presque vide sans JavaScript (site rendu côté navigateur)");
-  return { captures: shots, page, notes };
+
+  let captures = rendered?.captures ?? [];
+  if (!captures.length && process.env.SCREENSHOT_API_URL) {
+    captures = await captureSite(url).catch((e: Error) => {
+      notes.push(`captures : ${e.message}`);
+      return [] as Capture[];
+    });
+  }
+  // Le texte du navigateur (page réellement affichée) passe avant le HTML brut.
+  const page = rendered && !rendered.page.thin ? rendered.page : raw && !raw.thin ? raw : (rendered?.page ?? raw);
+  if (page?.thin) notes.push("page presque vide (même dans le navigateur)");
+  return { captures, page, notes };
 }
 
 export async function analyzeAudit(a: Audit): Promise<AiAudit> {
@@ -63,7 +78,12 @@ export async function runAutoAnalysis(id: string): Promise<void> {
   if (a.status === "termine") return;
 
   try {
-    const r = await analyzeAudit(a);
+    // Deux essais : un site lent ou une erreur passagère ne doit pas bloquer le client.
+    const r = await analyzeAudit(a).catch(async (e: Error) => {
+      console.warn(`Analyse automatique ${id} : 1er essai raté, nouvel essai`, e.message);
+      await new Promise((res) => setTimeout(res, 2000));
+      return analyzeAudit(a);
+    });
     const { error } = await db()
       .from("audits")
       .update({
@@ -110,18 +130,26 @@ export async function runAutoDiagnostic(id: string): Promise<void> {
   if (a.diagnostic_status !== "en_attente") return;
 
   try {
-    const { captures, page, notes } = await collectInputs(a.url);
-    if (!captures.length && (!page || page.thin)) {
-      throw new Error(`Impossible de lire le site (${notes.join(" ; ") || "aucune source"}).`);
-    }
-    const d = await diagnoseWithClaude({
-      url: a.url,
-      target: a.target,
-      offerPrice: a.offer_price,
-      numbers: { visits: a.visits, signups: a.signups, checkouts: a.checkouts, sales: a.sales, adBudget: a.ad_budget },
-      captures,
-      page,
-      audit: { score: a.score, problems: a.problems ?? [] },
+    const attempt = async () => {
+      const { captures, page, notes } = await collectInputs(a.url);
+      if (!captures.length && (!page || page.thin)) {
+        throw new Error(`Impossible de lire le site (${notes.join(" ; ") || "aucune source"}).`);
+      }
+      return diagnoseWithClaude({
+        url: a.url,
+        target: a.target,
+        offerPrice: a.offer_price,
+        numbers: { visits: a.visits, signups: a.signups, checkouts: a.checkouts, sales: a.sales, adBudget: a.ad_budget },
+        captures,
+        page,
+        audit: { score: a.score, problems: a.problems ?? [] },
+      });
+    };
+    // Deux essais, comme pour l'audit.
+    const d = await attempt().catch(async (e: Error) => {
+      console.warn(`Diagnostic automatique ${id} : 1er essai raté, nouvel essai`, e.message);
+      await new Promise((res) => setTimeout(res, 2000));
+      return attempt();
     });
 
     // Livraison atomique : un seul passage « en_attente » → « livre », même si le webhook arrive deux fois.
