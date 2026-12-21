@@ -28,10 +28,10 @@ export function UrlForm({ inverted = false }: { inverted?: boolean }) {
   return (
     <form onSubmit={onSubmit} noValidate className="w-full">
       <div
-        className={`rounded-2xl border bg-white p-2 transition-colors focus-within:border-accent ${
+        className={`rounded-2xl border p-2 transition-colors focus-within:border-accent ${
           inverted
-            ? "border-white/40 shadow-[0_20px_40px_-20px_rgba(10,40,80,0.55)]"
-            : "border-line shadow-[0_1px_2px_rgba(15,15,15,0.04),0_12px_32px_-16px_rgba(15,15,15,0.18)]"
+            ? "border-white/50 bg-white/[0.88] shadow-[0_20px_40px_-20px_rgba(10,40,80,0.55)] backdrop-blur-md"
+            : "border-line bg-white shadow-[0_1px_2px_rgba(15,15,15,0.04),0_12px_32px_-16px_rgba(15,15,15,0.18)]"
         }`}
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -58,7 +58,7 @@ export function UrlForm({ inverted = false }: { inverted?: boolean }) {
               }}
               aria-invalid={Boolean(error)}
               aria-describedby={error ? `${id}-err` : undefined}
-              className="min-h-12 w-full min-w-0 bg-transparent text-[17px] font-medium text-ink placeholder:text-[#767676] focus:outline-none"
+              className={`min-h-12 w-full min-w-0 bg-transparent text-[17px] font-medium text-ink focus:outline-none ${inverted ? "placeholder:text-[#5b5f66]" : "placeholder:text-[#767676]"}`}
             />
           </div>
           <button type="submit" className="btn-primary min-h-12 shrink-0 rounded-xl px-6 text-base">

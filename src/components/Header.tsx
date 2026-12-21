@@ -46,10 +46,10 @@ export function Header() {
     <header className="sticky inset-x-0 top-0 z-40 pt-3 sm:pt-4">
       <div className="container-wide">
         <div
-          className={`rounded-2xl border backdrop-blur-md transition-colors duration-300 ${
+          className={`rounded-2xl border backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 ${
             dark
-              ? "border-white/12 bg-white/[0.04] text-white"
-              : "border-line/80 bg-white/90 text-ink shadow-[0_1px_2px_rgba(15,15,15,0.04),0_8px_24px_-12px_rgba(15,15,15,0.08)]"
+              ? "border-white/25 bg-white/[0.11] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_30px_-12px_rgba(0,0,0,0.5)]"
+              : "border-line bg-white/75 text-ink shadow-[0_1px_2px_rgba(15,15,15,0.04),0_8px_24px_-12px_rgba(15,15,15,0.10)]"
           }`}
         >
           <div className="flex h-16 items-center justify-between gap-4 pl-4 pr-2.5 sm:pl-6 sm:pr-3">
@@ -68,11 +68,8 @@ export function Header() {
             </nav>
 
             <div className="flex items-center gap-2">
-              <Link href="/connexion" className={`btn hidden min-h-10 rounded-xl border px-4 text-sm sm:inline-flex ${dark ? "border-white bg-white text-ink hover:bg-white/90" : "border-line bg-white text-ink hover:bg-block"}`}>
+              <Link href="/connexion" className={`btn min-h-10 rounded-xl border px-4 text-sm ${dark ? "border-white bg-white text-ink hover:bg-white/90" : "border-line bg-white text-ink hover:bg-block"}`}>
                 Se connecter
-              </Link>
-              <Link href="/audit" className="btn-primary min-h-10 rounded-xl px-4 text-sm">
-                Audit gratuit
               </Link>
               <button
                 type="button"
@@ -99,11 +96,6 @@ export function Header() {
                     </Link>
                   </li>
                 ))}
-                <li className="sm:hidden">
-                  <Link href="/connexion" className={`block rounded-lg px-3 py-2.5 ${dark ? "text-white/85 hover:bg-white/10" : "text-ink hover:bg-block"}`}>
-                    Se connecter
-                  </Link>
-                </li>
               </ul>
             </nav>
           )}
