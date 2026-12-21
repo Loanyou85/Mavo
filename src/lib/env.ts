@@ -11,7 +11,15 @@ function required(name: string, value: string | undefined): string {
   return value;
 }
 
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+/**
+ * URL publique du site. Sur Vercel, si NEXT_PUBLIC_SITE_URL n'est pas définie,
+ * on prend le domaine de production fourni automatiquement par Vercel.
+ */
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
+  "http://localhost:3000"
+).replace(/\/$/, "");
 
 export const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
 
@@ -27,7 +35,8 @@ export function supabaseAnonKey() {
 }
 
 export function supabaseServiceKey() {
-  return required("SUPABASE_SERVICE_ROLE_KEY", process.env.SUPABASE_SERVICE_ROLE_KEY);
+  // L'intégration Supabase de Vercel pose SUPABASE_SERVICE_ROLE_KEY (ou SUPABASE_SECRET_KEY selon la version).
+  return required("SUPABASE_SERVICE_ROLE_KEY", process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY);
 }
 
 export function stripeSecretKey() {
