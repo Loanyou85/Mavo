@@ -19,7 +19,7 @@ export default function MentionsLegales() {
           <br />
           TVA non applicable, article 293 B du Code général des impôts
           <br />
-          Contact : <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a>
+          Contact : <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a> · Téléphone : <a href="tel:+33780110595">07 80 11 05 95</a>
         </p>
       </section>
       <section>

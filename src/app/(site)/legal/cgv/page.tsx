@@ -8,7 +8,7 @@ export default function Cgv() {
     <LegalPage title="Conditions générales de vente" updated="21 décembre 2026">
       <p>
         Ces conditions encadrent les services vendus sur maavo.io par Loan You EI, entrepreneur individuel (micro-entreprise),
-        SIRET 134 151 075 00014, 1 impasse des Noisetiers, 85640 Mouchamps, France, contact : <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a>.
+        SIRET 134 151 075 00014, 1 impasse des Noisetiers, 85640 Mouchamps, France, contact : <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a>, 07 80 11 05 95.
       </p>
       <section>
         <h2>1. Services</h2>
