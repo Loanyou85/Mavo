@@ -4,7 +4,7 @@ import { captureSite, type Capture } from "@/lib/analysis/screenshots";
 import { readPage, type PageText } from "@/lib/analysis/page-text";
 import { renderSite } from "@/lib/analysis/browser";
 import { analyzeWithClaude, diagnoseWithClaude, type AiAudit } from "@/lib/analysis/analyze";
-import { auditLink, diagnosticEmail, resultEmail, sendEmail } from "@/lib/email";
+import { auditLink, diagnosticEmail, resultEmail, resultEmailsEnabled, sendEmail } from "@/lib/email";
 import type { Audit } from "@/lib/types";
 
 /**
@@ -105,7 +105,7 @@ export async function runAutoAnalysis(id: string): Promise<void> {
 
     // Le rapport est déjà à l'écran ; l'e-mail sert seulement à le retrouver plus tard.
     const mail = resultEmail(a.url, auditLink(id, a.access_token));
-    if (await sendEmail(a.email, mail.subject, mail.text).catch(() => false)) {
+    if (resultEmailsEnabled() && (await sendEmail(a.email, mail.subject, mail.text).catch(() => false))) {
       await db().from("audits").update({ result_emailed_at: new Date().toISOString() }).eq("id", id);
     }
   } catch (e) {
@@ -176,7 +176,7 @@ export async function runAutoDiagnostic(id: string): Promise<void> {
       .insert(d.action_plan.map((x) => ({ email: a.email.toLowerCase(), audit_id: id, week_of: today, title: x.titre, why: x.pourquoi || null, prompt: x.prompt })));
 
     const mail = diagnosticEmail(a.url, auditLink(id, a.access_token));
-    await sendEmail(a.email, mail.subject, mail.text).catch(() => false);
+    if (resultEmailsEnabled()) await sendEmail(a.email, mail.subject, mail.text).catch(() => false);
   } catch (e) {
     const message = (DIAGNOSTIC_ERROR_PREFIX + (e as Error).message).slice(0, 500);
     console.error(`Diagnostic automatique ${id}`, message);

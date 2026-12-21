@@ -16,6 +16,8 @@ type Consent = "accepte" | "refuse";
 
 const TIKTOK = process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID;
 const META = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+/** Sans pixel publicitaire configuré, le site ne dépose aucun cookie soumis à consentement : pas de bandeau. */
+const HAS_PIXELS = Boolean((TIKTOK && /^[A-Z0-9]+$/i.test(TIKTOK)) || (META && /^[0-9]+$/.test(META)));
 
 function loadPixels() {
   const w = window as unknown as Record<string, unknown>;
@@ -41,6 +43,7 @@ export function CookieBanner() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    if (!HAS_PIXELS) return;
     let stored: string | null = null;
     try {
       stored = localStorage.getItem(KEY);
@@ -94,6 +97,7 @@ export function CookieBanner() {
 }
 
 export function CookieSettingsLink({ className }: { className?: string }) {
+  if (!HAS_PIXELS) return null;
   return (
     <button type="button" className={className} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
       Gérer les cookies

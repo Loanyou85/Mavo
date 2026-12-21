@@ -8,14 +8,34 @@ import { siteUrl } from "@/lib/env";
  */
 export async function sendEmail(to: string, subject: string, text: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
-  if (!key || !from) return false;
+  const from = process.env.EMAIL_FROM || "Maavo <connexion@maavo.io>";
+  if (!key) return false;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from, to, subject, text }),
   });
   return res.ok;
+}
+
+/** Le code de connexion part par Resend si une clé est configurée (sinon : e-mail par défaut de Supabase). */
+export const canSendEmail = () => Boolean(process.env.RESEND_API_KEY);
+
+/**
+ * Les résultats s'affichent sur le site, jamais uniquement par e-mail.
+ * Les e-mails « ton audit est prêt » ne partent que si EMAIL_RESULTATS=1.
+ */
+export const resultEmailsEnabled = () => process.env.EMAIL_RESULTATS === "1";
+
+export function loginCodeEmail(code: string, link: string) {
+  return {
+    subject: `${code} est ton code de connexion Maavo`,
+    text:
+      `Bonjour,\n\nTon code de connexion Maavo : ${code}\n\n` +
+      `Entre-le sur la page de connexion. Il est valable 1 heure.\n\n` +
+      `Ou clique sur ce lien pour te connecter directement :\n${link}\n\n` +
+      `Si tu n'as rien demandé, ignore cet e-mail.\n\n— Maavo`,
+  };
 }
 
 export function auditLink(id: string, token: string) {

@@ -92,7 +92,7 @@ Et dans les pages légales (`src/app/(site)/legal/…`), tous les champs surlign
 
 ## 6. Fonctionnement
 
-**Résultat sur le site** : après les 4 questions, le visiteur arrive sur `/audit/resultat/:id`. Le rapport s'affiche **sur cette page** ; l'e-mail sert seulement à le retrouver plus tard (envoyé si `RESEND_API_KEY` est défini).
+**Résultat sur le site** : après les 4 questions, le visiteur arrive sur `/audit/resultat/:id`. Le rapport s'affiche **sur cette page** ; aucun résultat n'est envoyé par e-mail (sauf `EMAIL_RESULTATS=1`). `RESEND_API_KEY` sert au code de connexion, envoyé par Maavo depuis `connexion@maavo.io`.
 
 **Analyse automatique** (active dès que `ANTHROPIC_API_KEY` est posée ; `NEXT_PUBLIC_ANALYSE_AUTO=0` la coupe) : dès l'envoi du formulaire, `src/lib/analysis/` lit la page du client (textes, titres, boutons, prix) et, si `SCREENSHOT_API_URL` est défini, prend 3 captures (mobile et ordinateur). Claude renvoie un JSON validé (score, sous-notes, 3 problèmes, mini-prompt) et le résultat est **publié tout de suite** : la page se met à jour seule, en général en moins d'une minute. Sans captures, les sites rendus entièrement en JavaScript (Lovable, Bolt, v0…) ne sont pas lisibles : configure un service de captures (ScreenshotOne, Urlbox, ApiFlash…) pour les couvrir.
 

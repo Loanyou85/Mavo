@@ -9,6 +9,7 @@ export function LoginForm({ next, defaultEmail = "", linkError = false }: { next
   const router = useRouter();
   const [email, setEmail] = useState(defaultEmail);
   const [sent, setSent] = useState(false);
+  const [viaCode, setViaCode] = useState(false);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(linkError ? "Ce lien a expiré ou a déjà servi. Demande un nouveau lien." : null);
@@ -21,6 +22,25 @@ export function LoginForm({ next, defaultEmail = "", linkError = false }: { next
     }
     setBusy(true);
     setError(null);
+
+    // 1. Code envoyé par Maavo (Resend). 2. Sinon, envoi par défaut de Supabase.
+    const res = await fetch("/api/auth/code", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim().toLowerCase(), next }),
+    }).catch(() => null);
+    if (res && res.status !== 501) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      setBusy(false);
+      if (!res.ok) {
+        setError(data.error || "Impossible d'envoyer le code pour le moment. Réessaie dans un instant.");
+        return;
+      }
+      setViaCode(true);
+      setSent(true);
+      return;
+    }
+
     const { error } = await supabaseBrowser().auth.signInWithOtp({
       email: email.trim().toLowerCase(),
       options: {
@@ -64,14 +84,21 @@ export function LoginForm({ next, defaultEmail = "", linkError = false }: { next
       <div>
         <div className="block-soft p-5" role="status">
           <p className="text-lg font-semibold">📬 Regarde ta boîte mail</p>
-          <p className="mt-1 text-[15px] text-muted">
-            On a envoyé un lien de connexion à <strong className="text-ink">{email}</strong>. Clique dessus depuis ce téléphone
-            ou cet ordinateur. Pense à vérifier les indésirables.
-          </p>
+          {viaCode ? (
+            <p className="mt-1 text-[15px] text-muted">
+              On a envoyé un code à 6 chiffres à <strong className="text-ink">{email}</strong>. Entre-le ci-dessous. Pense à
+              vérifier les indésirables.
+            </p>
+          ) : (
+            <p className="mt-1 text-[15px] text-muted">
+              On a envoyé un lien de connexion à <strong className="text-ink">{email}</strong>. Clique dessus depuis ce
+              téléphone ou cet ordinateur. Pense à vérifier les indésirables.
+            </p>
+          )}
         </div>
         <form onSubmit={verifyCode} className="mt-6" noValidate>
           <label htmlFor="code" className="label">
-            Ou entre le code reçu dans l&apos;e-mail
+            {viaCode ? "Code reçu par e-mail" : "Ou entre le code reçu dans l'e-mail"}
           </label>
           <div className="flex gap-2">
             <input

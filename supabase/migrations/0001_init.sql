@@ -264,3 +264,16 @@ alter table public.app_settings   enable row level security;
 
 -- Purge des événements anonymes de plus de 13 mois (à planifier si pg_cron est activé) :
 -- select cron.schedule('purge-events', '0 3 * * *', $$delete from public.events where created_at < now() - interval '13 months'$$);
+
+-- ---------------------------------------------------------------------------
+-- auth_requests : demandes de code de connexion (limite anti-abus), écrites par le serveur
+-- ---------------------------------------------------------------------------
+create table if not exists public.auth_requests (
+  id         bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  email      text not null,
+  ip         text
+);
+create index if not exists auth_requests_email_idx on public.auth_requests (email, created_at desc);
+create index if not exists auth_requests_ip_idx on public.auth_requests (ip, created_at desc);
+alter table public.auth_requests enable row level security;
