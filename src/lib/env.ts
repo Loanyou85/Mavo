@@ -57,4 +57,16 @@ export function adminEmails(): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Accès complet offert (suivi + diagnostic, sans paiement) : les e-mails admin
+ * et ceux de ACCES_OFFERT_EMAILS (séparés par des virgules).
+ */
+export function hasFreeAccess(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const list = [...adminEmails(), ...(process.env.ACCES_OFFERT_EMAILS || "").split(",")]
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return list.includes(email.trim().toLowerCase());
+}
+
 export const isProduction = process.env.NODE_ENV === "production";

@@ -77,6 +77,8 @@ export type Subscription = {
   cancel_at_period_end: boolean;
   canceled_at: string | null;
   created_at: string;
+  /** Accès offert (pas d'abonnement Stripe derrière). */
+  offert?: boolean;
 };
 
 export type Payment = {

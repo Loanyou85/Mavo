@@ -4,6 +4,7 @@ import { isToolId } from "@/lib/constants";
 import { isValidEmail, normalizeUrl, optionalAmount, optionalInt } from "@/lib/validation";
 import { auditCookieName } from "@/lib/audit-access";
 import { getUser } from "@/lib/auth";
+import { hasFreeAccess } from "@/lib/env";
 import { autoAnalysisEnabled, runAutoAnalysis } from "@/lib/analysis/run";
 
 // L'analyse automatique tourne après la réponse, dans la même fonction : on lui laisse le temps.
@@ -37,6 +38,8 @@ export async function POST(req: Request) {
   if (errors.length) return NextResponse.json({ error: errors.join(" ") }, { status: 400 });
 
   const user = await getUser();
+  // Accès offert : le diagnostic complet est inclus d'office (il apparaît dans la file de l'admin).
+  const offert = hasFreeAccess(user?.email ?? email);
 
   const { data, error } = await db()
     .from("audits")
@@ -53,6 +56,7 @@ export async function POST(req: Request) {
       email: user?.email ?? email,
       marketing_opt_in: body.marketing_opt_in === true,
       status: "en_attente",
+      ...(offert ? { paid: true, diagnostic_status: "en_attente" } : {}),
     })
     .select("id, access_token")
     .single();

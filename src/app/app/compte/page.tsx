@@ -54,7 +54,11 @@ export default async function Compte(props: PageProps<"/app/compte">) {
 
       <section aria-labelledby="abo" className="card p-5 sm:p-6">
         <h2 id="abo" className="text-lg">💳 Abonnement</h2>
-        {sub ? (
+        {sub?.offert ? (
+          <p className="mt-3 text-[15px]">
+            <strong>Accès complet offert</strong> : suivi et diagnostic inclus, sans paiement ni date de fin.
+          </p>
+        ) : sub ? (
           <div className="mt-3 space-y-1 text-[15px]">
             <p>
               Suivi {sub.interval === "year" ? "annuel" : "mensuel"} · {formatEuros(sub.amount)}/{sub.interval === "year" ? "an" : "mois"} ·{" "}

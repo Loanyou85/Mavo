@@ -5,7 +5,7 @@ import { db } from "@/lib/supabase/admin";
 import { auditAccess } from "@/lib/audit-access";
 import { finalizePrompt } from "@/lib/prompts";
 import { displayHost } from "@/lib/validation";
-import { siteUrl } from "@/lib/env";
+import { hasFreeAccess, siteUrl } from "@/lib/env";
 import type { Audit } from "@/lib/types";
 import { ScoreRing, SubScores } from "@/components/ScoreRing";
 import { ToolPicker, ToolPrompt } from "@/components/ToolPrompt";
@@ -160,7 +160,8 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
   // ---------- Vue propriétaire ----------
   const miniPrompt = finalizePrompt(audit.mini_prompt);
   const diagDelivered = audit.diagnostic_status === "livre";
-  const diagPending = audit.diagnostic_status === "en_attente";
+  const offert = hasFreeAccess(audit.email);
+  const diagPending = audit.diagnostic_status === "en_attente" || (offert && !diagDelivered);
   const hasNumbers = [audit.visits, audit.signups, audit.checkouts, audit.sales].some((v) => v !== null);
 
   return (
@@ -252,7 +253,7 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
       ) : diagPending ? (
         <section className="card mt-14 p-6" aria-live="polite">
           <span aria-hidden="true" className="text-2xl">✅</span>
-          <h2 className="mt-2 text-xl">Diagnostic complet : paiement reçu</h2>
+          <h2 className="mt-2 text-xl">Diagnostic complet : {offert ? "inclus dans ton accès offert" : "paiement reçu"}</h2>
           <p className="mt-2 text-muted">
             On prépare ton analyse d&apos;entonnoir, ton plan d&apos;action et le prompt complet.
             {site.delaiDiagnostic ? ` Ils s'affichent ici, sur cette page, sous ${site.delaiDiagnostic}.` : " Ils s'affichent ici, sur cette page, dès qu'ils sont prêts."}
