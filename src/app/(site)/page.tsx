@@ -10,6 +10,9 @@ import { Faq } from "@/components/Faq";
 import { Placeholder } from "@/components/Placeholder";
 import { TrackOnMount } from "@/components/TrackOnMount";
 import { PROMPT_FOOTER } from "@/lib/prompts";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 import { delaiResultat, site } from "@/content/site";
 
 /** Outils où le prompt se colle tel quel (affichés sous le bandeau). */
