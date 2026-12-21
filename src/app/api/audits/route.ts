@@ -1,0 +1,70 @@
+import { NextResponse } from "next/server";
+import { db } from "@/lib/supabase/admin";
+import { TOOL_IDS, type ToolId } from "@/lib/constants";
+import { isValidEmail, normalizeUrl, optionalAmount, optionalInt } from "@/lib/validation";
+import { auditCookieName } from "@/lib/audit-access";
+import { getUser } from "@/lib/auth";
+
+export async function POST(req: Request) {
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
+  }
+
+  // Pot de miel anti-robots : champ invisible qui doit rester vide.
+  if (typeof body.website === "string" && body.website.length > 0) {
+    return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
+  }
+
+  const url = normalizeUrl(String(body.url ?? ""));
+  const tool = String(body.tool ?? "") as ToolId;
+  const target = String(body.target ?? "").trim().slice(0, 300);
+  const offerPrice = String(body.offer_price ?? "").trim().slice(0, 100);
+  const email = String(body.email ?? "").trim().toLowerCase();
+
+  const errors: string[] = [];
+  if (!url) errors.push("Le lien du site n'est pas valide.");
+  if (!TOOL_IDS.includes(tool)) errors.push("Choisis l'outil utilisé.");
+  if (target.length < 3) errors.push("Décris ta cible en une phrase.");
+  if (!offerPrice) errors.push("Indique le prix de ton offre.");
+  if (!isValidEmail(email)) errors.push("L'adresse e-mail n'est pas valide.");
+  if (errors.length) return NextResponse.json({ error: errors.join(" ") }, { status: 400 });
+
+  const user = await getUser();
+
+  const { data, error } = await db()
+    .from("audits")
+    .insert({
+      url,
+      tool,
+      target,
+      offer_price: offerPrice,
+      visits: optionalInt(body.visits),
+      signups: optionalInt(body.signups),
+      checkouts: optionalInt(body.checkouts),
+      sales: optionalInt(body.sales),
+      ad_budget: optionalAmount(body.ad_budget),
+      email: user?.email ?? email,
+      marketing_opt_in: body.marketing_opt_in === true,
+      status: "en_attente",
+    })
+    .select("id, access_token")
+    .single();
+
+  if (error || !data) {
+    console.error("Création d'audit impossible", error?.message);
+    return NextResponse.json({ error: "Impossible d'enregistrer l'audit. Réessaie dans un instant." }, { status: 500 });
+  }
+
+  const res = NextResponse.json({ id: data.id });
+  res.cookies.set(auditCookieName(data.id), data.access_token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+  });
+  return res;
+}

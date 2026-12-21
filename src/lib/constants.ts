@@ -1,0 +1,67 @@
+export const TOOLS = [
+  { id: "lovable", label: "Lovable" },
+  { id: "cursor", label: "Cursor" },
+  { id: "bolt", label: "Bolt" },
+  { id: "claude_code", label: "Claude Code" },
+  { id: "webflow", label: "Webflow" },
+  { id: "shopify", label: "Shopify" },
+  { id: "wix", label: "Wix" },
+  { id: "autre", label: "Autre" },
+] as const;
+
+export type ToolId = (typeof TOOLS)[number]["id"];
+
+export const TOOL_IDS = TOOLS.map((t) => t.id) as ToolId[];
+
+export function toolLabel(id: string): string {
+  return TOOLS.find((t) => t.id === id)?.label ?? "Autre";
+}
+
+/** Outils sans code : on donne une liste de modifications à faire à la main. */
+export const NO_CODE_TOOLS: ToolId[] = ["webflow", "wix", "shopify"];
+
+export const OFFERS = {
+  express: {
+    id: "express",
+    nom: "Audit express",
+    prix: "Gratuit",
+    detail: "",
+    points: ["Score sur 100", "Les 3 plus gros problèmes", "Un mini-prompt pour corriger le n°1"],
+  },
+  diagnostic: {
+    id: "diagnostic",
+    nom: "Diagnostic complet",
+    prix: "79 €",
+    detail: "une fois",
+    points: [
+      "L'audit express",
+      "Analyse de ton entonnoir",
+      "Plan d'action en 3 corrections",
+      "Le prompt complet (ou la liste de modifications à faire à la main pour Webflow, Wix, Shopify)",
+    ],
+    garantie: "Garantie : remboursé si on ne trouve aucun problème à corriger.",
+  },
+  suivi: {
+    id: "suivi",
+    nom: "Suivi",
+    prix: "24 €",
+    detail: "/mois sans engagement",
+    alternative: "ou 199 €/an",
+    points: [
+      "Le diagnostic complet inclus",
+      "Ton entonnoir mis à jour chaque semaine",
+      "Une nouvelle correction et son prompt chaque semaine",
+      "L'historique de ta progression",
+    ],
+  },
+} as const;
+
+/** Étapes de l'entonnoir d'un client. */
+export const FUNNEL_STEPS = [
+  { key: "visits", label: "Visites" },
+  { key: "signups", label: "Inscriptions" },
+  { key: "checkouts", label: "Écrans de paiement" },
+  { key: "sales", label: "Ventes" },
+] as const;
+
+export type FunnelKey = (typeof FUNNEL_STEPS)[number]["key"];
