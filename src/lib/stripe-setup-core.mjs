@@ -24,6 +24,8 @@ const PRODUCTS = {
   },
   suivi: {
     name: "Suivi Maavo",
+    // Abonnements : Stripe prend le libellé bancaire sur le produit (« … MAAVO » sur le relevé).
+    statement_descriptor: "MAAVO",
     description: "Le diagnostic complet, puis une nouvelle correction et son prompt chaque semaine.",
   },
 };
