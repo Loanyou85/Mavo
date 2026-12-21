@@ -7,11 +7,11 @@ import { auditLink, resultEmail, sendEmail } from "@/lib/email";
 import type { Audit } from "@/lib/types";
 
 /**
- * Analyse automatique active : clé Claude présente et interrupteur NEXT_PUBLIC_ANALYSE_AUTO=1
- * (le même interrupteur affiche « Résultat en moins d'une minute » sur le site).
+ * Analyse automatique active : clé Claude présente, sauf si NEXT_PUBLIC_ANALYSE_AUTO=0
+ * (le même interrupteur affiche « Résultat instantané » sur le site).
  */
 export function autoAnalysisEnabled(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY) && process.env.NEXT_PUBLIC_ANALYSE_AUTO === "1";
+  return Boolean(process.env.ANTHROPIC_API_KEY) && process.env.NEXT_PUBLIC_ANALYSE_AUTO !== "0";
 }
 
 /** Au-delà, la page de résultat arrête d'attendre et passe au relais manuel. */

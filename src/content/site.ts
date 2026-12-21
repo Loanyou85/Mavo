@@ -51,9 +51,9 @@ export const site = {
 };
 
 /**
- * NEXT_PUBLIC_ANALYSE_AUTO=1 (+ ANTHROPIC_API_KEY) : l'audit est analysé automatiquement et
- * s'affiche sur la page de résultat en moins d'une minute ; la promesse s'affiche alors partout.
- * Sinon : l'admin termine l'audit à la main et il s'affiche sur la même page sous 24 h.
+ * Analyse automatique activée par défaut (il faut ANTHROPIC_API_KEY sur Vercel) : l'audit
+ * s'affiche sur la page de résultat dès qu'il est prêt, d'où « Résultat instantané ».
+ * NEXT_PUBLIC_ANALYSE_AUTO=0 la coupe : l'admin termine l'audit à la main (sous 24 h).
  */
-export const analyseAuto = process.env.NEXT_PUBLIC_ANALYSE_AUTO === "1";
-export const delaiResultat = analyseAuto ? "Résultat en moins d'une minute" : "Résultat sous 24\u00a0h";
+export const analyseAuto = process.env.NEXT_PUBLIC_ANALYSE_AUTO !== "0";
+export const delaiResultat = analyseAuto ? "Résultat instantané" : "Résultat sous 24\u00a0h";
