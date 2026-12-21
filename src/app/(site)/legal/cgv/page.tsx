@@ -13,7 +13,7 @@ export default function Cgv() {
       <section>
         <h2>1. Services</h2>
         <ul>
-          <li>Audit express : gratuit. Score sur 100, 3 problèmes, un mini-prompt pour le problème n°1.</li>
+          <li>Audit express : 2,99 €, paiement unique. Score sur 100, 3 problèmes, un mini-prompt pour le problème n°1, affichés dès le paiement.</li>
           <li>
             Diagnostic complet : 79 €, paiement unique. Audit, analyse de l&apos;entonnoir, plan d&apos;action en 3
             corrections et prompt complet (ou liste de modifications à faire à la main pour Webflow, Wix, Shopify). Délai de

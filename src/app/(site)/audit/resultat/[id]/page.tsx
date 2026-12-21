@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/supabase/admin";
+import { stripe } from "@/lib/stripe";
 import { auditAccess } from "@/lib/audit-access";
 import { finalizePrompt } from "@/lib/prompts";
 import { displayHost } from "@/lib/validation";
@@ -47,7 +48,7 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
             Me connecter
           </Link>
           <Link href="/audit" className="btn-secondary">
-            Lancer un audit gratuit
+            Lancer un audit
           </Link>
         </div>
       </section>
@@ -127,7 +128,25 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
   const problems = (audit.problems ?? []).slice(0, 3);
   const publicUrl = `${siteUrl}/audit/resultat/${audit.id}`;
 
+  // ---------- Audit express payant (2,99 €) ----------
+  // Débloqué par le webhook Stripe ; au retour du paiement, on vérifie aussi la session directement
+  // (le webhook peut arriver une seconde après le client).
+  let unlocked = audit.express_paid || audit.paid || hasFreeAccess(audit.email) || access === "admin";
+  const paiement = typeof sp.paiement === "string" ? sp.paiement : null;
+  if (!unlocked && paiement && /^cs_[A-Za-z0-9_]{10,255}$/.test(paiement)) {
+    try {
+      const s = await stripe().checkout.sessions.retrieve(paiement);
+      if (s.payment_status === "paid" && s.metadata?.audit_id === audit.id) {
+        await db().from("audits").update({ express_paid: true }).eq("id", audit.id);
+        unlocked = true;
+      }
+    } catch (e) {
+      console.error("Vérification du paiement de l'audit express", (e as Error).message);
+    }
+  }
+
   // ---------- Vue publique (après « Partager mon score ») ----------
+  if (!isOwner && !unlocked) notFound();
   if (!isOwner) {
     return (
       <section className="container-page max-w-3xl py-12 sm:py-16">
@@ -147,12 +166,86 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
         </ol>
         <div className="mt-12 block-soft p-6 sm:p-8">
           <h2 className="text-2xl">Et ton site, il est à combien ?</h2>
-          <p className="mt-2 text-muted">Audit gratuit, sans carte bancaire.</p>
+          <p className="mt-2 text-muted">Audit express à 2,99 €, résultat en une minute.</p>
           <div className="mt-5">
             <UrlForm />
           </div>
         </div>
       </section>
+    );
+  }
+
+  // ---------- Vue propriétaire, audit pas encore payé : aperçu verrouillé ----------
+  // Rien du vrai résultat n'est envoyé au navigateur (les flous ne cachent que des textes génériques).
+  if (!unlocked) {
+    return (
+      <article className="container-page max-w-3xl py-10 sm:py-14">
+        <p className="eyebrow">Audit · {host}</p>
+        <h1 className="mt-2 text-[32px] leading-tight sm:text-[44px]">Ton audit est prêt.</h1>
+        <p className="mt-3 text-lg text-muted">
+          Maavo a analysé ton site et trouvé <strong className="text-ink">3 problèmes qui te coûtent des ventes</strong>, avec le
+          prompt pour corriger le plus coûteux.
+        </p>
+
+        <div className="relative mt-8">
+          <div aria-hidden="true" className="pointer-events-none select-none blur-[7px]">
+            <div className="card grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center sm:p-8">
+              <ScoreRing score={50} />
+              <SubScores
+                items={[
+                  { label: "Message", value: 50 },
+                  { label: "Confiance", value: 50 },
+                  { label: "Action", value: 50 },
+                  { label: "Mobile", value: 50 },
+                ]}
+              />
+            </div>
+            <ol className="mt-5 space-y-3">
+              {[
+                "Le visiteur ne comprend pas assez vite ce que tu vends",
+                "Ton bouton principal se perd dans la page",
+                "Rien ne rassure avant de payer",
+              ].map((t, i) => (
+                <li key={i} className="card flex gap-4 p-4 sm:p-5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-block font-bold">{i + 1}</span>
+                  <div>
+                    <p className="font-semibold">{t}</p>
+                    <p className="mt-1 text-[15px] text-muted">Explication détaillée du problème et de son impact sur tes ventes.</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="absolute inset-0 flex items-center justify-center p-3 sm:p-4">
+            <div className="card w-full max-w-md bg-white p-6 text-center shadow-xl sm:p-8">
+              <span aria-hidden="true" className="text-3xl">🔒</span>
+              <h2 className="mt-2 text-2xl">Débloque ton verdict</h2>
+              <ul className="mt-4 space-y-1.5 text-left text-[15px]">
+                <li>✓ Ton score sur 100 et tes 4 sous-notes</li>
+                <li>✓ Tes 3 plus gros problèmes, classés par impact</li>
+                <li>✓ Le prompt prêt à coller pour corriger le n°1</li>
+              </ul>
+              <div className="mt-6">
+                <CheckoutButton plan="audit_express" auditId={audit.id} accessKey={key ?? undefined}>
+                  Voir mon audit — 2,99&nbsp;€
+                </CheckoutButton>
+              </div>
+              <p className="mt-3 text-xs text-muted">Paiement unique, sans abonnement. Carte, Apple Pay ou Google Pay.</p>
+            </div>
+          </div>
+        </div>
+
+        <p className="mt-8 text-center text-sm text-muted">
+          Tu veux aller plus loin ? Le <strong className="text-ink">diagnostic complet</strong> (79&nbsp;€) inclut cet audit,
+          l&apos;analyse de ton entonnoir et un plan en 3 corrections.
+        </p>
+        <div className="mx-auto mt-3 max-w-xs">
+          <CheckoutButton plan="diagnostic" auditId={audit.id} accessKey={key ?? undefined} className="btn-secondary w-full">
+            Prendre le diagnostic complet — 79&nbsp;€
+          </CheckoutButton>
+        </div>
+      </article>
     );
   }
 

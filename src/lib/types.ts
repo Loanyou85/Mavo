@@ -30,6 +30,8 @@ export type Audit = {
   mini_prompt: string | null;
   completed_at: string | null;
   result_emailed_at: string | null;
+  /** Audit express payé (2,99 €) : verdict et mini-prompt visibles. */
+  express_paid: boolean;
   paid: boolean;
   diagnostic_status: "aucun" | "en_attente" | "livre";
   leakiest_step: string | null;
@@ -85,7 +87,7 @@ export type Payment = {
   id: string;
   created_at: string;
   email: string | null;
-  product: "diagnostic" | "suivi_mensuel" | "suivi_annuel";
+  product: "audit_express" | "diagnostic" | "suivi_mensuel" | "suivi_annuel";
   amount: number;
   currency: string;
   status: "paye" | "rembourse";

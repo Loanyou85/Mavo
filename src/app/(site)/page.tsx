@@ -70,7 +70,7 @@ export default function HomePage() {
               <p className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3.5 py-1.5 text-[13px] font-semibold">
                 <span className="text-white">Pour les fondateurs de SaaS</span>
                 <span className="h-1 w-1 rounded-full bg-accent-light" aria-hidden="true" />
-                <span className="text-white/60">Audit gratuit</span>
+                <span className="text-white/60">Audit express à 2,99 €</span>
               </p>
 
               <h1
@@ -92,7 +92,7 @@ export default function HomePage() {
               <div className="mt-8 max-w-2xl">
                 <UrlForm inverted />
                 <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 pl-1 text-sm text-white/70">
-                  {["Gratuit", delaiResultat, "Sans carte bancaire", "Rapport privé"].map((t) => (
+                  {["2,99 €", delaiResultat, "Sans abonnement", "Rapport privé"].map((t) => (
                     <li key={t} className="flex items-center gap-1.5">
                       <Check className="text-accent-light" />
                       {t}
@@ -323,7 +323,7 @@ export default function HomePage() {
           <SectionHead
             id="tarifs-titre"
             eyebrow="Tarifs"
-            title="Commence gratuitement."
+            title="Commence par l'audit express."
             intro="Passe à la suite seulement si ça t'aide."
             center
           />

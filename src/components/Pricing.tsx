@@ -23,12 +23,13 @@ export function Pricing({ auditId, accessKey }: { auditId?: string; accessKey?: 
       <article className="card flex flex-col p-6">
         <h3 className="text-lg">{express.nom}</h3>
         <p className="mt-3">
-          <span className="text-4xl font-bold tracking-tight">{express.prix}</span>
+          <span className="text-4xl font-bold tracking-tight">{express.prix}</span>{" "}
+          <span className="text-muted">{express.detail}</span>
         </p>
         <Points items={express.points} />
         <div className="mt-auto pt-6">
           <Link href="/audit" className="btn-secondary w-full">
-            Lancer l&apos;audit gratuit
+            Lancer mon audit
           </Link>
         </div>
       </article>
@@ -51,7 +52,7 @@ export function Pricing({ auditId, accessKey }: { auditId?: string; accessKey?: 
               <Link href="/audit?offre=diagnostic" className="btn-secondary w-full">
                 Commencer mon diagnostic
               </Link>
-              <p className="mt-2 text-center text-xs text-muted">On commence par ton audit gratuit (1 min), puis tu passes au paiement.</p>
+              <p className="mt-2 text-center text-xs text-muted">On commence par ton audit (1 min), puis tu passes au paiement.</p>
             </>
           )}
         </div>

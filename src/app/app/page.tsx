@@ -36,9 +36,9 @@ export default async function AppHome() {
       <div className="max-w-xl">
         <h1 className="text-3xl">Bienvenue 👋</h1>
         <p className="mt-3 text-muted">
-          Aucun audit n&apos;est lié à cette adresse pour l&apos;instant. Lance ton audit gratuit avec la même adresse e-mail.
+          Aucun audit n&apos;est lié à cette adresse pour l&apos;instant. Lance ton audit avec la même adresse e-mail.
         </p>
-        <Link href="/audit" className="btn-primary mt-6">Lancer mon audit gratuit</Link>
+        <Link href="/audit" className="btn-primary mt-6">Lancer mon audit</Link>
       </div>
     );
   }

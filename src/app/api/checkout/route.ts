@@ -7,7 +7,7 @@ import { priceIdFor } from "@/lib/stripe-setup";
 import { getUser } from "@/lib/auth";
 import { auditAccess } from "@/lib/audit-access";
 
-const PLANS: Plan[] = ["diagnostic", "suivi_mensuel", "suivi_annuel"];
+const PLANS: Plan[] = ["audit_express", "diagnostic", "suivi_mensuel", "suivi_annuel"];
 const SOURCES = new Set(["tiktok", "instagram", "linkedin", "direct", "autre"]);
 
 /**
@@ -38,6 +38,7 @@ export async function POST(req: Request) {
   const user = await getUser();
   let email = user?.email ?? null;
   let auditId: string | null = null;
+  let auditToken: string | null = null;
 
   if (body.audit_id && /^[0-9a-f-]{36}$/i.test(body.audit_id)) {
     const { data: audit } = await db()
@@ -47,6 +48,7 @@ export async function POST(req: Request) {
       .maybeSingle();
     if (audit && (await auditAccess(audit, body.k ?? null)) === "proprietaire") {
       auditId = audit.id;
+      auditToken = audit.access_token;
       email = email ?? audit.email.toLowerCase();
     }
   }
@@ -64,7 +66,12 @@ export async function POST(req: Request) {
   if (body.session_id && /^[a-z0-9]{8,64}$/i.test(body.session_id)) metadata.anon_session = body.session_id;
   if (body.source && SOURCES.has(body.source)) metadata.source = body.source;
 
-  const isSub = plan !== "diagnostic";
+  const isSub = plan === "suivi_mensuel" || plan === "suivi_annuel";
+  const isExpress = plan === "audit_express";
+  // L'audit express se paie toujours depuis la page de son résultat.
+  if (isExpress && (!auditId || !auditToken)) {
+    return NextResponse.json({ error: "Audit introuvable : relance l'audit depuis la page d'accueil." }, { status: 400 });
+  }
   const backPath =
     body.from && body.from.startsWith("/") && !body.from.startsWith("//") ? body.from : auditId ? `/audit/resultat/${auditId}` : "/tarifs";
 
@@ -73,7 +80,10 @@ export async function POST(req: Request) {
     line_items: [{ price: priceId, quantity: 1 }],
     locale: "fr",
     // Moyens de paiement gérés depuis le tableau de bord Stripe (carte, Apple Pay, Google Pay).
-    success_url: `${siteUrl}/merci?session_id={CHECKOUT_SESSION_ID}`,
+    // Audit express : retour direct sur le résultat, débloqué (vérifié auprès de Stripe sur la page).
+    success_url: isExpress
+      ? `${siteUrl}/audit/resultat/${auditId}?k=${auditToken}&paiement={CHECKOUT_SESSION_ID}`
+      : `${siteUrl}/merci?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${siteUrl}${backPath}`,
     metadata,
     client_reference_id: auditId ?? undefined,
@@ -89,7 +99,9 @@ export async function POST(req: Request) {
     tax_id_collection: { enabled: true },
     custom_text: {
       submit: {
-        message: isSub
+        message: isExpress
+          ? `En payant, tu acceptes les CGV (${siteUrl}/legal/cgv) et tu demandes l'accès immédiat à ton audit : une fois affiché, tu renonces à ton droit de rétractation (art. L221-28 du Code de la consommation). TVA non applicable, art. 293 B du CGI.`
+          : isSub
           ? `En payant, tu acceptes les CGV (${siteUrl}/legal/cgv) et tu demandes que le suivi commence tout de suite. TVA non applicable, art. 293 B du CGI.`
           : `En payant, tu acceptes les CGV (${siteUrl}/legal/cgv) et tu demandes la livraison immédiate du diagnostic : une fois livré, tu renonces à ton droit de rétractation (art. L221-28 du Code de la consommation). TVA non applicable, art. 293 B du CGI.`,
       },

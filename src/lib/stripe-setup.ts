@@ -17,6 +17,7 @@ export { LOOKUP_KEYS, WEBHOOK_EVENTS };
 export const webhookUrl = () => `${siteUrl}/api/webhooks/stripe`;
 
 const ENV_PRICE: Record<Plan, string | undefined> = {
+  audit_express: process.env.STRIPE_PRICE_AUDIT_EXPRESS,
   diagnostic: process.env.STRIPE_PRICE_DIAGNOSTIC,
   suivi_mensuel: process.env.STRIPE_PRICE_SUIVI_MENSUEL,
   suivi_annuel: process.env.STRIPE_PRICE_SUIVI_ANNUEL,
@@ -85,7 +86,7 @@ export async function stripeStatus(): Promise<StripeStatus> {
   const key = process.env.STRIPE_LIVE_SECRET_KEY || process.env.STRIPE_SECRET_KEY || "";
   const base: StripeStatus = {
     mode: !key ? "absent" : key.startsWith("sk_live") || key.startsWith("rk_live") ? "reel" : "test",
-    prices: { diagnostic: null, suivi_mensuel: null, suivi_annuel: null },
+    prices: { audit_express: null, diagnostic: null, suivi_mensuel: null, suivi_annuel: null },
     portal: false,
     webhook: { exists: false, missingEvents: [...WEBHOOK_EVENTS] },
     webhookSecretSet: false,

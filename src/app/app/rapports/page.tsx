@@ -15,7 +15,7 @@ export default async function Rapports() {
       <h1 className="text-3xl">Mes rapports</h1>
       {audits.length === 0 ? (
         <p className="mt-4 text-muted">
-          Aucun rapport pour l&apos;instant. <Link href="/audit" className="link">Lancer un audit gratuit</Link>
+          Aucun rapport pour l&apos;instant. <Link href="/audit" className="link">Lancer un audit</Link>
         </p>
       ) : (
         <ul className="mt-6 divide-y divide-line border-y border-line">

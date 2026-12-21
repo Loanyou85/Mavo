@@ -47,7 +47,7 @@ export function stripeSecretKey() {
   return required("STRIPE_LIVE_SECRET_KEY", process.env.STRIPE_LIVE_SECRET_KEY || process.env.STRIPE_SECRET_KEY);
 }
 
-export type Plan = "diagnostic" | "suivi_mensuel" | "suivi_annuel";
+export type Plan = "audit_express" | "diagnostic" | "suivi_mensuel" | "suivi_annuel";
 
 /** E-mails autorisés sur /admin (ADMIN_EMAIL, séparés par des virgules). */
 export function adminEmails(): string[] {

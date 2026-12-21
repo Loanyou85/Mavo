@@ -95,10 +95,10 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <p className="text-xl font-semibold">Tu veux savoir ce qui bloque sur ton site&nbsp;?</p>
         <p className="mt-2 text-white/75">
           Colle le lien de ton site : Maavo te donne un score, tes 3 problèmes principaux et le prompt pour corriger le
-          premier. Gratuit, sans carte bancaire. {delaiResultat}.
+          premier. 2,99 €, sans abonnement. {delaiResultat}.
         </p>
         <Link href="/audit" className="btn-primary mt-5 inline-flex">
-          Faire l&apos;audit gratuit
+          Lancer mon audit
         </Link>
       </aside>
 

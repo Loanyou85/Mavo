@@ -6,18 +6,24 @@
  */
 
 export const LOOKUP_KEYS = {
+  audit_express: "maavo_audit_express",
   diagnostic: "maavo_diagnostic",
   suivi_mensuel: "maavo_suivi_mensuel",
   suivi_annuel: "maavo_suivi_annuel",
 };
 
 const PRICES = {
+  audit_express: { amount: 299, product: "audit", nickname: "Audit express — 2,99 €" },
   diagnostic: { amount: 7900, product: "diagnostic", nickname: "Diagnostic complet — 79 €" },
   suivi_mensuel: { amount: 2400, interval: "month", product: "suivi", nickname: "Suivi — 24 €/mois" },
   suivi_annuel: { amount: 19900, interval: "year", product: "suivi", nickname: "Suivi — 199 €/an" },
 };
 
 const PRODUCTS = {
+  audit: {
+    name: "Audit express Maavo",
+    description: "Score sur 100, tes 3 plus gros problèmes et le prompt pour corriger le premier.",
+  },
   diagnostic: {
     name: "Diagnostic complet Maavo",
     description: "Analyse de l'entonnoir, plan d'action en 3 corrections et prompt complet.",
@@ -53,7 +59,7 @@ async function findOrCreateProduct(stripe, kind) {
 }
 
 /**
- * Crée ce qui manque : 3 prix, portail client, webhook (6 événements).
+ * Crée ce qui manque : 4 prix, portail client, webhook (6 événements).
  * - siteUrl : adresse publique (https) du site en production.
  * - hasSecret : un secret de webhook est déjà enregistré pour cette adresse.
  * Renvoie le secret du webhook UNIQUEMENT s'il vient d'être créé.

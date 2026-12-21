@@ -32,8 +32,8 @@ export const OFFERS = {
   express: {
     id: "express",
     nom: "Audit express",
-    prix: "Gratuit",
-    detail: "",
+    prix: "2,99 €",
+    detail: "une fois",
     points: ["Score sur 100", "Les 3 plus gros problèmes", "Un mini-prompt pour corriger le n°1"],
   },
   diagnostic: {

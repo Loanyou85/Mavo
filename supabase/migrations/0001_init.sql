@@ -65,6 +65,19 @@ create table if not exists public.audits (
 -- Outil facultatif et liste des outils : remise à jour si la table existait déjà (script rejouable).
 alter table public.audits alter column tool drop not null;
 alter table public.audits add column if not exists analysis_error text;
+
+-- Audit express payant (2,99 €) : verdict et mini-prompt débloqués après paiement.
+-- À l'ajout de la colonne, les audits déjà faits (gratuits à l'époque) restent visibles.
+do $$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'audits' and column_name = 'express_paid'
+  ) then
+    alter table public.audits add column express_paid boolean not null default false;
+    update public.audits set express_paid = true;
+  end if;
+end $$;
 alter table public.audits drop constraint if exists audits_tool_check;
 alter table public.audits add constraint audits_tool_check
   check (tool in ('lovable','claude_code','cursor','replit','codex','bolt','v0','webflow','shopify','wix','autre'));
@@ -92,12 +105,15 @@ create table if not exists public.payments (
   stripe_checkout_id    text unique,
   stripe_invoice_id     text unique,
   stripe_payment_intent text,
-  product               text not null check (product in ('diagnostic','suivi_mensuel','suivi_annuel')),
+  product               text not null check (product in ('audit_express','diagnostic','suivi_mensuel','suivi_annuel')),
   amount                integer not null,          -- en centimes
   currency              text not null default 'eur',
   status                text not null default 'paye' check (status in ('paye','rembourse')),
   audit_id              uuid references public.audits(id) on delete set null
 );
+alter table public.payments drop constraint if exists payments_product_check;
+alter table public.payments add constraint payments_product_check
+  check (product in ('audit_express','diagnostic','suivi_mensuel','suivi_annuel'));
 create index if not exists payments_created_idx on public.payments (created_at desc);
 create index if not exists payments_email_idx on public.payments (lower(email));
 

@@ -99,6 +99,7 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
   await saveCustomer(email, customerId);
 
   const auditId = session.metadata?.audit_id ?? null;
+  const isExpress = session.metadata?.plan === "audit_express";
 
   if (session.mode === "payment") {
     await db()
@@ -109,7 +110,7 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
           stripe_customer_id: customerId,
           stripe_checkout_id: session.id,
           stripe_payment_intent: idOf(session.payment_intent),
-          product: "diagnostic",
+          product: isExpress ? "audit_express" : "diagnostic",
           amount: session.amount_total ?? 0,
           currency: session.currency ?? "eur",
           status: "paye",
@@ -125,6 +126,13 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
     await logEvent("passage_suivi", session.metadata);
   }
 
+  // Audit express (2,99 €) : débloque le verdict et le mini-prompt, rien d'autre.
+  if (isExpress) {
+    if (auditId) await db().from("audits").update({ express_paid: true }).eq("id", auditId);
+    await logEvent("paiement_reussi", session.metadata);
+    return;
+  }
+
   // Le diagnostic (payé seul ou inclus dans le suivi) passe en attente de livraison.
   if (auditId) {
     await db()
@@ -132,7 +140,7 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
       .update({ paid: true, diagnostic_status: "en_attente" })
       .eq("id", auditId)
       .eq("diagnostic_status", "aucun");
-    await db().from("audits").update({ paid: true }).eq("id", auditId);
+    await db().from("audits").update({ paid: true, express_paid: true }).eq("id", auditId);
     // Livraison instantanée : le diagnostic est écrit par l'IA et s'affiche sur la page du client.
     if (autoAnalysisEnabled()) after(() => runAutoDiagnostic(auditId));
   }

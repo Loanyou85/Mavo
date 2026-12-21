@@ -17,7 +17,7 @@ export function Footer() {
           </p>
         </div>
         <nav aria-label="Liens du pied de page" className="grid grid-cols-2 gap-x-10 gap-y-2 text-sm sm:grid-cols-3">
-          <Link className="text-muted hover:text-ink" href="/audit">Audit gratuit</Link>
+          <Link className="text-muted hover:text-ink" href="/audit">Audit express</Link>
           <Link className="text-muted hover:text-ink" href="/tarifs">Tarifs</Link>
           <Link className="text-muted hover:text-ink" href="/guides">Guides</Link>
           {site.exemples.length > 0 && <Link className="text-muted hover:text-ink" href="/exemples">Exemples</Link>}

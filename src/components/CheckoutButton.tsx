@@ -4,7 +4,7 @@ import { useState } from "react";
 import { getAttribution, track } from "@/lib/track";
 
 type Props = {
-  plan: "diagnostic" | "suivi_mensuel" | "suivi_annuel";
+  plan: "audit_express" | "diagnostic" | "suivi_mensuel" | "suivi_annuel";
   auditId?: string;
   accessKey?: string;
   children: React.ReactNode;

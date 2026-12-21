@@ -3,8 +3,8 @@ import { AuditWizard } from "@/components/AuditWizard";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/audit" },
-  title: "Audit gratuit",
-  description: "4 questions, sans carte bancaire. Maavo te dit pourquoi ton site ne vend pas et quoi corriger en premier.",
+  title: "Audit express",
+  description: "Colle ton lien, réponds à 4 questions : Maavo te dit pourquoi ton site ne vend pas et quoi corriger en premier. 2,99 €.",
 };
 
 export default async function AuditPage(props: PageProps<"/audit">) {

@@ -17,7 +17,7 @@ npm run dev                  # http://localhost:3000
 | Route | Rôle |
 |---|---|
 | `/` | Accueil (hero avec champ de lien, Diagnostique/Corrige/Vends, cas Hormyx, aperçu du rapport, outils, tarifs, « Qui est derrière », FAQ, dernier appel) |
-| `/audit` | Audit gratuit en 4 écrans (lien, cible et prix, chiffres, e-mail ; l'outil se choisit au moment du prompt) (progression sauvegardée, bouton retour) |
+| `/audit` | Audit express (2,99 €, verdict débloqué après paiement) en 4 écrans (lien, cible et prix, chiffres, e-mail ; l'outil se choisit au moment du prompt) (progression sauvegardée, bouton retour) |
 | `/audit/resultat/:id` | Résultat : en attente (phase 1), puis score + 4 sous-notes + 3 problèmes + mini-prompt + offre 79 € + partage. Privé par défaut |
 | `/tarifs` | Les 3 offres + FAQ |
 | `/exemples` | Analyses réelles (masquée du menu tant que la liste est vide) |

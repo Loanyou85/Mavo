@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s · Maavo",
   },
   description:
-    "Ton site a des visites mais ne vend pas ? Maavo trouve où tu perds tes clients, te dit quoi corriger en premier, et te donne le prompt pour le faire. Audit gratuit, sans carte bancaire.",
+    "Ton site a des visites mais ne vend pas ? Maavo trouve où tu perds tes clients, te dit quoi corriger en premier, et te donne le prompt pour le faire. Audit express à 2,99 €, résultat en une minute.",
   applicationName: "Maavo",
   icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
   // Code de validation Google Search Console (méthode « balise HTML »), facultatif.
