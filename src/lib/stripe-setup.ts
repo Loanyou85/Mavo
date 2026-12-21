@@ -82,7 +82,7 @@ export type StripeStatus = {
 };
 
 export async function stripeStatus(): Promise<StripeStatus> {
-  const key = process.env.STRIPE_SECRET_KEY ?? "";
+  const key = process.env.STRIPE_LIVE_SECRET_KEY || process.env.STRIPE_SECRET_KEY || "";
   const base: StripeStatus = {
     mode: !key ? "absent" : key.startsWith("sk_live") || key.startsWith("rk_live") ? "reel" : "test",
     prices: { diagnostic: null, suivi_mensuel: null, suivi_annuel: null },

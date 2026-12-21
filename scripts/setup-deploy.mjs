@@ -59,8 +59,10 @@ if (siteUrl.startsWith("https://")) {
   }
 }
 
-if (!process.env.STRIPE_SECRET_KEY) {
-  log("stripe : STRIPE_SECRET_KEY absente, étape ignorée");
+// La clé du mode réel (posée à la main) a la priorité sur celle de l'intégration (mode test).
+const stripeKey = process.env.STRIPE_LIVE_SECRET_KEY || process.env.STRIPE_SECRET_KEY;
+if (!stripeKey) {
+  log("stripe : aucune clé, étape ignorée");
 } else if (!sql) {
   log("stripe : base indisponible, étape ignorée (le secret du webhook doit pouvoir être enregistré)");
 } else if (!siteUrl.startsWith("https://")) {
@@ -72,7 +74,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
     const saved = Object.fromEntries(rows.map((r) => [r.key, r.value]));
     const hasSecret = Boolean(saved.stripe_webhook_secret && saved.stripe_webhook_url === url);
 
-    const r = await ensureStripe(new Stripe(process.env.STRIPE_SECRET_KEY), { siteUrl, hasSecret });
+    const r = await ensureStripe(new Stripe(stripeKey), { siteUrl, hasSecret });
     if (r.webhookSecret) {
       await sql`
         insert into public.app_settings ${sql([
@@ -82,7 +84,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
         on conflict (key) do update set value = excluded.value, updated_at = excluded.updated_at`;
       r.done.push("secret du webhook enregistré en base");
     }
-    const mode = process.env.STRIPE_SECRET_KEY.startsWith("sk_live") ? "réel" : "test";
+    const mode = /^(sk|rk)_live/.test(stripeKey) ? "réel" : "test";
     log(`stripe (mode ${mode}) :`, r.done.join(" · "));
   } catch (e) {
     log("stripe : ÉCHEC", e.message);

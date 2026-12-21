@@ -47,7 +47,7 @@ export default async function Paiements() {
       <section className="card p-5 sm:p-6" aria-labelledby="etat">
         <h2 id="etat" className="text-lg">Ce qu&apos;il faut pour encaisser</h2>
         <ul className="mt-3 divide-y divide-line">
-          <Row ok={s.mode !== "absent"} label="Clé secrète Stripe (STRIPE_SECRET_KEY)" />
+          <Row ok={s.mode !== "absent"} label="Clé secrète Stripe (STRIPE_LIVE_SECRET_KEY en mode réel)" />
           <Row
             ok={pricesOk}
             label="Les 3 prix : 79 € unique, 24 €/mois, 199 €/an"

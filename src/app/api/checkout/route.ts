@@ -78,6 +78,13 @@ export async function POST(req: Request) {
     metadata,
     client_reference_id: auditId ?? undefined,
     allow_promotion_codes: true,
+    // Le compte Stripe peut porter un autre nom : la page de paiement affiche « Maavo ».
+    branding_settings: {
+      display_name: "Maavo",
+      button_color: "#1F75CB",
+      border_style: "rounded",
+      font_family: "inter",
+    },
     billing_address_collection: "auto",
     tax_id_collection: { enabled: true },
     custom_text: {
@@ -99,7 +106,8 @@ export async function POST(req: Request) {
   } else {
     if (!customerId) params.customer_creation = "always";
     params.invoice_creation = { enabled: true, invoice_data: { metadata } };
-    params.payment_intent_data = { metadata };
+    // Libellé sur le relevé bancaire : « <préfixe du compte>* MAAVO »
+    params.payment_intent_data = { metadata, statement_descriptor_suffix: "MAAVO" };
   }
 
   try {

@@ -39,8 +39,12 @@ export function supabaseServiceKey() {
   return required("SUPABASE_SERVICE_ROLE_KEY", process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY);
 }
 
+/**
+ * Clé Stripe : STRIPE_LIVE_SECRET_KEY (clé du mode réel, posée à la main) a la priorité sur
+ * STRIPE_SECRET_KEY (posée par l'intégration Stripe de Vercel, en mode test).
+ */
 export function stripeSecretKey() {
-  return required("STRIPE_SECRET_KEY", process.env.STRIPE_SECRET_KEY);
+  return required("STRIPE_LIVE_SECRET_KEY", process.env.STRIPE_LIVE_SECRET_KEY || process.env.STRIPE_SECRET_KEY);
 }
 
 export type Plan = "diagnostic" | "suivi_mensuel" | "suivi_annuel";

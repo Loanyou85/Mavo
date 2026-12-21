@@ -61,7 +61,7 @@ Routes serveur : `/api/audits`, `/api/audits/:id/share`, `/api/events`, `/api/ch
 
 Le journal du build (lignes `[setup]`) dit ce qui a été fait. `/admin/paiements` affiche l'état et peut tout refaire à la demande.
 
-**Passer du mode test au mode réel** : remplace `STRIPE_SECRET_KEY` sur Vercel par la clé du mode réel (`sk_live_…`), puis redéploie la production. Les prix, le portail et le webhook sont recréés dans le mode réel.
+**Mode réel** : pose `STRIPE_LIVE_SECRET_KEY` (clé `sk_live_…` du compte Stripe) sur Vercel en Production, puis redéploie. Elle a la priorité sur `STRIPE_SECRET_KEY` (clé de test posée par l'intégration). Les prix, le portail et le webhook sont créés dans le compte réel ; les webhooks et produits qui ne sont pas à Maavo ne sont jamais touchés. La page de paiement affiche « Maavo » même si le compte Stripe porte un autre nom.
 
 Dans le tableau de bord Stripe, **Paramètres → Moyens de paiement** : active Carte, Apple Pay, Google Pay.
 
