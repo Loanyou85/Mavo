@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { setupStripe } from "@/lib/stripe-setup";
 
-export type SetupState = { ok: boolean; done: string[]; error?: string; webhookSecret?: string } | null;
+export type SetupState = { ok: boolean; done: string[]; error?: string } | null;
 
 export async function configurerStripe(_prev: SetupState, form: FormData): Promise<SetupState> {
   await requireAdmin();

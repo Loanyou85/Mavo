@@ -61,8 +61,8 @@ export default async function Paiements() {
           />
           <Row
             ok={s.webhookSecretSet}
-            label="Secret du webhook sur Vercel (STRIPE_WEBHOOK_SECRET)"
-            detail={s.webhookSecretSet ? undefined : "Affiché une fois quand le bouton crée le webhook, à recopier sur Vercel."}
+            label="Secret du webhook enregistré"
+            detail={s.webhookSecretSet ? undefined : "Enregistré automatiquement au déploiement ou par le bouton ci-dessous."}
           />
           <Row
             ok={s.siteIsPublic}
@@ -73,9 +73,10 @@ export default async function Paiements() {
       </section>
 
       <section className="card p-5 sm:p-6" aria-labelledby="config">
-        <h2 id="config" className="text-lg">Configurer automatiquement</h2>
+        <h2 id="config" className="text-lg">Configurer à nouveau</h2>
         <p className="mt-1 mb-4 text-sm text-muted">
-          Crée ce qui manque dans le compte Stripe relié à la clé. Sans risque : ce qui existe déjà est gardé.
+          Tout se configure déjà à chaque mise en production. Ce bouton refait la même chose à la demande : il crée ce
+          qui manque, et garde ce qui existe.
         </p>
         <StripeSetupForm webhookExists={s.webhook.exists} />
       </section>

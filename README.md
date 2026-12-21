@@ -37,7 +37,7 @@ Routes serveur : `/api/audits`, `/api/audits/:id/share`, `/api/events`, `/api/ch
 2. **SQL Editor** → colle et exécute [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql). Le script peut être rejoué sans risque.
    - Tables : `audits`, `customers`, `payments`, `subscriptions`, `stripe_events`, `funnel_entries`, `fixes`, `events` + fonction `funnel_stats()`.
    - La RLS est activée partout **sans aucune politique** : le navigateur n'a accès à rien, seul le serveur (clé `service_role`) lit et écrit.
-3. **Authentication → URL Configuration**
+3. **Authentication → URL Configuration** (le schéma, lui, s'installe tout seul au déploiement)
    - Site URL : `https://ton-domaine.fr`
    - Redirect URLs : `https://ton-domaine.fr/auth/callback**` (et `http://localhost:3000/auth/callback**` pour le dev)
 4. **Authentication → Emails → SMTP** : configure ton propre SMTP (Resend, Brevo…). Le SMTP par défaut de Supabase n'envoie qu'à l'équipe du projet et à quelques e-mails par heure.
@@ -54,16 +54,16 @@ Routes serveur : `/api/audits`, `/api/audits/:id/share`, `/api/events`, `/api/ch
 
 ## 3. Stripe
 
-1. Pose `STRIPE_SECRET_KEY` sur Vercel (l'intégration Stripe le fait), `ADMIN_EMAIL`, puis déploie.
-2. Connecte-toi, ouvre **`/admin/paiements`** et clique **« Configurer Stripe »**. Le bouton crée, dans le compte Stripe de la clé :
-   - les 3 prix en EUR (79 € unique, 24 €/mois, 199 €/an), retrouvés ensuite par leur *lookup key* (`maavo_diagnostic`, `maavo_suivi_mensuel`, `maavo_suivi_annuel`) : plus besoin de variables `STRIPE_PRICE_*` ;
-   - le portail client (résiliation en fin de période, factures, carte, passage mensuel ↔ annuel) ;
-   - le webhook `https://ton-domaine/api/webhooks/stripe` avec les 6 événements, et affiche **une seule fois** son secret.
-3. Copie ce secret dans `STRIPE_WEBHOOK_SECRET` sur Vercel, puis redéploie. La page `/admin/paiements` doit être toute cochée.
-4. **Paramètres → Moyens de paiement** (tableau de bord Stripe) : active Carte, Apple Pay, Google Pay.
-5. Le site doit être joignable par Stripe : pas de « Vercel Authentication » sur l'adresse de production (ou utilise un domaine à toi).
+**Tout est automatique.** À chaque déploiement en production, `scripts/setup-deploy.mjs` (lancé par `npm run build`) :
+- installe ou met à jour la base Supabase (`supabase/migrations/0001_init.sql`, rejouable) via `POSTGRES_URL_NON_POOLING`, posée par l'intégration Supabase ;
+- crée dans le compte Stripe de `STRIPE_SECRET_KEY` ce qui manque : les 3 prix en EUR (79 € unique, 24 €/mois, 199 €/an, retrouvés par *lookup key*), le portail client (résiliation en fin de période, factures, carte, passage mensuel ↔ annuel) et le webhook `https://ton-domaine/api/webhooks/stripe` avec les 6 événements ;
+- enregistre le secret du webhook en base (table `app_settings`) : rien à recopier. Si le domaine change, l'ancien webhook est supprimé et un nouveau est créé.
 
-Passer du mode test au mode réel : remplace `STRIPE_SECRET_KEY` par la clé réelle, redéploie, recommence les étapes 2 et 3.
+Le journal du build (lignes `[setup]`) dit ce qui a été fait. `/admin/paiements` affiche l'état et peut tout refaire à la demande.
+
+**Passer du mode test au mode réel** : remplace `STRIPE_SECRET_KEY` sur Vercel par la clé du mode réel (`sk_live_…`), puis redéploie la production. Les prix, le portail et le webhook sont recréés dans le mode réel.
+
+Dans le tableau de bord Stripe, **Paramètres → Moyens de paiement** : active Carte, Apple Pay, Google Pay.
 
 En local : `stripe listen --forward-to localhost:3000/api/webhooks/stripe`.
 

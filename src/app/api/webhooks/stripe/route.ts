@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { db } from "@/lib/supabase/admin";
-import { stripeWebhookSecret, type Plan } from "@/lib/env";
-import { planFromPrice } from "@/lib/stripe-setup";
+import type { Plan } from "@/lib/env";
+import { planFromPrice, webhookSecrets } from "@/lib/stripe-setup";
 
 /**
  * Webhook Stripe : la SEULE source de vérité pour les paiements et abonnements.
@@ -16,11 +16,21 @@ export async function POST(req: Request) {
   const payload = await req.text();
   if (!signature) return new NextResponse("Signature manquante", { status: 400 });
 
-  let event: Stripe.Event;
-  try {
-    event = stripe().webhooks.constructEvent(payload, signature, stripeWebhookSecret());
-  } catch (e) {
-    console.warn("Webhook Stripe : signature invalide", (e as Error).message);
+  // Secret enregistré en base au déploiement (ou STRIPE_WEBHOOK_SECRET si défini à la main).
+  const secrets = await webhookSecrets();
+  if (!secrets.length) {
+    console.error("Webhook Stripe : aucun secret configuré");
+    return new NextResponse("Webhook non configuré", { status: 503 });
+  }
+  let event: Stripe.Event | null = null;
+  for (const secret of secrets) {
+    try {
+      event = stripe().webhooks.constructEvent(payload, signature, secret);
+      break;
+    } catch {}
+  }
+  if (!event) {
+    console.warn("Webhook Stripe : signature invalide");
     return new NextResponse("Signature invalide", { status: 400 });
   }
 

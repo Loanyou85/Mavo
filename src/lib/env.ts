@@ -43,10 +43,6 @@ export function stripeSecretKey() {
   return required("STRIPE_SECRET_KEY", process.env.STRIPE_SECRET_KEY);
 }
 
-export function stripeWebhookSecret() {
-  return required("STRIPE_WEBHOOK_SECRET", process.env.STRIPE_WEBHOOK_SECRET);
-}
-
 export type Plan = "diagnostic" | "suivi_mensuel" | "suivi_annuel";
 
 /** E-mails autorisés sur /admin (ADMIN_EMAIL, séparés par des virgules). */

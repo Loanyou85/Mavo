@@ -2,7 +2,6 @@
 
 import { useActionState } from "react";
 import { configurerStripe, type SetupState } from "@/app/admin/paiements/actions";
-import { CopyButton } from "@/components/CopyButton";
 
 export function StripeSetupForm({ webhookExists }: { webhookExists: boolean }) {
   const [state, action, pending] = useActionState<SetupState, FormData>(configurerStripe, null);
@@ -16,7 +15,7 @@ export function StripeSetupForm({ webhookExists }: { webhookExists: boolean }) {
         {webhookExists && (
           <label className="flex items-center gap-2 text-sm text-muted">
             <input type="checkbox" name="recreer" value="1" className="h-4 w-4" />
-            Recréer le webhook (nouveau secret à recopier sur Vercel)
+            Recréer le webhook
           </label>
         )}
       </form>
@@ -37,19 +36,6 @@ export function StripeSetupForm({ webhookExists }: { webhookExists: boolean }) {
         </div>
       )}
 
-      {state?.webhookSecret && (
-        <div className="rounded-[8px] border-2 border-accent p-4 text-sm">
-          <p className="font-semibold">Secret du webhook : affiché une seule fois</p>
-          <p className="mt-1 text-muted">
-            Sur Vercel, projet → Settings → Environment Variables, crée <code>STRIPE_WEBHOOK_SECRET</code> (Production) avec
-            cette valeur, puis redéploie.
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <code className="break-all rounded bg-block px-2 py-1">{state.webhookSecret}</code>
-            <CopyButton text={state.webhookSecret} label="Copier" />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -224,6 +224,13 @@ drop trigger if exists funnel_entries_touch on public.funnel_entries;
 create trigger funnel_entries_touch before update on public.funnel_entries
   for each row execute function public.touch_updated_at();
 
+-- Réglages internes (ex. secret du webhook Stripe créé au déploiement). Serveur uniquement.
+create table if not exists public.app_settings (
+  key        text primary key,
+  value      text not null,
+  updated_at timestamptz not null default now()
+);
+
 -- ---------------------------------------------------------------------------
 -- RLS : activée partout, aucune politique => anon/authenticated n'ont aucun accès.
 -- ---------------------------------------------------------------------------
@@ -235,6 +242,7 @@ alter table public.stripe_events  enable row level security;
 alter table public.funnel_entries enable row level security;
 alter table public.fixes          enable row level security;
 alter table public.events         enable row level security;
+alter table public.app_settings   enable row level security;
 
 -- Purge des événements anonymes de plus de 13 mois (à planifier si pg_cron est activé) :
 -- select cron.schedule('purge-events', '0 3 * * *', $$delete from public.events where created_at < now() - interval '13 months'$$);
