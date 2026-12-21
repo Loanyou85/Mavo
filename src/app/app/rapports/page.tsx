@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { formatDate, getAudits } from "@/lib/client-data";
-import { toolLabel } from "@/lib/constants";
 import { displayHost } from "@/lib/validation";
 
 export const metadata: Metadata = { title: "Mes rapports" };
@@ -26,7 +25,7 @@ export default async function Rapports() {
                 <div className="min-w-0">
                   <p className="truncate font-semibold">📄 {displayHost(a.url)}</p>
                   <p className="text-sm text-muted">
-                    {formatDate(a.created_at)} · {toolLabel(a.tool)}
+                    {formatDate(a.created_at)}
                     {a.diagnostic_status === "livre" ? " · Diagnostic complet" : a.diagnostic_status === "en_attente" ? " · Diagnostic en préparation" : ""}
                   </p>
                 </div>

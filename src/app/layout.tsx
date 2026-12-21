@@ -9,18 +9,18 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Mavo — Ton SaaS ne vend pas ? On te dit pourquoi.",
-    template: "%s · Mavo",
+    default: "Maavo — Ton SaaS ne vend pas ? On te dit pourquoi.",
+    template: "%s · Maavo",
   },
   description:
-    "Mavo trouve où tu perds tes clients, te dit quoi corriger en premier, et te donne le prompt pour le faire. Audit gratuit, sans carte bancaire.",
+    "Maavo trouve où tu perds tes clients, te dit quoi corriger en premier, et te donne le prompt pour le faire. Audit gratuit, sans carte bancaire.",
   icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
   openGraph: {
     type: "website",
     locale: "fr_FR",
-    siteName: "Mavo",
+    siteName: "Maavo",
     title: "Ton SaaS ne vend pas ? On te dit pourquoi.",
-    description: "Mavo trouve où tu perds tes clients, te dit quoi corriger en premier, et te donne le prompt pour le faire.",
+    description: "Maavo trouve où tu perds tes clients, te dit quoi corriger en premier, et te donne le prompt pour le faire.",
   },
 };
 

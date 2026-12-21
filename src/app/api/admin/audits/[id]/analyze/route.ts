@@ -30,7 +30,6 @@ export async function POST(_req: Request, ctx: RouteContext<"/api/admin/audits/[
     const captures = await captureSite(a.url);
     const result = await analyzeWithClaude({
       url: a.url,
-      tool: a.tool,
       target: a.target,
       offerPrice: a.offer_price,
       numbers: { visits: a.visits, signups: a.signups, checkouts: a.checkouts, sales: a.sales, adBudget: a.ad_budget },

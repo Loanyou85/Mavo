@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { formatDate, getFixes } from "@/lib/client-data";
-import { finalizePrompt } from "@/lib/prompts";
-import { PromptBlock } from "@/components/CopyButton";
+import { ToolPicker, ToolPrompt } from "@/components/ToolPrompt";
 import { toggleFix } from "@/app/app/actions";
 
 export const metadata: Metadata = { title: "Mes corrections" };
@@ -29,7 +28,10 @@ export default async function Corrections() {
           <div className="mt-2 h-1.5 max-w-sm rounded-full bg-block" aria-hidden="true">
             <div className="h-full rounded-full bg-accent" style={{ width: `${(done / fixes.length) * 100}%` }} />
           </div>
-          <ul className="mt-8 space-y-4">
+          <div className="mt-6">
+            <ToolPicker />
+          </div>
+          <ul className="mt-6 space-y-4">
             {fixes.map((f) => (
               <li key={f.id} className={`card p-5 ${f.done ? "opacity-70" : ""}`}>
                 <div className="flex items-start gap-3">
@@ -53,14 +55,14 @@ export default async function Corrections() {
                     {f.why && <p className="mt-2 text-[15px] text-muted">{f.why}</p>}
                     {!f.done && (
                       <div className="mt-4">
-                        <PromptBlock text={finalizePrompt(f.prompt)} />
+                        <ToolPrompt text={f.prompt} title="Prompt" chooser={false} />
                       </div>
                     )}
                     {f.done && (
                       <details className="mt-2">
                         <summary className="cursor-pointer text-sm text-muted">Revoir le prompt</summary>
                         <div className="mt-3">
-                          <PromptBlock text={finalizePrompt(f.prompt)} />
+                          <ToolPrompt text={f.prompt} title="Prompt" chooser={false} />
                         </div>
                       </details>
                     )}

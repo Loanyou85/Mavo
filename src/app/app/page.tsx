@@ -2,9 +2,8 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { getAudits, getFixes, getFunnel, getSubscription, isActive } from "@/lib/client-data";
 import { ScoreRing, SubScores } from "@/components/ScoreRing";
-import { PromptBlock } from "@/components/CopyButton";
+import { ToolPrompt } from "@/components/ToolPrompt";
 import { leakiestStep } from "@/components/FunnelBars";
-import { finalizePrompt } from "@/lib/prompts";
 import { displayHost } from "@/lib/validation";
 import { toggleFix } from "@/app/app/actions";
 
@@ -97,7 +96,7 @@ export default async function AppHome() {
             <p className="text-xl font-semibold">{weekly.title}</p>
             {weekly.why && <p className="mt-1 text-muted">{weekly.why}</p>}
             <div className="mt-4">
-              <PromptBlock text={finalizePrompt(weekly.prompt)} />
+              <ToolPrompt text={weekly.prompt} title="Prompt" />
             </div>
             <form action={toggleFix} className="mt-4">
               <input type="hidden" name="id" value={weekly.id} />

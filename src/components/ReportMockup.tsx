@@ -4,7 +4,7 @@ import { PromptBlock } from "@/components/CopyButton";
 import { PROMPT_FOOTER } from "@/lib/prompts";
 
 /**
- * Maquette HTML/CSS d'un rapport Mavo, avec des données FICTIVES clairement signalées.
+ * Maquette HTML/CSS d'un rapport Maavo, avec des données FICTIVES clairement signalées.
  * Ce n'est pas un vrai client.
  */
 export function ReportMockup() {

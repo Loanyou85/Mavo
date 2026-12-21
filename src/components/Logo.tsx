@@ -10,7 +10,7 @@ export function Logo({ size = 28, variant = "dark", className }: LogoProps) {
   return (
     <span
       role="img"
-      aria-label="Mavo"
+      aria-label="Maavo"
       className={className}
       style={{
         display: "inline-flex",
@@ -24,7 +24,7 @@ export function Logo({ size = 28, variant = "dark", className }: LogoProps) {
         whiteSpace: "nowrap",
       }}
     >
-      <span aria-hidden="true">mav</span>
+      <span aria-hidden="true">maav</span>
       <svg
         aria-hidden="true"
         viewBox="0 0 44 44"

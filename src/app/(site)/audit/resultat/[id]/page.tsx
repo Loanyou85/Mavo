@@ -3,13 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/supabase/admin";
 import { auditAccess } from "@/lib/audit-access";
-import { toolLabel } from "@/lib/constants";
 import { finalizePrompt } from "@/lib/prompts";
 import { displayHost } from "@/lib/validation";
 import { siteUrl } from "@/lib/env";
 import type { Audit } from "@/lib/types";
 import { ScoreRing, SubScores } from "@/components/ScoreRing";
-import { PromptBlock } from "@/components/CopyButton";
+import { ToolPicker, ToolPrompt } from "@/components/ToolPrompt";
 import { CheckoutButton } from "@/components/CheckoutButton";
 import { ShareButton } from "@/components/ShareButton";
 import { TrackOnMount } from "@/components/TrackOnMount";
@@ -105,7 +104,7 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
   if (!isOwner) {
     return (
       <section className="container-page max-w-3xl py-12 sm:py-16">
-        <p className="eyebrow">Score Mavo · {host}</p>
+        <p className="eyebrow">Score Maavo · {host}</p>
         <div className="card mt-4 grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center sm:p-8">
           <ScoreRing score={audit.score!} />
           <SubScores items={subScores} />
@@ -139,9 +138,7 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
   return (
     <article className="container-page max-w-3xl py-10 sm:py-14">
       {access === "proprietaire" && <TrackOnMount name="resultat_affiche" />}
-      <p className="eyebrow">
-        Audit · {host} · {toolLabel(audit.tool)}
-      </p>
+      <p className="eyebrow">Audit · {host}</p>
       <h1 className="mt-2 text-[32px] leading-tight sm:text-[44px]">Ton score : {audit.score}/100</h1>
 
       <div className="card mt-6 grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center sm:p-8">
@@ -171,11 +168,9 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
       {miniPrompt && (
         <section className="mt-12" aria-labelledby="prompt">
           <h2 id="prompt" className="text-2xl sm:text-3xl">🪄 Corrige le problème n°1</h2>
-          <p className="mt-2 text-muted">
-            {audit.tool === "autre" ? "Prompt prêt à coller" : `Prompt adapté à ${toolLabel(audit.tool)}`}. Copie-le et colle-le dans ton outil.
-          </p>
+          <p className="mt-2 text-muted">Choisis ton outil : le prompt est écrit pour lui. Copie-le et colle-le.</p>
           <div className="mt-5">
-            <PromptBlock text={miniPrompt} title={`Prompt · ${toolLabel(audit.tool)}`} />
+            <ToolPrompt text={miniPrompt} title="Prompt" fallback={audit.tool} />
           </div>
         </section>
       )}
@@ -204,6 +199,9 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
           )}
           {audit.funnel_analysis && <p className="mt-5 whitespace-pre-line leading-relaxed">{audit.funnel_analysis}</p>}
           <h3 className="mt-10 text-xl">Plan d&apos;action en 3 corrections</h3>
+          <div className="mt-4">
+            <ToolPicker fallback={audit.tool} />
+          </div>
           <ol className="mt-4 space-y-6">
             {(audit.action_plan ?? []).map((a, i) => (
               <li key={i} className="card p-5">
@@ -211,7 +209,7 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
                 {a.pourquoi && <p className="mt-1 text-[15px] text-muted">{a.pourquoi}</p>}
                 {a.prompt && (
                   <div className="mt-4">
-                    <PromptBlock text={finalizePrompt(a.prompt)} title={`Correction ${i + 1}`} />
+                    <ToolPrompt text={a.prompt} title={`Correction ${i + 1}`} fallback={audit.tool} chooser={false} />
                   </div>
                 )}
               </li>
@@ -219,7 +217,7 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
           </ol>
           {audit.full_prompt && (
             <div className="mt-8">
-              <PromptBlock text={finalizePrompt(audit.full_prompt)} title="Prompt complet" />
+              <ToolPrompt text={audit.full_prompt} title="Prompt complet" fallback={audit.tool} chooser={false} />
             </div>
           )}
         </section>

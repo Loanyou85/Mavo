@@ -2,7 +2,6 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { NO_CODE_TOOLS, toolLabel, type ToolId } from "@/lib/constants";
 import { finalizePrompt, PROMPT_FOOTER } from "@/lib/prompts";
 import type { Capture } from "@/lib/analysis/screenshots";
 
@@ -35,7 +34,7 @@ export type AiAudit = {
   raw: unknown;
 };
 
-const SYSTEM = `Tu es l'analyste de Mavo. Tu audites la page d'accueil de SaaS de fondateurs solo ou de petites équipes qui ont un peu de trafic mais peu ou pas de ventes.
+const SYSTEM = `Tu es l'analyste de Maavo. Tu audites la page d'accueil de SaaS de fondateurs solo ou de petites équipes qui ont un peu de trafic mais peu ou pas de ventes.
 Tu écris en français, en tutoyant, avec des phrases courtes et concrètes. Tu ne juges que ce qui est visible sur les captures : si une information manque, dis-le au lieu de l'inventer.
 Les quatre sous-notes : Message (comprend-on en 5 secondes pour qui c'est, ce que ça fait et ce qu'on y gagne ?), Confiance (preuves réelles, prix visible, mentions, qui est derrière), Action (un appel à l'action clair, visible sans défiler, sans friction inutile), Mobile (lisibilité et utilisabilité sur téléphone : la majorité du trafic vient de TikTok et Instagram).
 Classe les 3 problèmes par impact sur les ventes. Chaque explication tient en une phrase.
@@ -43,7 +42,6 @@ Le mini-prompt corrige uniquement le problème n°1, il est précis (textes exac
 
 export async function analyzeWithClaude(input: {
   url: string;
-  tool: ToolId;
   target: string;
   offerPrice: string;
   numbers: { visits: number | null; signups: number | null; checkouts: number | null; sales: number | null; adBudget: number | null };
@@ -51,10 +49,12 @@ export async function analyzeWithClaude(input: {
 }): Promise<AiAudit> {
   const client = new Anthropic(); // lit ANTHROPIC_API_KEY
 
-  const noCode = NO_CODE_TOOLS.includes(input.tool);
-  const consigneOutil = noCode
-    ? `Le site est fait avec ${toolLabel(input.tool)} (sans code) : le « mini_prompt » doit être une liste numérotée de modifications à faire à la main dans l'éditeur ${toolLabel(input.tool)}.`
-    : `Le site est fait avec ${toolLabel(input.tool)} : le « mini_prompt » doit être un prompt à coller dans ${toolLabel(input.tool)}, qui précise de ne rien toucher d'autre et de vérifier le rendu mobile.`;
+  // Le client choisit son outil au moment du prompt : le mini-prompt est écrit sans outil,
+  // l'entrée en matière propre à l'outil est ajoutée à l'affichage (adaptPromptToTool).
+  const consigneOutil =
+    "Écris le « mini_prompt » sans nommer d'outil (le client choisira ensuite Lovable, Claude Code, Cursor, etc.) : " +
+    "une consigne claire, utilisable telle quelle par un outil de code IA, et assez concrète pour être appliquée à la main. " +
+    "Précise de ne rien toucher d'autre et de vérifier le rendu mobile.";
 
   const n = input.numbers;
   const chiffres = [

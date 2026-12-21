@@ -105,7 +105,7 @@ export default async function Compte(props: PageProps<"/app/compte">) {
 
       <section aria-labelledby="donnees" className="card p-5 sm:p-6">
         <h2 id="donnees" className="text-lg">🗄️ Mes données</h2>
-        <p className="mt-2 text-[15px] text-muted">Télécharge tout ce que Mavo sait de toi, au format JSON.</p>
+        <p className="mt-2 text-[15px] text-muted">Télécharge tout ce que Maavo sait de toi, au format JSON.</p>
         <a href="/api/account/export" className="btn-secondary mt-4" download>
           Exporter mes données
         </a>

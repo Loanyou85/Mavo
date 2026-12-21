@@ -40,7 +40,7 @@ export const site = {
   /** [À REMPLIR : chiffres après corrections] — cas Hormyx, après corrections. */
   hormyxApres: null as CasApres | null,
 
-  /** [À REMPLIR] — section « Qui est derrière Mavo ». */
+  /** [À REMPLIR] — section « Qui est derrière Maavo ». */
   fondateur: null as Fondateur | null,
 
   /** [À REMPLIR] — analyses réelles publiées sur /exemples (vide = page masquée du menu). */
@@ -56,4 +56,4 @@ export const site = {
  * la promesse « moins d'une minute » s'affiche alors partout.
  */
 export const analyseAuto = process.env.NEXT_PUBLIC_ANALYSE_AUTO === "1";
-export const delaiResultat = analyseAuto ? "Résultat en moins d'une minute" : "Résultat sous 24 h";
+export const delaiResultat = analyseAuto ? "Résultat en moins d'une minute" : "Résultat sous 24\u00a0h";

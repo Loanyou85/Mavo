@@ -7,7 +7,8 @@ export type Audit = {
   id: string;
   created_at: string;
   url: string;
-  tool: ToolId;
+  /** Outil choisi au moment du prompt ; vide tant que le client ne l'a pas choisi. */
+  tool: ToolId | null;
   target: string;
   offer_price: string;
   visits: number | null;

@@ -58,7 +58,7 @@ export default function Cgv() {
       <section>
         <h2>6. Responsabilité</h2>
         <p>
-          Mavo fournit des recommandations et des prompts. Tu restes responsable des modifications apportées à ton site : vérifie
+          Maavo fournit des recommandations et des prompts. Tu restes responsable des modifications apportées à ton site : vérifie
           les changements avant de les mettre en ligne. Aucun résultat commercial n&apos;est garanti.
         </p>
       </section>

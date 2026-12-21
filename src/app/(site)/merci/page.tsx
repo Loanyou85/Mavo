@@ -64,7 +64,7 @@ export default async function MerciPage(props: PageProps<"/merci">) {
           <li className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-semibold">1. Dis-nous quel site analyser</p>
-              <p className="text-[15px] text-muted">5 questions, 1 minute. Utilise la même adresse e-mail.</p>
+              <p className="text-[15px] text-muted">4 questions, 1 minute. Utilise la même adresse e-mail.</p>
             </div>
             <Link href="/audit" className="btn-primary shrink-0">Remplir l&apos;audit</Link>
           </li>

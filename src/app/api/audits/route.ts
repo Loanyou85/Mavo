@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/supabase/admin";
-import { TOOL_IDS, type ToolId } from "@/lib/constants";
+import { isToolId } from "@/lib/constants";
 import { isValidEmail, normalizeUrl, optionalAmount, optionalInt } from "@/lib/validation";
 import { auditCookieName } from "@/lib/audit-access";
 import { getUser } from "@/lib/auth";
@@ -19,14 +19,14 @@ export async function POST(req: Request) {
   }
 
   const url = normalizeUrl(String(body.url ?? ""));
-  const tool = String(body.tool ?? "") as ToolId;
+  // L'outil n'est plus demandé dans l'audit : il se choisit au moment du prompt.
+  const tool = isToolId(body.tool) ? body.tool : null;
   const target = String(body.target ?? "").trim().slice(0, 300);
   const offerPrice = String(body.offer_price ?? "").trim().slice(0, 100);
   const email = String(body.email ?? "").trim().toLowerCase();
 
   const errors: string[] = [];
   if (!url) errors.push("Le lien du site n'est pas valide.");
-  if (!TOOL_IDS.includes(tool)) errors.push("Choisis l'outil utilisé.");
   if (target.length < 3) errors.push("Décris ta cible en une phrase.");
   if (!offerPrice) errors.push("Indique le prix de ton offre.");
   if (!isValidEmail(email)) errors.push("L'adresse e-mail n'est pas valide.");

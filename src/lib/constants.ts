@@ -16,8 +16,13 @@ export type ToolId = (typeof TOOLS)[number]["id"];
 
 export const TOOL_IDS = TOOLS.map((t) => t.id) as ToolId[];
 
-export function toolLabel(id: string): string {
+export function toolLabel(id: string | null | undefined): string {
+  if (!id) return "Outil non choisi";
   return TOOLS.find((t) => t.id === id)?.label ?? "Autre";
+}
+
+export function isToolId(id: unknown): id is ToolId {
+  return typeof id === "string" && (TOOL_IDS as string[]).includes(id);
 }
 
 /** Outils sans code : on donne une liste de modifications à faire à la main. */

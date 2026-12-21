@@ -24,19 +24,19 @@ export function auditLink(id: string, token: string) {
 
 export function resultEmail(url: string, link: string) {
   return {
-    subject: "Ton audit Mavo est prêt",
+    subject: "Ton audit Maavo est prêt",
     text:
       `Bonjour,\n\nL'audit de ${url} est prêt.\n\n` +
       `Ton score, tes 3 plus gros problèmes et le prompt pour corriger le premier :\n${link}\n\n` +
-      `Ce lien est personnel : ton rapport reste privé tant que tu ne le partages pas.\n\n— Mavo`,
+      `Ce lien est personnel : ton rapport reste privé tant que tu ne le partages pas.\n\n— Maavo`,
   };
 }
 
 export function diagnosticEmail(url: string, link: string) {
   return {
-    subject: "Ton diagnostic complet Mavo est prêt",
+    subject: "Ton diagnostic complet Maavo est prêt",
     text:
       `Bonjour,\n\nLe diagnostic complet de ${url} est prêt : analyse de l'entonnoir, plan d'action en 3 corrections et prompt complet.\n\n${link}\n\n` +
-      `Tu peux aussi le retrouver dans ton espace : ${siteUrl}/connexion\n\n— Mavo`,
+      `Tu peux aussi le retrouver dans ton espace : ${siteUrl}/connexion\n\n— Maavo`,
   };
 }

@@ -1,6 +1,6 @@
-# Mavo
+# Maavo
 
-Le site de Mavo : un outil qui dit aux fondateurs de SaaS pourquoi leur site ne vend pas, quoi corriger en premier, et leur donne le prompt pour le faire.
+Le site de Maavo : un outil qui dit aux fondateurs de SaaS pourquoi leur site ne vend pas, quoi corriger en premier, et leur donne le prompt pour le faire.
 
 **Stack** : Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Supabase (base + connexion par lien magique) · Stripe (Checkout, portail client, webhook) · Vercel.
 
@@ -17,7 +17,7 @@ npm run dev                  # http://localhost:3000
 | Route | Rôle |
 |---|---|
 | `/` | Accueil (hero avec champ de lien, Diagnostique/Corrige/Vends, cas Hormyx, aperçu du rapport, outils, tarifs, « Qui est derrière », FAQ, dernier appel) |
-| `/audit` | Audit gratuit en 5 écrans (progression sauvegardée, bouton retour) |
+| `/audit` | Audit gratuit en 4 écrans (lien, cible et prix, chiffres, e-mail ; l'outil se choisit au moment du prompt) (progression sauvegardée, bouton retour) |
 | `/audit/resultat/:id` | Résultat : en attente (phase 1), puis score + 4 sous-notes + 3 problèmes + mini-prompt + offre 79 € + partage. Privé par défaut |
 | `/tarifs` | Les 3 offres + FAQ |
 | `/exemples` | Analyses réelles (masquée du menu tant que la liste est vide) |
@@ -44,7 +44,7 @@ Routes serveur : `/api/audits`, `/api/audits/:id/share`, `/api/events`, `/api/ch
 5. **Authentication → Emails → Templates** : remplace « Magic Link » **et** « Confirm signup » par ce modèle. Il marche même si le lien s'ouvre dans un autre navigateur que celui de la demande (très fréquent depuis TikTok/Instagram), et il affiche le code à 6 chiffres :
 
 ```html
-<h2>Ton lien de connexion Mavo</h2>
+<h2>Ton lien de connexion Maavo</h2>
 <p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Me connecter</a></p>
 <p>Ou entre ce code sur la page de connexion : <strong>{{ .Token }}</strong></p>
 <p>Si tu n'as rien demandé, ignore cet e-mail.</p>

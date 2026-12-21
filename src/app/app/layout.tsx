@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireUser, isAdminEmail } from "@/lib/auth";
 import { AppShell } from "@/components/AppShell";
 
-export const metadata: Metadata = { title: { default: "Mon espace", template: "%s · Mon espace Mavo" }, robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: { default: "Mon espace", template: "%s · Mon espace Maavo" }, robots: { index: false, follow: false } };
 
 const ITEMS = [
   { href: "/app", label: "Accueil" },

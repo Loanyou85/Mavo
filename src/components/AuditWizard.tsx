@@ -3,16 +3,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { TOOLS, TOOL_IDS, type ToolId } from "@/lib/constants";
 import { isValidEmail, normalizeUrl } from "@/lib/validation";
 import { trackOnce } from "@/lib/track";
 
-const DRAFT_KEY = "mavo_audit_brouillon_v1";
-const TOTAL = 5;
+const DRAFT_KEY = "mavo_audit_brouillon_v2";
+const TOTAL = 4;
 
 type Data = {
   url: string;
-  tool: ToolId | "";
   target: string;
   offer_price: string;
   visits: string;
@@ -26,7 +24,6 @@ type Data = {
 
 const EMPTY: Data = {
   url: "",
-  tool: "",
   target: "",
   offer_price: "",
   visits: "",
@@ -46,7 +43,7 @@ const NUMBERS: { key: keyof Data; label: string; suffix?: string }[] = [
   { key: "ad_budget", label: "Budget pub", suffix: "€" },
 ];
 
-export function AuditWizard({ initialUrl, initialTool }: { initialUrl?: string; initialTool?: string }) {
+export function AuditWizard({ initialUrl }: { initialUrl?: string }) {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [data, setData] = useState<Data>(EMPTY);
@@ -65,11 +62,9 @@ export function AuditWizard({ initialUrl, initialTool }: { initialUrl?: string; 
       if (raw) restored = JSON.parse(raw);
     } catch {}
     const fromHome = initialUrl ? normalizeUrl(initialUrl) : null;
-    const toolFromHome = TOOL_IDS.find((t) => t === initialTool);
     /* eslint-disable react-hooks/set-state-in-effect -- restauration du brouillon local au montage */
     if (fromHome && (!restored || restored.data.url !== fromHome)) {
-      const base = { ...EMPTY, ...(restored?.data ?? {}), url: fromHome };
-      setData(toolFromHome ? { ...base, tool: toolFromHome } : base);
+      setData({ ...EMPTY, ...(restored?.data ?? {}), url: fromHome });
       setStep(1);
     } else if (restored) {
       setData({ ...EMPTY, ...restored.data });
@@ -78,7 +73,7 @@ export function AuditWizard({ initialUrl, initialTool }: { initialUrl?: string; 
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
     trackOnce("audit_commence");
-  }, [initialUrl, initialTool]);
+  }, [initialUrl]);
 
   // Sauvegarde à chaque changement.
   useEffect(() => {
@@ -107,18 +102,17 @@ export function AuditWizard({ initialUrl, initialTool }: { initialUrl?: string; 
       const url = normalizeUrl(data.url);
       if (!url) return "Ce lien ne semble pas valide. Exemple : monsaas.com";
     }
-    if (step === 2 && !data.tool) return "Choisis l'outil avec lequel ton site est fait.";
-    if (step === 3) {
+    if (step === 2) {
       if (data.target.trim().length < 3) return "Décris ta cible en une phrase.";
       if (!data.offer_price.trim()) return "Indique le prix de ton offre (même approximatif).";
     }
-    if (step === 4) {
+    if (step === 3) {
       for (const n of NUMBERS) {
         const v = String(data[n.key]).trim();
         if (v && !/^\d[\d\s]*([.,]\d+)?$/.test(v)) return `« ${n.label} » doit être un nombre (ou rester vide).`;
       }
     }
-    if (step === 5 && !isValidEmail(data.email)) return "Cette adresse e-mail ne semble pas valide.";
+    if (step === 4 && !isValidEmail(data.email)) return "Cette adresse e-mail ne semble pas valide.";
     return null;
   }
 
@@ -161,15 +155,14 @@ export function AuditWizard({ initialUrl, initialTool }: { initialUrl?: string; 
 
   const titles: Record<number, string> = {
     1: "Quel est le lien de ton site ?",
-    2: "Avec quel outil est-il fait ?",
-    3: "À qui tu vends, et combien ?",
-    4: "Tes chiffres sur 30 jours",
-    5: "Où t'envoyer ton rapport ?",
+    2: "À qui tu vends, et combien ?",
+    3: "Tes chiffres sur 30 jours",
+    4: "Où t'envoyer ton rapport ?",
   };
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      {/* Progression honnête : 5 écrans, ni plus ni moins */}
+      {/* Progression honnête : 4 écrans, ni plus ni moins */}
       <div className="mb-8">
         <div className="mb-2 flex items-center justify-between text-sm">
           {step > 1 ? (
@@ -234,32 +227,6 @@ export function AuditWizard({ initialUrl, initialTool }: { initialUrl?: string; 
           )}
 
           {step === 2 && (
-            <fieldset>
-              <legend className="label">Outil utilisé</legend>
-              <div className="grid grid-cols-2 gap-2">
-                {TOOLS.map((t) => (
-                  <label
-                    key={t.id}
-                    className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-[8px] border px-3.5 text-[15px] font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent ${
-                      data.tool === t.id ? "border-accent bg-accent-soft" : "border-line hover:bg-block"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="tool"
-                      value={t.id}
-                      checked={data.tool === t.id}
-                      onChange={() => set("tool", t.id)}
-                      className="h-4 w-4 accent-[#1F75CB]"
-                    />
-                    {t.label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          )}
-
-          {step === 3 && (
             <>
               <div>
                 <label htmlFor="target" className="label">
@@ -291,7 +258,7 @@ export function AuditWizard({ initialUrl, initialTool }: { initialUrl?: string; 
             </>
           )}
 
-          {step === 4 && (
+          {step === 3 && (
             <>
               <p className="hint -mt-2">
                 Tout est facultatif. Laisse vide ce que tu ne sais pas : on analysera quand même ton site.
@@ -317,7 +284,7 @@ export function AuditWizard({ initialUrl, initialTool }: { initialUrl?: string; 
             </>
           )}
 
-          {step === 5 && (
+          {step === 4 && (
             <>
               <div>
                 <label htmlFor="email" className="label">
@@ -372,15 +339,15 @@ export function AuditWizard({ initialUrl, initialTool }: { initialUrl?: string; 
           <button type="submit" className="btn-primary min-h-12 w-full text-base" disabled={sending || !ready}>
             {step < TOTAL ? "Continuer" : sending ? "Envoi…" : "Recevoir mon audit"}
           </button>
-          {step === 4 && (
+          {step === 3 && (
             <button
               type="button"
               className="btn-ghost w-full text-sm text-muted"
               onClick={() => {
                 setData((d) => ({ ...d, visits: "", signups: "", checkouts: "", sales: "", ad_budget: "" }));
                 setError(null);
-                trackOnce("audit_etape_validee", 4);
-                setStep(5);
+                trackOnce("audit_etape_validee", 3);
+                setStep(4);
               }}
             >
               Je n&apos;ai pas de chiffres, passer

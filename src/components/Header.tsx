@@ -13,13 +13,9 @@ const LINKS = [
   { href: "/#faq", label: "FAQ" },
 ];
 
-/**
- * Barre de navigation flottante, aux bords arrondis.
- * Sur l'accueil, elle se pose sur le bandeau sombre ; ailleurs, elle est claire.
- */
+/** Barre de navigation flottante, aux bords arrondis, identique sur toutes les pages. */
 export function Header() {
   const pathname = usePathname();
-  const dark = pathname === "/";
   const [open, setOpen] = useState(false);
   const menuId = useId();
 
@@ -29,27 +25,18 @@ export function Header() {
     setOpen(false);
   }, [pathname]);
 
-  const shell = dark
-    ? "border-white/12 bg-white/[0.04] text-white"
-    : "border-line bg-white/85 text-ink shadow-[0_1px_2px_rgba(15,15,15,0.04)]";
-  const linkClass = dark
-    ? "text-white/75 hover:text-white"
-    : "text-muted hover:text-ink";
-
   return (
-    <header className={`${dark ? "absolute" : "sticky"} inset-x-0 top-0 z-40 pt-3 sm:pt-5`}>
+    <header className="sticky inset-x-0 top-0 z-40 pt-3 sm:pt-4">
       <div className="container-wide">
-        <div
-          className={`rounded-2xl border backdrop-blur-md supports-[backdrop-filter]:backdrop-saturate-150 ${shell}`}
-        >
+        <div className="rounded-2xl border border-line/80 bg-white/90 text-ink shadow-[0_1px_2px_rgba(15,15,15,0.04),0_8px_24px_-12px_rgba(15,15,15,0.08)] backdrop-blur-md">
           <div className="flex h-16 items-center justify-between gap-4 pl-4 pr-2.5 sm:pl-6 sm:pr-3">
-            <BrandLink variant={dark ? "light" : "dark"} />
+            <BrandLink />
 
             <nav aria-label="Navigation principale" className="hidden lg:block">
               <ul className="flex items-center gap-7 text-[15px] font-medium">
                 {LINKS.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className={`transition-colors ${linkClass}`}>
+                    <Link href={l.href} className="text-muted transition-colors hover:text-ink">
                       {l.label}
                     </Link>
                   </li>
@@ -58,12 +45,7 @@ export function Header() {
             </nav>
 
             <div className="flex items-center gap-2">
-              <Link
-                href="/connexion"
-                className={`btn hidden min-h-10 rounded-xl px-4 text-sm sm:inline-flex ${
-                  dark ? "bg-white text-ink hover:bg-white/90" : "border border-line bg-white text-ink hover:bg-block"
-                }`}
-              >
+              <Link href="/connexion" className="btn hidden min-h-10 rounded-xl border border-line bg-white px-4 text-sm text-ink hover:bg-block sm:inline-flex">
                 Se connecter
               </Link>
               <Link href="/audit" className="btn-primary min-h-10 rounded-xl px-4 text-sm">
@@ -71,7 +53,7 @@ export function Header() {
               </Link>
               <button
                 type="button"
-                className={`btn min-h-10 w-10 rounded-xl px-0 lg:hidden ${dark ? "text-white hover:bg-white/10" : "text-ink hover:bg-block"}`}
+                className="btn min-h-10 w-10 rounded-xl px-0 text-ink hover:bg-block lg:hidden"
                 aria-expanded={open}
                 aria-controls={menuId}
                 onClick={() => setOpen((o) => !o)}
@@ -85,24 +67,17 @@ export function Header() {
           </div>
 
           {open && (
-            <nav id={menuId} aria-label="Menu" className={`border-t px-3 pb-3 pt-2 lg:hidden ${dark ? "border-white/10" : "border-line"}`}>
+            <nav id={menuId} aria-label="Menu" className="border-t border-line px-3 pb-3 pt-2 lg:hidden">
               <ul className="grid gap-0.5 text-[15px] font-medium">
                 {LINKS.map((l) => (
                   <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      onClick={() => setOpen(false)}
-                      className={`block rounded-lg px-3 py-2.5 ${dark ? "text-white/85 hover:bg-white/10" : "text-ink hover:bg-block"}`}
-                    >
+                    <Link href={l.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2.5 text-ink hover:bg-block">
                       {l.label}
                     </Link>
                   </li>
                 ))}
                 <li className="sm:hidden">
-                  <Link
-                    href="/connexion"
-                    className={`block rounded-lg px-3 py-2.5 ${dark ? "text-white/85 hover:bg-white/10" : "text-ink hover:bg-block"}`}
-                  >
+                  <Link href="/connexion" className="block rounded-lg px-3 py-2.5 text-ink hover:bg-block">
                     Se connecter
                   </Link>
                 </li>

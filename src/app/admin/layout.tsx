@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { AppShell } from "@/components/AppShell";
 
-export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin Mavo" }, robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin Maavo" }, robots: { index: false, follow: false } };
 
 const ITEMS = [
   { href: "/admin", label: "Tunnel" },

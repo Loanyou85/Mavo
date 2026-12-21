@@ -37,7 +37,7 @@ export default function MentionsLegales() {
       <section>
         <h2>Propriété intellectuelle</h2>
         <p>
-          Les textes, le logo Mavo et l&apos;interface du site sont la propriété de <Todo>éditeur</Todo>. Toute reproduction
+          Les textes, le logo Maavo et l&apos;interface du site sont la propriété de <Todo>éditeur</Todo>. Toute reproduction
           sans autorisation est interdite.
         </p>
       </section>

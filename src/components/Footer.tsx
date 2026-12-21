@@ -6,10 +6,10 @@ import { CookieSettingsLink } from "@/components/CookieBanner";
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line bg-white">
+    <footer className="mt-10 border-t border-line bg-white sm:mt-16">
       <div className="container-wide grid gap-8 py-12 sm:grid-cols-[1fr_auto]">
         <div>
-          <Link href="/" aria-label="Mavo, accueil" className="inline-flex">
+          <Link href="/" aria-label="Maavo, accueil" className="inline-flex">
             <Logo size={22} />
           </Link>
           <p className="mt-3 max-w-xs text-sm text-muted">
@@ -32,7 +32,7 @@ export function Footer() {
           )}
         </nav>
       </div>
-      <div className="container-wide pb-10 text-xs text-muted">© {new Date().getFullYear()} Mavo</div>
+      <div className="container-wide pb-10 text-xs text-muted">© {new Date().getFullYear()} Maavo</div>
     </footer>
   );
 }

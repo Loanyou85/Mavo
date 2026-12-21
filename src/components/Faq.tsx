@@ -32,7 +32,7 @@ export function Faq() {
       q: "Quel outil faut-il ?",
       a: (
         <>
-          Aucun en particulier. Le prompt est adapté à l&apos;outil que tu utilises : Lovable, Claude Code, Cursor, Replit, Codex, Bolt ou v0.
+          Aucun en particulier. Tu choisis ton outil au moment de recevoir le prompt (Lovable, Claude Code, Cursor, Replit, Codex, Bolt, v0…) et il est écrit pour lui. Pour Webflow, Shopify ou Wix, tu reçois la liste des modifications à faire à la main.
           Pour Webflow, Wix et Shopify, tu reçois une liste de modifications à faire à la main.
         </>
       ),
