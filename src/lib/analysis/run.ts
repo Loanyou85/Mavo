@@ -2,8 +2,8 @@ import "server-only";
 import { db } from "@/lib/supabase/admin";
 import { captureSite, type Capture } from "@/lib/analysis/screenshots";
 import { readPage, type PageText } from "@/lib/analysis/page-text";
-import { analyzeWithClaude, type AiAudit } from "@/lib/analysis/analyze";
-import { auditLink, resultEmail, sendEmail } from "@/lib/email";
+import { analyzeWithClaude, diagnoseWithClaude, type AiAudit } from "@/lib/analysis/analyze";
+import { auditLink, diagnosticEmail, resultEmail, sendEmail } from "@/lib/email";
 import type { Audit } from "@/lib/types";
 
 /**
@@ -91,6 +91,67 @@ export async function runAutoAnalysis(id: string): Promise<void> {
   } catch (e) {
     const message = (e as Error).message.slice(0, 500);
     console.error(`Analyse automatique ${id}`, message);
+    await db().from("audits").update({ analysis_error: message }).eq("id", id);
+  }
+}
+
+/** Préfixe des erreurs du diagnostic dans analysis_error (la page de résultat passe alors au relais manuel). */
+export const DIAGNOSTIC_ERROR_PREFIX = "Diagnostic : ";
+
+/**
+ * Diagnostic complet automatique, lancé juste après le paiement (webhook Stripe) ou pour un accès offert.
+ * Succès : livré tout de suite (page de résultat + 3 corrections dans l'espace du client).
+ * Échec : l'erreur est notée, le diagnostic reste « en attente » et l'admin le termine à la main.
+ */
+export async function runAutoDiagnostic(id: string): Promise<void> {
+  const { data } = await db().from("audits").select("*").eq("id", id).maybeSingle();
+  if (!data) return;
+  const a = data as Audit;
+  if (a.diagnostic_status !== "en_attente") return;
+
+  try {
+    const { captures, page, notes } = await collectInputs(a.url);
+    if (!captures.length && (!page || page.thin)) {
+      throw new Error(`Impossible de lire le site (${notes.join(" ; ") || "aucune source"}).`);
+    }
+    const d = await diagnoseWithClaude({
+      url: a.url,
+      target: a.target,
+      offerPrice: a.offer_price,
+      numbers: { visits: a.visits, signups: a.signups, checkouts: a.checkouts, sales: a.sales, adBudget: a.ad_budget },
+      captures,
+      page,
+      audit: { score: a.score, problems: a.problems ?? [] },
+    });
+
+    // Livraison atomique : un seul passage « en_attente » → « livre », même si le webhook arrive deux fois.
+    const { data: updated, error } = await db()
+      .from("audits")
+      .update({
+        leakiest_step: d.leakiest_step,
+        funnel_analysis: d.funnel_analysis,
+        action_plan: d.action_plan,
+        full_prompt: d.full_prompt,
+        diagnostic_status: "livre",
+        diagnostic_delivered_at: new Date().toISOString(),
+        analysis_error: null,
+      })
+      .eq("id", id)
+      .eq("diagnostic_status", "en_attente")
+      .select("id");
+    if (error) throw new Error(`Enregistrement : ${error.message}`);
+    if (!updated?.length) return; // déjà livré par un autre passage
+
+    const today = new Date().toISOString().slice(0, 10);
+    await db()
+      .from("fixes")
+      .insert(d.action_plan.map((x) => ({ email: a.email.toLowerCase(), audit_id: id, week_of: today, title: x.titre, why: x.pourquoi || null, prompt: x.prompt })));
+
+    const mail = diagnosticEmail(a.url, auditLink(id, a.access_token));
+    await sendEmail(a.email, mail.subject, mail.text).catch(() => false);
+  } catch (e) {
+    const message = (DIAGNOSTIC_ERROR_PREFIX + (e as Error).message).slice(0, 500);
+    console.error(`Diagnostic automatique ${id}`, message);
     await db().from("audits").update({ analysis_error: message }).eq("id", id);
   }
 }

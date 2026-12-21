@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
-import { LegalPage, Todo } from "@/components/Legal";
+import { LegalPage } from "@/components/Legal";
 
 export const metadata: Metadata = { title: "Mentions légales" };
 
 export default function MentionsLegales() {
   return (
-    <LegalPage title="Mentions légales">
+    <LegalPage title="Mentions légales" updated="21 décembre 2026">
       <section>
         <h2>Éditeur du site</h2>
         <p>
-          <Todo>nom ou raison sociale</Todo> — <Todo>forme juridique (micro-entreprise, SAS…)</Todo>
+          Le site Maavo (maavo.io) est édité par Loan You EI, entrepreneur individuel (micro-entreprise).
           <br />
-          Adresse : <Todo>adresse du siège</Todo>
+          Adresse : 1 impasse des Noisetiers, 85640 Mouchamps, France
           <br />
-          SIREN / SIRET : <Todo>numéro</Todo> — RCS : <Todo>ville et numéro, le cas échéant</Todo>
+          SIREN : 134 151 075 — SIRET : 134 151 075 00014
           <br />
-          TVA intracommunautaire : <Todo>numéro ou « TVA non applicable, art. 293 B du CGI »</Todo>
+          Immatriculé au Registre national des entreprises (RNE)
+          <br />
+          TVA non applicable, article 293 B du Code général des impôts
           <br />
           Contact : <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a>
         </p>
@@ -23,7 +25,7 @@ export default function MentionsLegales() {
       <section>
         <h2>Directeur de la publication</h2>
         <p>
-          <Todo>nom et prénom</Todo>
+          Loan You
         </p>
       </section>
       <section>
@@ -37,7 +39,7 @@ export default function MentionsLegales() {
       <section>
         <h2>Propriété intellectuelle</h2>
         <p>
-          Les textes, le logo Maavo et l&apos;interface du site sont la propriété de <Todo>éditeur</Todo>. Toute reproduction
+          Les textes, le logo Maavo et l&apos;interface du site sont la propriété de Loan You EI. Toute reproduction
           sans autorisation est interdite.
         </p>
       </section>

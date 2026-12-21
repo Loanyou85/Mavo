@@ -15,9 +15,8 @@ import { TrackOnMount } from "@/components/TrackOnMount";
 import { FunnelBars } from "@/components/FunnelBars";
 import { UrlForm } from "@/components/UrlForm";
 import { AnalysisProgress } from "@/components/AnalysisProgress";
-import { ANALYSIS_TIMEOUT_MS, autoAnalysisEnabled } from "@/lib/analysis/run";
+import { ANALYSIS_TIMEOUT_MS, DIAGNOSTIC_ERROR_PREFIX, autoAnalysisEnabled } from "@/lib/analysis/run";
 import { OFFERS } from "@/lib/constants";
-import { site } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Résultat de l'audit",
@@ -162,6 +161,19 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
   const diagDelivered = audit.diagnostic_status === "livre";
   const offert = hasFreeAccess(audit.email);
   const diagPending = audit.diagnostic_status === "en_attente" || (offert && !diagDelivered);
+  // Diagnostic en cours d'écriture par l'IA : on affiche la progression tant que ça reste plausible (6 min max).
+  let diagStartedAt: string | null = null;
+  if (diagPending && autoAnalysisEnabled() && !audit.analysis_error?.startsWith(DIAGNOSTIC_ERROR_PREFIX)) {
+    const { data: pay } = await db()
+      .from("payments")
+      .select("created_at")
+      .eq("audit_id", audit.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const start = (pay?.created_at as string | undefined) ?? audit.completed_at ?? audit.created_at;
+    if (Date.now() - new Date(start).getTime() < 6 * 60_000) diagStartedAt = start;
+  }
   const hasNumbers = [audit.visits, audit.signups, audit.checkouts, audit.sales].some((v) => v !== null);
 
   return (
@@ -250,13 +262,34 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
             </div>
           )}
         </section>
+      ) : diagPending && diagStartedAt ? (
+        <section className="card mt-14 p-6 sm:p-8">
+          <span aria-hidden="true" className="text-2xl">✅</span>
+          <h2 className="mt-2 text-xl">Diagnostic complet : {offert ? "inclus dans ton accès offert" : "paiement reçu"}</h2>
+          <p className="mt-2 text-muted">
+            Maavo écrit ton analyse d&apos;entonnoir, ton plan d&apos;action et le prompt complet. Reste sur cette page : tout
+            s&apos;affiche ici dans une à deux minutes.
+          </p>
+          <div className="mt-6">
+            <AnalysisProgress
+              startedAt={diagStartedAt}
+              label="Progression du diagnostic"
+              steps={[
+                { at: 0, label: "Relecture de ton site et de ton audit" },
+                { at: 10, label: "Analyse de ton entonnoir, étape par étape" },
+                { at: 35, label: "Choix des 3 corrections les plus rentables" },
+                { at: 60, label: "Écriture des prompts" },
+              ]}
+            />
+          </div>
+        </section>
       ) : diagPending ? (
         <section className="card mt-14 p-6" aria-live="polite">
           <span aria-hidden="true" className="text-2xl">✅</span>
           <h2 className="mt-2 text-xl">Diagnostic complet : {offert ? "inclus dans ton accès offert" : "paiement reçu"}</h2>
           <p className="mt-2 text-muted">
             On prépare ton analyse d&apos;entonnoir, ton plan d&apos;action et le prompt complet.
-            {site.delaiDiagnostic ? ` Ils s'affichent ici, sur cette page, sous ${site.delaiDiagnostic}.` : " Ils s'affichent ici, sur cette page, dès qu'ils sont prêts."}
+            {" On le termine à la main : il s'affiche ici, sur cette page, sous 24\u00a0h."}
           </p>
         </section>
       ) : (

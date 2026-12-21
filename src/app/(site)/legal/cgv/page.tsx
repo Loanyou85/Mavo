@@ -1,26 +1,28 @@
 import type { Metadata } from "next";
-import { LegalPage, Todo } from "@/components/Legal";
+import { LegalPage } from "@/components/Legal";
 
 export const metadata: Metadata = { title: "Conditions générales de vente" };
 
 export default function Cgv() {
   return (
-    <LegalPage title="Conditions générales de vente">
+    <LegalPage title="Conditions générales de vente" updated="21 décembre 2026">
       <p>
-        Ces conditions encadrent les services vendus sur ce site par <Todo>éditeur</Todo>. Elles sont à faire relire par un
-        professionnel avant la mise en ligne.
+        Ces conditions encadrent les services vendus sur maavo.io par Loan You EI, entrepreneur individuel (micro-entreprise),
+        SIRET 134 151 075 00014, 1 impasse des Noisetiers, 85640 Mouchamps, France, contact : <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a>.
       </p>
       <section>
         <h2>1. Services</h2>
         <ul>
           <li>Audit express : gratuit. Score sur 100, 3 problèmes, un mini-prompt pour le problème n°1.</li>
           <li>
-            Diagnostic complet : 79 € TTC, paiement unique. Audit, analyse de l&apos;entonnoir, plan d&apos;action en 3
+            Diagnostic complet : 79 €, paiement unique. Audit, analyse de l&apos;entonnoir, plan d&apos;action en 3
             corrections et prompt complet (ou liste de modifications à faire à la main pour Webflow, Wix, Shopify). Délai de
-            livraison : <Todo>délai</Todo>.
+            livraison : immédiat. Le diagnostic est rédigé automatiquement juste après le paiement et s&apos;affiche en quelques
+            minutes sur la page de l&apos;audit et dans l&apos;espace client. En cas d&apos;incident technique, il est livré sous
+            24&nbsp;h.
           </li>
           <li>
-            Suivi : 24 € TTC par mois sans engagement, ou 199 € TTC par an. Diagnostic inclus, entonnoir mis à jour chaque
+            Suivi : 24 € par mois sans engagement, ou 199 € par an. Diagnostic inclus, entonnoir mis à jour chaque
             semaine, une nouvelle correction et son prompt chaque semaine, historique de progression.
           </li>
         </ul>
@@ -28,7 +30,8 @@ export default function Cgv() {
       <section>
         <h2>2. Prix et paiement</h2>
         <p>
-          Les prix sont indiqués en euros, <Todo>TTC / HT, TVA applicable ou non</Todo>. Le paiement se fait en ligne par
+          Les prix sont indiqués en euros. TVA non applicable, article 293 B du Code général des impôts : le prix affiché est le
+          prix payé. Le paiement se fait en ligne par
           Stripe (carte bancaire, Apple Pay, Google Pay). Une facture est envoyée par e-mail.
         </p>
       </section>
@@ -36,7 +39,7 @@ export default function Cgv() {
         <h2>3. Garantie du diagnostic complet</h2>
         <p>
           Si nous ne trouvons aucun problème à corriger sur ton site, le diagnostic complet est intégralement remboursé.
-          Demande à adresser à <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a> dans un délai de <Todo>nombre de jours</Todo> après la livraison.
+          Demande à adresser à <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a> dans un délai de 14 jours après la livraison.
         </p>
       </section>
       <section>
@@ -44,16 +47,28 @@ export default function Cgv() {
         <p>
           L&apos;abonnement se renouvelle automatiquement chaque mois (ou chaque année). Il est sans engagement et se résilie à
           tout moment depuis l&apos;espace client (Compte → Gérer mon abonnement). La résiliation prend effet à la fin de la
-          période payée. <Todo>politique de remboursement de la période en cours</Todo>
+          période payée : la période en cours n&apos;est pas remboursée et l&apos;accès reste actif jusqu&apos;à sa fin (sous réserve du
+          droit de rétractation ci-dessous).
         </p>
       </section>
       <section>
         <h2>5. Droit de rétractation</h2>
         <p>
-          Pour les clients consommateurs : le service est fourni dès le paiement, à ta demande expresse. Conformément à
-          l&apos;article L221-28 du Code de la consommation, <Todo>à faire valider : renonciation au droit de rétractation pour
-          un contenu numérique ou un service pleinement exécuté</Todo>.
+          Si tu es un consommateur (particulier), tu disposes en principe d&apos;un délai de 14 jours pour te rétracter.
         </p>
+        <ul>
+          <li>
+            <strong>Diagnostic complet</strong> : il est livré immédiatement, à ta demande expresse. En validant le paiement, tu
+            demandes son exécution immédiate et tu reconnais perdre ton droit de rétractation une fois le diagnostic livré
+            (article L221-28 du Code de la consommation). La garantie « remboursé si on ne trouve rien » reste valable.
+          </li>
+          <li>
+            <strong>Suivi</strong> : tu peux te rétracter dans les 14 jours suivant la souscription en écrivant à
+            maavosupport@gmail.com. Le service ayant commencé à ta demande, le remboursement est diminué de la part déjà
+            fournie (article L221-25 du Code de la consommation).
+          </li>
+        </ul>
+        <p>Les clients professionnels ne bénéficient pas du droit de rétractation.</p>
       </section>
       <section>
         <h2>6. Responsabilité</h2>
@@ -65,7 +80,8 @@ export default function Cgv() {
       <section>
         <h2>7. Médiation et litiges</h2>
         <p>
-          Médiateur de la consommation : <Todo>nom et coordonnées du médiateur</Todo>. Droit applicable : droit français.
+          En cas de difficulté, écris d&apos;abord à maavosupport@gmail.com : on cherche une solution amiable. Médiateur de la
+          consommation : en cours de désignation. Droit applicable : droit français.
         </p>
       </section>
     </LegalPage>

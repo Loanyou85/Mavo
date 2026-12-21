@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { stripe } from "@/lib/stripe";
-import { site } from "@/content/site";
+import { analyseAuto } from "@/content/site";
 
 export const metadata: Metadata = { title: "Merci", robots: { index: false, follow: false } };
 
@@ -27,7 +27,7 @@ export default async function MerciPage(props: PageProps<"/merci">) {
   const sp = await props.searchParams;
   const info = await readSession(typeof sp.session_id === "string" ? sp.session_id : undefined);
   const isSuivi = info?.plan?.startsWith("suivi");
-  const delai = site.delaiDiagnostic ? `sous ${site.delaiDiagnostic}` : "dès qu'il est prêt";
+  const delai = analyseAuto ? "dans une à deux minutes" : "sous 24\u00a0h";
   const loginHref = `/connexion?next=/app${info?.email ? `&email=${encodeURIComponent(info.email)}` : ""}`;
 
   return (

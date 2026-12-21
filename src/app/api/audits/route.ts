@@ -5,7 +5,7 @@ import { isValidEmail, normalizeUrl, optionalAmount, optionalInt } from "@/lib/v
 import { auditCookieName } from "@/lib/audit-access";
 import { getUser } from "@/lib/auth";
 import { hasFreeAccess } from "@/lib/env";
-import { autoAnalysisEnabled, runAutoAnalysis } from "@/lib/analysis/run";
+import { autoAnalysisEnabled, runAutoAnalysis, runAutoDiagnostic } from "@/lib/analysis/run";
 
 // L'analyse automatique tourne après la réponse, dans la même fonction : on lui laisse le temps.
 export const maxDuration = 300;
@@ -67,7 +67,12 @@ export async function POST(req: Request) {
   }
 
   // Le client est redirigé tout de suite vers sa page de résultat, qui se met à jour seule.
-  if (autoAnalysisEnabled()) after(() => runAutoAnalysis(data.id));
+  if (autoAnalysisEnabled()) {
+    after(async () => {
+      await runAutoAnalysis(data.id);
+      if (offert) await runAutoDiagnostic(data.id); // accès offert : diagnostic complet inclus, livré dans la foulée
+    });
+  }
 
   const res = NextResponse.json({ id: data.id });
   res.cookies.set(auditCookieName(data.id), data.access_token, {

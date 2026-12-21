@@ -7,7 +7,19 @@ import { useRouter } from "next/navigation";
  * Page de résultat pendant l'analyse automatique : recharge les données toutes les 3 s
  * (le serveur affiche le rapport dès qu'il est prêt) et montre où en est l'analyse.
  */
-export function AnalysisProgress({ startedAt, withScreens }: { startedAt: string; withScreens: boolean }) {
+export type ProgressStep = { at: number; label: string };
+
+export function AnalysisProgress({
+  startedAt,
+  withScreens = false,
+  steps: customSteps,
+  label = "Progression de l'analyse",
+}: {
+  startedAt: string;
+  withScreens?: boolean;
+  steps?: ProgressStep[];
+  label?: string;
+}) {
   const router = useRouter();
   const [elapsed, setElapsed] = useState(0);
 
@@ -23,7 +35,7 @@ export function AnalysisProgress({ startedAt, withScreens }: { startedAt: string
     };
   }, [router, startedAt]);
 
-  const steps = [
+  const steps = customSteps ?? [
     { at: 0, label: "Ouverture de ta page" },
     { at: 5, label: withScreens ? "Captures sur mobile et sur ordinateur" : "Lecture des textes, des boutons et des prix" },
     { at: 14, label: "Analyse du message, de la confiance, de l'action et du mobile" },
@@ -35,7 +47,7 @@ export function AnalysisProgress({ startedAt, withScreens }: { startedAt: string
 
   return (
     <div>
-      <div className="h-2 overflow-hidden rounded-full bg-block" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progression de l'analyse">
+      <div className="h-2 overflow-hidden rounded-full bg-block" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
         <div className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
       </div>
       <ol className="mt-6 space-y-3" aria-live="polite">

@@ -1,9 +1,13 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { db } from "@/lib/supabase/admin";
 import type { Plan } from "@/lib/env";
 import { planFromPrice, webhookSecrets } from "@/lib/stripe-setup";
+import { autoAnalysisEnabled, runAutoDiagnostic } from "@/lib/analysis/run";
+
+// Le diagnostic complet est généré juste après la réponse à Stripe (after) : il lui faut du temps.
+export const maxDuration = 300;
 
 /**
  * Webhook Stripe : la SEULE source de vérité pour les paiements et abonnements.
@@ -129,6 +133,8 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
       .eq("id", auditId)
       .eq("diagnostic_status", "aucun");
     await db().from("audits").update({ paid: true }).eq("id", auditId);
+    // Livraison instantanée : le diagnostic est écrit par l'IA et s'affiche sur la page du client.
+    if (autoAnalysisEnabled()) after(() => runAutoDiagnostic(auditId));
   }
 
   await logEvent("paiement_reussi", session.metadata);

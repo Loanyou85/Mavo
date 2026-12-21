@@ -24,7 +24,7 @@ export default function TarifsPage() {
         <h2 className="sr-only">Les 3 offres</h2>
         <Pricing />
         <p className="mt-6 text-sm text-muted">
-          Prix TTC. Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay). Le suivi se résilie en un clic depuis ton espace.
+          Prix nets, TVA non applicable (art. 293 B du CGI). Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay). Le suivi se résilie en un clic depuis ton espace.
         </p>
       </section>
       <section className="container-page py-12" aria-labelledby="faq">

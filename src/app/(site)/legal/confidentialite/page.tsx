@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { LegalPage, Todo } from "@/components/Legal";
+import { LegalPage } from "@/components/Legal";
 
 export const metadata: Metadata = { title: "Politique de confidentialité" };
 
 export default function Confidentialite() {
   return (
-    <LegalPage title="Politique de confidentialité">
+    <LegalPage title="Politique de confidentialité" updated="21 décembre 2026">
       <section>
         <h2>Responsable du traitement</h2>
         <p>
-          <Todo>nom ou raison sociale, adresse</Todo> — contact : <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a>.
+          Loan You EI, 1 impasse des Noisetiers, 85640 Mouchamps, France — contact : <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a>.
         </p>
       </section>
       <section>
@@ -40,7 +40,7 @@ export default function Confidentialite() {
       <section>
         <h2>Durées de conservation</h2>
         <p>
-          Audits et comptes : <Todo>durée, ex. 3 ans après le dernier contact</Todo>. Factures : 10 ans (obligation légale).
+          Audits et comptes : 3 ans après le dernier contact. Factures : 10 ans (obligation légale).
           Compteurs anonymes : 13 mois.
         </p>
       </section>

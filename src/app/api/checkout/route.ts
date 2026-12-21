@@ -89,7 +89,9 @@ export async function POST(req: Request) {
     tax_id_collection: { enabled: true },
     custom_text: {
       submit: {
-        message: `En payant, tu acceptes les CGV (${siteUrl}/legal/cgv) et tu demandes que le service commence tout de suite.`,
+        message: isSub
+          ? `En payant, tu acceptes les CGV (${siteUrl}/legal/cgv) et tu demandes que le suivi commence tout de suite. TVA non applicable, art. 293 B du CGI.`
+          : `En payant, tu acceptes les CGV (${siteUrl}/legal/cgv) et tu demandes la livraison immédiate du diagnostic : une fois livré, tu renonces à ton droit de rétractation (art. L221-28 du Code de la consommation). TVA non applicable, art. 293 B du CGI.`,
       },
     },
   };
@@ -105,7 +107,10 @@ export async function POST(req: Request) {
     params.subscription_data = { metadata };
   } else {
     if (!customerId) params.customer_creation = "always";
-    params.invoice_creation = { enabled: true, invoice_data: { metadata } };
+    params.invoice_creation = {
+      enabled: true,
+      invoice_data: { metadata, footer: "Loan You EI · SIRET 134 151 075 00014 · TVA non applicable, art. 293 B du CGI" },
+    };
     // Libellé sur le relevé bancaire : « <préfixe du compte>* MAAVO »
     params.payment_intent_data = { metadata, statement_descriptor_suffix: "MAAVO" };
   }

@@ -41,13 +41,17 @@ export const site = {
   hormyxApres: null as CasApres | null,
 
   /** [À REMPLIR] — section « Qui est derrière Maavo ». */
-  fondateur: null as Fondateur | null,
+  fondateur: {
+    photo: null,
+    nom: "Loan You",
+    lignes: ["J'ai lancé Hormyx.", "Je l'ai vu ne pas vendre.", "Alors j'ai construit Maavo pour trouver pourquoi."],
+  } as Fondateur | null,
 
   /** [À REMPLIR] — analyses réelles publiées sur /exemples (vide = page masquée du menu). */
   exemples: [] as Exemple[],
 
-  /** [À REMPLIR] — délai de livraison du diagnostic complet, ex. "48 h ouvrées". */
-  delaiDiagnostic: null as string | null,
+  /** Délai de livraison du diagnostic complet (écrit par l'IA juste après le paiement). */
+  delaiDiagnostic: (process.env.NEXT_PUBLIC_ANALYSE_AUTO !== "0" ? "instantané" : "24\u00a0h") as string | null,
 };
 
 /**

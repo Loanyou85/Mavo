@@ -46,6 +46,7 @@ export const OFFERS = {
       "Analyse de ton entonnoir",
       "Plan d'action en 3 corrections",
       "Le prompt complet (ou la liste de modifications à faire à la main pour Webflow, Wix, Shopify)",
+      process.env.NEXT_PUBLIC_ANALYSE_AUTO !== "0" ? "Livré instantanément, juste après le paiement" : "Livré sous 24\u00a0h",
     ],
     garantie: "Garantie : remboursé si on ne trouve aucun problème à corriger.",
   },
