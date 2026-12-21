@@ -260,28 +260,83 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
           </p>
         </section>
       ) : (
-        <section className="mt-14 rounded-[8px] border-2 border-accent p-6 sm:p-8" aria-labelledby="offre">
-          <p className="eyebrow">Pour aller plus loin</p>
-          <h2 id="offre" className="mt-1 text-2xl sm:text-3xl">
-            {OFFERS.diagnostic.nom} — {OFFERS.diagnostic.prix}
-          </h2>
-          <ul className="mt-4 space-y-2 text-[15px]">
-            {OFFERS.diagnostic.points.slice(1).map((p) => (
-              <li key={p} className="flex gap-2.5">
-                <span aria-hidden="true" className="text-accent-ink">✓</span>
-                {p}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-sm text-muted">🛡️ {OFFERS.diagnostic.garantie}</p>
-          <div className="mt-6 max-w-sm">
-            <CheckoutButton plan="diagnostic" auditId={audit.id} accessKey={key ?? undefined}>
-              Obtenir mon diagnostic — 79 €
-            </CheckoutButton>
-            <p className="mt-2 text-xs text-muted">Paiement sécurisé par Stripe · carte, Apple Pay, Google Pay</p>
+        <section className="mt-16" aria-labelledby="suite">
+          <p className="eyebrow">Et maintenant ?</p>
+          <h2 id="suite" className="mt-1 text-2xl sm:text-3xl">Le prompt règle ton problème n°1. Voici la suite.</h2>
+          {problems.length > 1 && (
+            <div className="mt-4 block-soft p-4 text-[15px]">
+              <p className="font-semibold">Encore à corriger après ça :</p>
+              <ul className="mt-2 space-y-1">
+                {problems.slice(1).map((p, i) => (
+                  <li key={i} className="flex gap-2">
+                    <span aria-hidden="true" className="text-muted">{i + 2}.</span>
+                    {p.titre}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-muted">
+                {hasNumbers
+                  ? "Et avec tes chiffres, on peut voir à quelle étape tu perds le plus de visiteurs."
+                  : "Et on n'a pas encore regardé à quelle étape tu perds tes visiteurs."}
+              </p>
+            </div>
+          )}
+
+          <div className="mt-6 grid gap-4 md:grid-cols-2 md:items-stretch">
+            <div className="card relative flex flex-col border-2 border-accent p-6">
+              <span className="absolute -top-3 left-6 rounded-full bg-accent-ink px-2.5 py-0.5 text-xs font-semibold text-white">
+                La suite logique
+              </span>
+              <h3 className="text-lg">{OFFERS.diagnostic.nom}</h3>
+              <p className="mt-1 text-[15px] text-muted">Pour corriger tes 3 problèmes d&apos;un coup.</p>
+              <p className="mt-3">
+                <span className="text-3xl font-bold tracking-tight">{OFFERS.diagnostic.prix}</span>{" "}
+                <span className="text-muted">{OFFERS.diagnostic.detail}</span>
+              </p>
+              <ul className="mt-4 space-y-2 text-[15px]">
+                {OFFERS.diagnostic.points.slice(1).map((pt) => (
+                  <li key={pt} className="flex gap-2.5">
+                    <span aria-hidden="true" className="text-accent-ink">✓</span>
+                    {pt}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 rounded-[8px] bg-block px-3 py-2 text-sm">🛡️ {OFFERS.diagnostic.garantie}</p>
+              <div className="mt-auto pt-6">
+                <CheckoutButton plan="diagnostic" auditId={audit.id} accessKey={key ?? undefined}>
+                  Obtenir mon diagnostic — 79 €
+                </CheckoutButton>
+              </div>
+            </div>
+
+            <div className="card flex flex-col p-6">
+              <h3 className="text-lg">{OFFERS.suivi.nom}</h3>
+              <p className="mt-1 text-[15px] text-muted">Pour progresser chaque semaine, sans y penser.</p>
+              <p className="mt-3">
+                <span className="text-3xl font-bold tracking-tight">{OFFERS.suivi.prix}</span>{" "}
+                <span className="text-muted">{OFFERS.suivi.detail}</span>
+              </p>
+              <ul className="mt-4 space-y-2 text-[15px]">
+                {OFFERS.suivi.points.map((pt) => (
+                  <li key={pt} className="flex gap-2.5">
+                    <span aria-hidden="true" className="text-accent-ink">✓</span>
+                    {pt}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto space-y-2 pt-6">
+                <CheckoutButton plan="suivi_mensuel" auditId={audit.id} accessKey={key ?? undefined} className="btn-secondary w-full">
+                  Démarrer le suivi — 24 €/mois
+                </CheckoutButton>
+                <CheckoutButton plan="suivi_annuel" auditId={audit.id} accessKey={key ?? undefined} className="btn-ghost w-full text-sm">
+                  ou 199 €/an (soit 16,58 €/mois)
+                </CheckoutButton>
+              </div>
+            </div>
           </div>
-          <p className="mt-6 text-sm">
-            Ou le <Link href="/tarifs" className="link">suivi à 24 €/mois</Link> : le diagnostic inclus, puis une nouvelle correction chaque semaine.
+
+          <p className="mt-5 text-center text-sm text-muted">
+            Paiement sécurisé par Stripe · Carte, Apple Pay, Google Pay · Suivi sans engagement, résiliable en un clic
           </p>
         </section>
       )}
