@@ -36,10 +36,28 @@ if (!dbUrl) {
 }
 
 // 2. Stripe
-const siteUrl = (
+let siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "")
 ).replace(/\/$/, "");
+
+// Stripe ne suit pas les redirections : si le domaine redirige (ex. maavo.io → www.maavo.io),
+// le webhook doit viser l'adresse finale.
+if (siteUrl.startsWith("https://")) {
+  try {
+    const res = await fetch(siteUrl, { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(10_000) });
+    const loc = res.headers.get("location");
+    if (res.status >= 300 && res.status < 400 && loc) {
+      const target = new URL(loc, siteUrl);
+      if (target.protocol === "https:") {
+        log(`adresse : ${siteUrl} redirige vers ${target.origin}, utilisée pour le webhook`);
+        siteUrl = target.origin;
+      }
+    }
+  } catch (e) {
+    log("adresse : vérification de redirection impossible", e.message);
+  }
+}
 
 if (!process.env.STRIPE_SECRET_KEY) {
   log("stripe : STRIPE_SECRET_KEY absente, étape ignorée");
