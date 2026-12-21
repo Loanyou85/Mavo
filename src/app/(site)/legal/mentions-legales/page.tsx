@@ -17,7 +17,7 @@ export default function MentionsLegales() {
           <br />
           TVA intracommunautaire : <Todo>numéro ou « TVA non applicable, art. 293 B du CGI »</Todo>
           <br />
-          Contact : <Todo>adresse e-mail</Todo>
+          Contact : <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a>
         </p>
       </section>
       <section>
@@ -31,7 +31,7 @@ export default function MentionsLegales() {
         <p>
           Site hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.
           <br />
-          Base de données : Supabase, région <Todo>région du projet Supabase</Todo>.
+          Base de données : Supabase Inc., région États-Unis (Virginie).
         </p>
       </section>
       <section>

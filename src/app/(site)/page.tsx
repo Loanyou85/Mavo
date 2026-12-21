@@ -338,13 +338,22 @@ export default function HomePage() {
         <section className="container-wide py-16 sm:py-28" aria-labelledby="qui">
           <SectionHead id="qui" eyebrow="L'équipe" title="Qui est derrière Maavo" />
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <Image
-              src={fondateur.photo}
-              alt={`Photo de ${fondateur.nom}`}
-              width={112}
-              height={112}
-              className="h-28 w-28 rounded-full object-cover"
-            />
+            {fondateur.photo ? (
+              <Image
+                src={fondateur.photo}
+                alt={`Photo de ${fondateur.nom}`}
+                width={112}
+                height={112}
+                className="h-28 w-28 rounded-full object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-accent-ink text-4xl font-bold text-white"
+              >
+                {fondateur.nom.trim().charAt(0).toUpperCase()}
+              </span>
+            )}
             <div>
               <p className="text-lg font-semibold">{fondateur.nom}</p>
               {fondateur.lignes.map((l) => (

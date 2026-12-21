@@ -9,7 +9,7 @@ export default function Confidentialite() {
       <section>
         <h2>Responsable du traitement</h2>
         <p>
-          <Todo>nom ou raison sociale, adresse</Todo> — contact : <Todo>adresse e-mail</Todo>.
+          <Todo>nom ou raison sociale, adresse</Todo> — contact : <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a>.
         </p>
       </section>
       <section>
@@ -48,18 +48,20 @@ export default function Confidentialite() {
         <h2>Sous-traitants</h2>
         <ul>
           <li>Vercel (hébergement)</li>
-          <li>Supabase (base de données, connexion) — région <Todo>région</Todo></li>
+          <li>Supabase (base de données, connexion) — région États-Unis (Virginie)</li>
           <li>Stripe (paiement)</li>
-          <li>
-            <Todo>service d&apos;envoi d&apos;e-mails, si utilisé (ex. Resend)</Todo>
-          </li>
+          <li>Anthropic (analyse automatique : le lien et le texte public du site à auditer, jamais ta carte)</li>
         </ul>
+        <p className="mt-2">
+          Certains de ces prestataires sont situés aux États-Unis. Les transferts sont encadrés par le Data Privacy Framework
+          UE–États-Unis ou les clauses contractuelles types de la Commission européenne.
+        </p>
       </section>
       <section>
         <h2>Tes droits</h2>
         <p>
           Tu peux exporter ou supprimer tes données à tout moment depuis ton espace (Compte). Tu disposes aussi d&apos;un droit
-          d&apos;accès, de rectification, d&apos;opposition et de limitation : écris à <Todo>adresse e-mail</Todo>. Tu peux
+          d&apos;accès, de rectification, d&apos;opposition et de limitation : écris à <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a>. Tu peux
           saisir la CNIL (cnil.fr).
         </p>
       </section>

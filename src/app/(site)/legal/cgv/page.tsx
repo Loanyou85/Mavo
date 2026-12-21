@@ -36,7 +36,7 @@ export default function Cgv() {
         <h2>3. Garantie du diagnostic complet</h2>
         <p>
           Si nous ne trouvons aucun problème à corriger sur ton site, le diagnostic complet est intégralement remboursé.
-          Demande à adresser à <Todo>adresse e-mail</Todo> dans un délai de <Todo>nombre de jours</Todo> après la livraison.
+          Demande à adresser à <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a> dans un délai de <Todo>nombre de jours</Todo> après la livraison.
         </p>
       </section>
       <section>

@@ -18,8 +18,8 @@ export type CasApres = {
 };
 
 export type Fondateur = {
-  /** Chemin de la photo dans /public, ex. "/fondateur.jpg" (carrée, 400 px mini). */
-  photo: string;
+  /** Chemin de la photo dans /public, ex. "/fondateur.jpg" (carrée, 400 px mini). Sans photo : l'initiale du prénom. */
+  photo: string | null;
   nom: string;
   /** Exactement 3 lignes courtes. */
   lignes: [string, string, string];

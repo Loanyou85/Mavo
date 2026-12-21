@@ -54,7 +54,7 @@ export const OFFERS = {
     nom: "Suivi",
     prix: "24 €",
     detail: "/mois sans engagement",
-    alternative: "ou 199 €/an",
+    alternative: "ou 199 €/an, soit 16,58 €/mois",
     points: [
       "Le diagnostic complet inclus",
       "Ton entonnoir mis à jour chaque semaine",

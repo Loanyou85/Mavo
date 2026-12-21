@@ -73,7 +73,7 @@ export function Pricing({ auditId, accessKey }: { auditId?: string; accessKey?: 
             Démarrer le suivi — 24 €/mois
           </CheckoutButton>
           <CheckoutButton plan="suivi_annuel" auditId={auditId} accessKey={accessKey} className="btn-ghost w-full text-sm">
-            ou 199 €/an
+            ou 199 €/an (16,58 €/mois)
           </CheckoutButton>
         </div>
       </article>
