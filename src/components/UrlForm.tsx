@@ -7,9 +7,9 @@ import { normalizeUrl } from "@/lib/validation";
 /**
  * Le seul appel à l'action de l'accueil : coller le lien de son site.
  * L'outil (Lovable, Claude Code…) n'est demandé qu'au moment du prompt.
- * `onBlue` : posé sur le panneau bleu (message d'erreur en blanc).
+ * `inverted` : posé sur un fond sombre ou bleu (message d'erreur en blanc).
  */
-export function UrlForm({ onBlue = false }: { onBlue?: boolean }) {
+export function UrlForm({ inverted = false }: { inverted?: boolean }) {
   const router = useRouter();
   const id = useId();
   const [value, setValue] = useState("");
@@ -29,7 +29,7 @@ export function UrlForm({ onBlue = false }: { onBlue?: boolean }) {
     <form onSubmit={onSubmit} noValidate className="w-full">
       <div
         className={`rounded-2xl border bg-white p-2 transition-colors focus-within:border-accent ${
-          onBlue
+          inverted
             ? "border-white/40 shadow-[0_20px_40px_-20px_rgba(10,40,80,0.55)]"
             : "border-line shadow-[0_1px_2px_rgba(15,15,15,0.04),0_12px_32px_-16px_rgba(15,15,15,0.18)]"
         }`}
@@ -70,7 +70,7 @@ export function UrlForm({ onBlue = false }: { onBlue?: boolean }) {
         </div>
       </div>
       {error && (
-        <p id={`${id}-err`} role="alert" className={`mt-2 pl-1 text-sm font-medium ${onBlue ? "text-white" : "text-danger"}`}>
+        <p id={`${id}-err`} role="alert" className={`mt-2 pl-1 text-sm font-medium ${inverted ? "text-white" : "text-danger"}`}>
           {error}
         </p>
       )}

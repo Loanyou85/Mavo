@@ -4,7 +4,7 @@ import { FunnelBars } from "@/components/FunnelBars";
 import { ScoreRing, SubScores } from "@/components/ScoreRing";
 import { PromptBlock } from "@/components/CopyButton";
 import { HeroVisual } from "@/components/HeroVisual";
-import { Rings } from "@/components/Rings";
+import { Aurora } from "@/components/Aurora";
 import { Pricing } from "@/components/Pricing";
 import { Faq } from "@/components/Faq";
 import { Placeholder } from "@/components/Placeholder";
@@ -35,23 +35,7 @@ function Check({ className = "" }: { className?: string }) {
   );
 }
 
-const ETAPES = [
-  {
-    n: "01",
-    titre: "Colle ton lien",
-    texte: "Juste le lien de ton site, puis quatre questions rapides. Sans carte bancaire.",
-  },
-  {
-    n: "02",
-    titre: "Maavo trouve ce qui bloque",
-    texte: "Ton site est lu comme le lit un visiteur : le message, la confiance, l'action à faire, le mobile. On trouve l'endroit exact où il abandonne.",
-  },
-  {
-    n: "03",
-    titre: "Tu colles le prompt",
-    texte: "Au moment du prompt, tu choisis ton outil (Lovable, Claude Code, Cursor…) et il est écrit pour lui. Tu le colles, tu vérifies, tu mets en ligne.",
-  },
-];
+const ETAPES = ["Colle ton lien", "Maavo trouve ce qui bloque", "Tu colles le prompt"];
 
 const EXEMPLE_PROMPT =
   "Dans mon projet Lovable, modifie le haut de la page d'accueil :\n" +
@@ -73,38 +57,39 @@ export default function HomePage() {
       {/* Bandeau                                                             */}
       {/* ------------------------------------------------------------------ */}
       {/* Le bandeau remonte sous la barre de navigation flottante (-mt) pour que le fond soit continu. */}
-      <section className="relative -mt-[76px] overflow-hidden border-b border-line/70 bg-paper sm:-mt-20" aria-labelledby="titre">
+      <section className="relative -mt-[76px] overflow-hidden bg-night text-white sm:-mt-20" aria-labelledby="titre">
+        <Aurora variant="hero" />
         <div className="container-wide relative pb-16 pt-[124px] sm:pb-20 sm:pt-40">
           <div className="grid grid-cols-1 items-center gap-12 sm:gap-16 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] font-semibold shadow-[0_1px_2px_rgba(15,15,15,0.04)]">
-                <span className="text-ink">Pour les fondateurs de SaaS</span>
-                <span className="h-1 w-1 rounded-full bg-accent" aria-hidden="true" />
-                <span className="text-muted">Audit gratuit</span>
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3.5 py-1.5 text-[13px] font-semibold">
+                <span className="text-white">Pour les fondateurs de SaaS</span>
+                <span className="h-1 w-1 rounded-full bg-accent-light" aria-hidden="true" />
+                <span className="text-white/60">Audit gratuit</span>
               </p>
 
               <h1
                 id="titre"
-                className="mt-6 text-[44px] leading-[1.02] sm:text-[64px] lg:text-[68px]"
+                className="mt-6 text-[44px] leading-[1.02] text-white sm:text-[64px] lg:text-[68px]"
                 style={{ letterSpacing: "-0.045em" }}
               >
                 Ton site ne vend pas ?{" "}
-                <span className="text-accent-ink lg:block">
+                <span className="text-accent-light lg:block">
                   <span className="whitespace-nowrap">Corrige-le</span> en un prompt.
                 </span>
               </h1>
 
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-night-muted sm:text-xl">
                 Colle ton lien. Maavo trouve où tes visiteurs abandonnent, te dit quoi corriger en premier et écrit le
                 prompt à coller dans ton outil.
               </p>
 
               <div className="mt-8 max-w-2xl">
-                <UrlForm />
-                <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 pl-1 text-sm text-muted">
+                <UrlForm inverted />
+                <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 pl-1 text-sm text-white/70">
                   {["Gratuit", delaiResultat, "Sans carte bancaire", "Rapport privé"].map((t) => (
                     <li key={t} className="flex items-center gap-1.5">
-                      <Check className="text-accent-ink" />
+                      <Check className="text-accent-light" />
                       {t}
                     </li>
                   ))}
@@ -115,16 +100,16 @@ export default function HomePage() {
             <HeroVisual />
           </div>
 
-          <div className="mt-16 border-t border-line pt-8 sm:mt-20">
-            <p className="text-center text-sm text-muted">Un prompt prêt à coller dans</p>
+          <div className="mt-16 border-t border-white/10 pt-8 sm:mt-20">
+            <p className="text-center text-sm text-white/50">Un prompt prêt à coller dans</p>
             <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 sm:gap-x-10 sm:gap-y-3">
               {OUTILS_IA.map((t) => (
-                <li key={t} className="text-lg font-semibold tracking-tight text-[#55554f]">
+                <li key={t} className="text-lg font-semibold tracking-tight text-white/70">
                   {t}
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-center text-sm text-muted">
+            <p className="mt-4 text-center text-sm text-white/45">
               Webflow, Shopify ou Wix : tu reçois la liste des modifications à faire à la main.
             </p>
           </div>
@@ -134,26 +119,51 @@ export default function HomePage() {
       {/* ------------------------------------------------------------------ */}
       {/* Comment ça marche                                                   */}
       {/* ------------------------------------------------------------------ */}
-      <section id="comment" className="container-wide scroll-mt-28 py-16 sm:py-28" aria-labelledby="comment-titre">
-        <SectionHead
-          id="comment-titre"
-          eyebrow="Comment ça marche ?"
-          title="Trois étapes. Aucune compétence technique."
-          intro="Tu n'as pas besoin de savoir pourquoi ton site ne vend pas. C'est notre travail."
-        />
-        <ol className="grid gap-3 sm:gap-4 md:grid-cols-3">
-          {ETAPES.map((e) => (
-            <li key={e.n} className="card flex gap-4 rounded-2xl p-5 sm:p-7 md:flex-col md:gap-0">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft font-mono text-sm font-semibold text-accent-ink md:h-auto md:w-auto md:justify-start md:bg-transparent">
-                {e.n}
-              </span>
+      <section id="comment" className="relative scroll-mt-28 overflow-hidden bg-night text-white" aria-labelledby="comment-titre">
+        <Aurora variant="montee" />
+        <div className="container-wide relative pb-16 pt-20 text-center sm:pb-24 sm:pt-28">
+          <p className="inline-flex rounded-full border border-accent/45 px-5 py-2 text-[15px] font-bold text-accent-light">
+            Comment ça marche ?
+          </p>
+          <h2 id="comment-titre" className="mx-auto mt-8 max-w-3xl text-[34px] font-normal leading-[1.1] text-white sm:text-[52px]">
+            Du lien au prompt <strong className="font-bold">en 3 étapes</strong>
+          </h2>
+          <p className="mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-night-muted sm:text-lg">
+            Pas de jargon. Pas de compétences techniques.
+            <br className="hidden sm:block" /> Juste ce qu&apos;il faut corriger, et le prompt pour le faire.
+          </p>
+
+          <div className="mx-auto mt-14 max-w-4xl rounded-3xl border border-white/12 bg-[linear-gradient(180deg,rgba(35,131,226,0.24)_0%,rgba(35,131,226,0.10)_100%)] p-5 text-left shadow-[0_40px_80px_-40px_rgba(35,131,226,0.6)] backdrop-blur-md sm:mt-20 sm:p-10">
+            <div className="flex items-start gap-4">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" className="mt-1 hidden shrink-0 text-accent-light sm:block" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2" />
+                <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" />
+              </svg>
               <div>
-                <h3 className="text-lg sm:text-xl md:mt-6">{e.titre}</h3>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-muted sm:mt-2">{e.texte}</p>
+                <h3 className="text-[28px] font-normal leading-tight text-accent-light sm:text-[40px]">Colle le lien de ton site</h3>
+                <p className="mt-3 text-[16px] leading-relaxed text-white/85 sm:text-[17px]">
+                  Maavo le lit comme un visiteur et trouve où il abandonne.
+                  <br className="hidden sm:block" /> Tu reçois la correction à faire en premier, puis le prompt pour ton outil.
+                </p>
               </div>
-            </li>
-          ))}
-        </ol>
+            </div>
+            <div className="mt-8">
+              <UrlForm inverted />
+            </div>
+            <ol className="mt-8 grid gap-3 border-t border-white/12 pt-6 sm:grid-cols-3 sm:gap-4">
+              {ETAPES.map((e, i) => (
+                <li key={e} className="flex items-center gap-3 text-[15px] text-white/85">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/25 text-[13px] font-bold text-white">
+                    {i + 1}
+                  </span>
+                  {e}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+        {/* Fondu vers la section claire suivante */}
+        <div className="relative h-16 bg-gradient-to-b from-transparent to-block sm:h-24" aria-hidden="true" />
       </section>
 
       {/* ------------------------------------------------------------------ */}
@@ -300,24 +310,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ------------------------------------------------------------------ */}
-      {/* Appel avant les tarifs                                               */}
-      {/* ------------------------------------------------------------------ */}
-      <section className="container-wide pb-16 sm:pb-28" aria-labelledby="final">
-        <div className="stage-blue relative overflow-hidden rounded-[28px] px-5 py-12 text-white sm:px-14 sm:py-20">
-          <Rings className="pointer-events-none absolute -left-40 -top-56 h-[620px] w-[620px]" />
-          <Rings className="pointer-events-none absolute -bottom-72 -right-40 h-[620px] w-[620px]" stroke="rgba(255,255,255,0.10)" />
-          <div className="relative mx-auto max-w-3xl text-center">
-            <h2 id="final" className="section-title text-white">
-              Découvre pourquoi ton site ne vend pas.
-            </h2>
-            <p className="mt-4 text-lg text-white/85">Colle ton lien. {delaiResultat}. Gratuit.</p>
-            <div className="mt-8 text-left">
-              <UrlForm onBlue />
-            </div>
-          </div>
-        </div>
-      </section>
       {/* ------------------------------------------------------------------ */}
       {/* Tarifs                                                              */}
       {/* ------------------------------------------------------------------ */}
