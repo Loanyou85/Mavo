@@ -3,7 +3,7 @@ import { contactEmail } from "@/lib/env";
 
 type Item = { q: string; a: React.ReactNode };
 
-/** FAQ en blocs dépliables (élément natif <details>, sans JavaScript). */
+/** FAQ en blocs dépliables (élément natif <details>, sans JavaScript). La première question est ouverte. */
 export function Faq() {
   const contact = contactEmail ? (
     <a className="link" href={`mailto:${contactEmail}`}>
@@ -33,7 +33,6 @@ export function Faq() {
       a: (
         <>
           Aucun en particulier. Tu choisis ton outil au moment de recevoir le prompt (Lovable, Claude Code, Cursor, Replit, Codex, Bolt, v0…) et il est écrit pour lui. Pour Webflow, Shopify ou Wix, tu reçois la liste des modifications à faire à la main.
-          Pour Webflow, Wix et Shopify, tu reçois une liste de modifications à faire à la main.
         </>
       ),
     },
@@ -72,8 +71,8 @@ export function Faq() {
 
   return (
     <div className="divide-y divide-line border-y border-line">
-      {items.map((item) => (
-        <details key={item.q} className="group">
+      {items.map((item, i) => (
+        <details key={item.q} className="group" open={i === 0}>
           <summary className="flex cursor-pointer list-none items-center gap-3 py-4 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
             <span
               aria-hidden="true"

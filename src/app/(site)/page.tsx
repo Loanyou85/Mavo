@@ -140,7 +140,7 @@ export default function HomePage() {
                 <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" />
               </svg>
               <div>
-                <h3 className="text-[28px] font-normal leading-tight text-accent-light sm:text-[40px]">Colle le lien de ton site</h3>
+                <h3 className="font-display text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-accent-light sm:text-[40px]">Colle le lien de ton site</h3>
                 <p className="mt-3 text-[16px] leading-relaxed text-white/85 sm:text-[17px]">
                   Maavo le lit comme un visiteur et trouve où il abandonne.
                   <br className="hidden sm:block" /> Tu reçois la correction à faire en premier, puis le prompt pour ton outil.
