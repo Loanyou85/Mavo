@@ -54,16 +54,18 @@ Routes serveur : `/api/audits`, `/api/audits/:id/share`, `/api/events`, `/api/ch
 
 ## 3. Stripe
 
-1. **Catalogue de produits** : crée 3 prix en EUR, TTC
-   - Diagnostic complet : 79 €, paiement unique → `STRIPE_PRICE_DIAGNOSTIC`
-   - Suivi : 24 €/mois récurrent → `STRIPE_PRICE_SUIVI_MENSUEL`
-   - Suivi : 199 €/an récurrent → `STRIPE_PRICE_SUIVI_ANNUEL`
-2. **Paramètres → Moyens de paiement** : active Carte, Apple Pay, Google Pay (Checkout les affiche tout seul selon l'appareil).
-3. **Paramètres → Facturation → Portail client** : active-le ; autorise la résiliation (à la fin de la période), la mise à jour du moyen de paiement et l'historique des factures.
-4. **Développeurs → Webhooks** : endpoint `https://ton-domaine.fr/api/webhooks/stripe`, événements :
-   `checkout.session.completed`, `invoice.paid`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `charge.refunded`
-   → copie le « Signing secret » dans `STRIPE_WEBHOOK_SECRET`.
-5. En local : `stripe listen --forward-to localhost:3000/api/webhooks/stripe`.
+1. Pose `STRIPE_SECRET_KEY` sur Vercel (l'intégration Stripe le fait), `ADMIN_EMAIL`, puis déploie.
+2. Connecte-toi, ouvre **`/admin/paiements`** et clique **« Configurer Stripe »**. Le bouton crée, dans le compte Stripe de la clé :
+   - les 3 prix en EUR (79 € unique, 24 €/mois, 199 €/an), retrouvés ensuite par leur *lookup key* (`maavo_diagnostic`, `maavo_suivi_mensuel`, `maavo_suivi_annuel`) : plus besoin de variables `STRIPE_PRICE_*` ;
+   - le portail client (résiliation en fin de période, factures, carte, passage mensuel ↔ annuel) ;
+   - le webhook `https://ton-domaine/api/webhooks/stripe` avec les 6 événements, et affiche **une seule fois** son secret.
+3. Copie ce secret dans `STRIPE_WEBHOOK_SECRET` sur Vercel, puis redéploie. La page `/admin/paiements` doit être toute cochée.
+4. **Paramètres → Moyens de paiement** (tableau de bord Stripe) : active Carte, Apple Pay, Google Pay.
+5. Le site doit être joignable par Stripe : pas de « Vercel Authentication » sur l'adresse de production (ou utilise un domaine à toi).
+
+Passer du mode test au mode réel : remplace `STRIPE_SECRET_KEY` par la clé réelle, redéploie, recommence les étapes 2 et 3.
+
+En local : `stripe listen --forward-to localhost:3000/api/webhooks/stripe`.
 
 Les paiements et abonnements sont enregistrés **uniquement** par le webhook (signature vérifiée, chaque événement traité une seule fois).
 
@@ -90,9 +92,11 @@ Et dans les pages légales (`src/app/(site)/legal/…`), tous les champs surlign
 
 ## 6. Fonctionnement
 
-**Phase 1 (actuelle)** : l'audit est enregistré « en attente ». Tu le remplis dans `/admin/audits/:id` (un modèle de prompt adapté à l'outil est pré-rempli), puis « Publier le résultat ». Si `RESEND_API_KEY` est défini, l'e-mail part tout seul ; sinon, copie le lien privé et envoie-le. Pour un diagnostic payé : remplis la partie 2 puis « Livrer le diagnostic » ; les 3 corrections apparaissent dans l'espace du client.
+**Résultat sur le site** : après les 4 questions, le visiteur arrive sur `/audit/resultat/:id`. Le rapport s'affiche **sur cette page** ; l'e-mail sert seulement à le retrouver plus tard (envoyé si `RESEND_API_KEY` est défini).
 
-**Phase 2 (préparée, pas branchée)** : `src/lib/analysis/` prend des captures mobile et ordinateur (service de captures via `SCREENSHOT_API_URL`) et les envoie à Claude, qui renvoie un JSON validé (score, sous-notes, 3 problèmes, mini-prompt). Pour l'essayer : `ANALYSE_AUTO_ENABLED=1`, `ANTHROPIC_API_KEY`, puis `POST /api/admin/audits/:id/analyze` en étant connecté en admin (le résultat reste en brouillon). Quand c'est fiable, passe `NEXT_PUBLIC_ANALYSE_AUTO=1` pour afficher « Résultat en moins d'une minute ».
+**Analyse automatique** (`ANTHROPIC_API_KEY` + `NEXT_PUBLIC_ANALYSE_AUTO=1`) : dès l'envoi du formulaire, `src/lib/analysis/` lit la page du client (textes, titres, boutons, prix) et, si `SCREENSHOT_API_URL` est défini, prend 3 captures (mobile et ordinateur). Claude renvoie un JSON validé (score, sous-notes, 3 problèmes, mini-prompt) et le résultat est **publié tout de suite** : la page se met à jour seule, en général en moins d'une minute. Sans captures, les sites rendus entièrement en JavaScript (Lovable, Bolt, v0…) ne sont pas lisibles : configure un service de captures (ScreenshotOne, Urlbox, ApiFlash…) pour les couvrir.
+
+**Relais manuel** : si l'analyse échoue (site injoignable, page vide…) ou n'est pas activée, l'audit reste « en attente » et le client voit « on termine ton audit à la main, il s'affiche ici sous 24 h ». Tu le remplis dans `/admin/audits/:id` (bouton « Pré-remplir avec l'analyse IA » si la clé est posée), puis « Publier le résultat ». Pour un diagnostic payé : remplis la partie 2 puis « Livrer le diagnostic » ; les 3 corrections apparaissent sur la page du rapport et dans l'espace du client.
 
 **Tunnel anonyme** : identifiant aléatoire par onglet (sessionStorage), sans cookie ni e-mail. La source vient de `utm_source`, puis du referrer et de l'application (TikTok, Instagram, LinkedIn). Mets `?utm_source=tiktok` (ou `instagram`, `linkedin`) dans le lien de tes bios.
 

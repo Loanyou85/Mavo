@@ -14,6 +14,8 @@ import { ShareButton } from "@/components/ShareButton";
 import { TrackOnMount } from "@/components/TrackOnMount";
 import { FunnelBars } from "@/components/FunnelBars";
 import { UrlForm } from "@/components/UrlForm";
+import { AnalysisProgress } from "@/components/AnalysisProgress";
+import { ANALYSIS_TIMEOUT_MS, autoAnalysisEnabled } from "@/lib/analysis/run";
 import { OFFERS } from "@/lib/constants";
 import { site } from "@/content/site";
 
@@ -39,7 +41,7 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
         <span aria-hidden="true" className="text-3xl">🔒</span>
         <h1 className="mt-3 text-3xl">Ce rapport est privé</h1>
         <p className="mt-3 text-muted">
-          Ouvre-le avec le lien reçu par e-mail, ou connecte-toi avec l&apos;adresse utilisée pour l&apos;audit.
+          Ouvre-le depuis l&apos;appareil où tu as lancé l&apos;audit, avec le lien reçu par e-mail, ou connecte-toi avec l&apos;adresse utilisée pour l&apos;audit.
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
           <Link href={`/connexion?next=/audit/resultat/${id}`} className="btn-primary">
@@ -57,23 +59,49 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
   const isOwner = access === "proprietaire" || access === "admin";
   const done = audit.status === "termine" && audit.score !== null;
 
-  // ---------- Audit en attente (phase 1 : analyse à la main) ----------
+  // ---------- Audit en attente ----------
   if (!done) {
     if (!isOwner) notFound();
+    const analysing =
+      autoAnalysisEnabled() &&
+      !audit.analysis_error &&
+      Date.now() - new Date(audit.created_at).getTime() < ANALYSIS_TIMEOUT_MS;
+
+    if (analysing) {
+      return (
+        <section className="container-page max-w-2xl py-12 sm:py-16">
+          <p className="eyebrow">Audit · {host}</p>
+          <div className="card mt-4 p-6 sm:p-8">
+            <h1 className="text-[28px] leading-tight sm:text-[34px]">Maavo analyse ton site…</h1>
+            <p className="mt-3 text-muted">
+              Reste sur cette page : ton score, tes 3 plus gros problèmes et le prompt pour corriger le premier
+              s&apos;affichent ici dans moins d&apos;une minute.
+            </p>
+            <div className="mt-7">
+              <AnalysisProgress startedAt={audit.created_at} withScreens={Boolean(process.env.SCREENSHOT_API_URL)} />
+            </div>
+          </div>
+        </section>
+      );
+    }
+
     return (
       <section className="container-page max-w-2xl py-12 sm:py-16">
         <p className="eyebrow">Audit · {host}</p>
         <div className="card mt-4 p-6 sm:p-8">
-          <span aria-hidden="true" className="text-3xl">⏳</span>
+          <span aria-hidden="true" className="text-3xl">🛠️</span>
           <h1 className="mt-3 text-[28px] leading-tight sm:text-[34px]">
-            Ton audit est en cours, tu le reçois par e-mail sous 24 h.
+            On termine ton audit à la main. Il s&apos;affiche ici sous 24&nbsp;h.
           </h1>
           <p className="mt-3 text-muted">
-            On l&apos;envoie à <strong className="text-ink">{audit.email}</strong>. Tu y trouveras ton score sur 100, tes 3
-            plus gros problèmes et le prompt pour corriger le premier.
+            {autoAnalysisEnabled()
+              ? "L'analyse automatique n'a pas pu lire ton site jusqu'au bout, alors on s'en occupe nous-mêmes. "
+              : ""}
+            Garde cette page dans tes favoris : ton score, tes 3 plus gros problèmes et le prompt apparaîtront ici. On
+            t&apos;envoie aussi le lien à <strong className="text-ink">{audit.email}</strong> pour la retrouver facilement.
           </p>
           <div className="mt-6 block-soft p-4 text-[15px]">
-            <p className="font-semibold">En attendant</p>
+            <p className="font-semibold">Pour le retrouver partout</p>
             <p className="mt-1 text-muted">
               Crée ton espace avec la même adresse e-mail : ton rapport y apparaîtra dès qu&apos;il est prêt.
             </p>
@@ -227,7 +255,7 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
           <h2 className="mt-2 text-xl">Diagnostic complet : paiement reçu</h2>
           <p className="mt-2 text-muted">
             On prépare ton analyse d&apos;entonnoir, ton plan d&apos;action et le prompt complet.
-            {site.delaiDiagnostic ? ` Tu les reçois par e-mail sous ${site.delaiDiagnostic}.` : " Tu les reçois par e-mail dès qu'ils sont prêts."}
+            {site.delaiDiagnostic ? ` Ils s'affichent ici, sur cette page, sous ${site.delaiDiagnostic}.` : " Ils s'affichent ici, sur cette page, dès qu'ils sont prêts."}
           </p>
         </section>
       ) : (

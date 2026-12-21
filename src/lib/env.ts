@@ -49,24 +49,6 @@ export function stripeWebhookSecret() {
 
 export type Plan = "diagnostic" | "suivi_mensuel" | "suivi_annuel";
 
-export function stripePriceId(plan: Plan): string {
-  const map: Record<Plan, [string, string | undefined]> = {
-    diagnostic: ["STRIPE_PRICE_DIAGNOSTIC", process.env.STRIPE_PRICE_DIAGNOSTIC],
-    suivi_mensuel: ["STRIPE_PRICE_SUIVI_MENSUEL", process.env.STRIPE_PRICE_SUIVI_MENSUEL],
-    suivi_annuel: ["STRIPE_PRICE_SUIVI_ANNUEL", process.env.STRIPE_PRICE_SUIVI_ANNUEL],
-  };
-  const [name, value] = map[plan];
-  return required(name, value);
-}
-
-export function planFromPriceId(priceId: string | null | undefined): Plan | null {
-  if (!priceId) return null;
-  if (priceId === process.env.STRIPE_PRICE_DIAGNOSTIC) return "diagnostic";
-  if (priceId === process.env.STRIPE_PRICE_SUIVI_MENSUEL) return "suivi_mensuel";
-  if (priceId === process.env.STRIPE_PRICE_SUIVI_ANNUEL) return "suivi_annuel";
-  return null;
-}
-
 /** E-mails autorisés sur /admin (ADMIN_EMAIL, séparés par des virgules). */
 export function adminEmails(): string[] {
   return (process.env.ADMIN_EMAIL || "")

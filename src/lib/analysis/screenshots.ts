@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * PHASE 2 — captures d'écran du site à analyser.
+ * Captures d'écran du site à analyser (facultatif : sans elles, l'analyse lit le texte de la page).
  *
  * Vercel ne fait pas tourner Chromium facilement : on passe par un service de captures
  * (ScreenshotOne, Urlbox, ApiFlash…). Configure SCREENSHOT_API_URL avec un modèle d'URL

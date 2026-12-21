@@ -3,6 +3,7 @@ import { stripe } from "@/lib/stripe";
 import { db } from "@/lib/supabase/admin";
 import { getUser } from "@/lib/auth";
 import { siteUrl } from "@/lib/env";
+import { portalConfigurationId } from "@/lib/stripe-setup";
 
 /** Ouvre le portail client Stripe (moyen de paiement, factures, résiliation). */
 export async function POST() {
@@ -15,6 +16,7 @@ export async function POST() {
   try {
     const session = await stripe().billingPortal.sessions.create({
       customer: c.stripe_customer_id,
+      configuration: await portalConfigurationId(),
       return_url: `${siteUrl}/app/compte`,
       locale: "fr",
     });

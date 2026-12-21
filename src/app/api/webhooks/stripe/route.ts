@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { db } from "@/lib/supabase/admin";
-import { planFromPriceId, stripeWebhookSecret, type Plan } from "@/lib/env";
+import { stripeWebhookSecret, type Plan } from "@/lib/env";
+import { planFromPrice } from "@/lib/stripe-setup";
 
 /**
  * Webhook Stripe : la SEULE source de vérité pour les paiements et abonnements.
@@ -130,7 +131,7 @@ async function onInvoicePaid(invoice: Stripe.Invoice) {
   let plan = (subDetails.metadata?.plan as Plan | undefined) ?? null;
   if (!plan || plan === "diagnostic") {
     const line = invoice.lines?.data?.[0];
-    plan = planFromPriceId(line?.pricing?.price_details?.price as string | undefined) ?? "suivi_mensuel";
+    plan = (await planFromPrice(line?.pricing?.price_details?.price as string | undefined)) ?? "suivi_mensuel";
   }
 
   let paymentIntent: string | null = null;
@@ -161,7 +162,7 @@ async function onInvoicePaid(invoice: Stripe.Invoice) {
 async function upsertSubscription(sub: Stripe.Subscription) {
   const item = sub.items.data[0];
   const price = item?.price;
-  const plan = (sub.metadata?.plan as Plan | undefined) ?? planFromPriceId(price?.id) ?? "suivi_mensuel";
+  const plan = (sub.metadata?.plan as Plan | undefined) ?? (await planFromPrice(price)) ?? "suivi_mensuel";
   const interval = price?.recurring?.interval === "year" ? "year" : "month";
   const customerId = idOf(sub.customer as string | Stripe.Customer)!;
 

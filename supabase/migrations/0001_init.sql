@@ -57,12 +57,14 @@ create table if not exists public.audits (
   full_prompt       text,                     -- prompt complet ou liste de modifs à la main
   diagnostic_delivered_at timestamptz,
 
-  -- Phase 2 (analyse automatique) : données brutes de l'IA, pour contrôle
-  ai_raw            jsonb
+  -- Analyse automatique : données brutes de l'IA (contrôle) et dernière erreur éventuelle
+  ai_raw            jsonb,
+  analysis_error    text
 );
 
 -- Outil facultatif et liste des outils : remise à jour si la table existait déjà (script rejouable).
 alter table public.audits alter column tool drop not null;
+alter table public.audits add column if not exists analysis_error text;
 alter table public.audits drop constraint if exists audits_tool_check;
 alter table public.audits add constraint audits_tool_check
   check (tool in ('lovable','claude_code','cursor','replit','codex','bolt','v0','webflow','shopify','wix','autre'));

@@ -50,7 +50,7 @@ export default async function MerciPage(props: PageProps<"/merci">) {
             chaque semaine dans ton espace.
           </p>
         ) : (
-          <p>Ton diagnostic complet est en préparation. Tu le reçois par e-mail {delai}.</p>
+          <p>Ton diagnostic complet est en préparation. Il s&apos;affiche sur la page de ton audit et dans ton espace {delai}.</p>
         )}
         {info?.email && (
           <p>

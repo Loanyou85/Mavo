@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { db } from "@/lib/supabase/admin";
-import { siteUrl, stripePriceId, type Plan } from "@/lib/env";
+import { siteUrl, type Plan } from "@/lib/env";
+import { priceIdFor } from "@/lib/stripe-setup";
 import { getUser } from "@/lib/auth";
 import { auditAccess } from "@/lib/audit-access";
 
@@ -26,12 +27,13 @@ export async function POST(req: Request) {
   const plan = body.plan as Plan;
   if (!PLANS.includes(plan)) return NextResponse.json({ error: "Offre inconnue." }, { status: 400 });
 
-  let priceId: string;
+  let priceId: string | null = null;
   try {
-    priceId = stripePriceId(plan);
-  } catch {
-    return NextResponse.json({ error: "Le paiement n'est pas encore configuré." }, { status: 503 });
+    priceId = await priceIdFor(plan);
+  } catch (e) {
+    console.error("Prix Stripe", (e as Error).message);
   }
+  if (!priceId) return NextResponse.json({ error: "Le paiement n'est pas encore configuré." }, { status: 503 });
 
   const user = await getUser();
   let email = user?.email ?? null;

@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/admin", label: "Tunnel" },
   { href: "/admin/audits", label: "Audits" },
   { href: "/admin/clients", label: "Clients & revenus" },
+  { href: "/admin/paiements", label: "Paiements" },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

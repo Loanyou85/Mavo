@@ -157,7 +157,7 @@ export function AuditWizard({ initialUrl }: { initialUrl?: string }) {
     1: "Quel est le lien de ton site ?",
     2: "À qui tu vends, et combien ?",
     3: "Tes chiffres sur 30 jours",
-    4: "Où t'envoyer ton rapport ?",
+    4: "Dernière étape : ton e-mail",
   };
 
   return (
@@ -288,7 +288,7 @@ export function AuditWizard({ initialUrl }: { initialUrl?: string }) {
             <>
               <div>
                 <label htmlFor="email" className="label">
-                  Ton e-mail pour recevoir le rapport
+                  Ton e-mail
                 </label>
                 <input
                   id="email"
@@ -305,7 +305,9 @@ export function AuditWizard({ initialUrl }: { initialUrl?: string }) {
                   aria-describedby={error ? "erreur" : undefined}
                   autoFocus
                 />
-                <p className="hint mt-1.5">Ton rapport reste privé. On l&apos;utilise seulement pour te l&apos;envoyer.</p>
+                <p className="hint mt-1.5">
+                  Ton rapport s&apos;affiche ici, juste après. L&apos;e-mail sert seulement à le retrouver plus tard. Il reste privé.
+                </p>
               </div>
               <label className="flex cursor-pointer items-start gap-3 text-[15px]">
                 <input
@@ -337,7 +339,7 @@ export function AuditWizard({ initialUrl }: { initialUrl?: string }) {
 
         <div className="mt-8 flex flex-col gap-2">
           <button type="submit" className="btn-primary min-h-12 w-full text-base" disabled={sending || !ready}>
-            {step < TOTAL ? "Continuer" : sending ? "Envoi…" : "Recevoir mon audit"}
+            {step < TOTAL ? "Continuer" : sending ? "Envoi…" : "Voir mon audit"}
           </button>
           {step === 3 && (
             <button

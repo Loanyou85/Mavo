@@ -9,6 +9,7 @@ import { auditLink } from "@/lib/email";
 import { formatDate } from "@/lib/client-data";
 import type { Audit } from "@/lib/types";
 import { CopyButton } from "@/components/CopyButton";
+import { AnalyzeButton } from "@/components/AnalyzeButton";
 import { saveAuditResult, saveDiagnostic } from "@/app/admin/actions";
 
 export const metadata: Metadata = { title: "Audit" };
@@ -72,6 +73,11 @@ export default async function AdminAudit(props: PageProps<"/admin/audits/[id]">)
 
       {notice && <p role="status" className="rounded-[8px] bg-accent-soft p-4 text-sm">{notice}</p>}
       {err && <p role="alert" className="rounded-[8px] border border-danger/30 bg-[#fef3f2] p-4 text-sm text-danger">{err}</p>}
+      {a.status !== "termine" && a.analysis_error && (
+        <p role="alert" className="rounded-[8px] border border-danger/30 bg-[#fef3f2] p-4 text-sm text-danger">
+          L&apos;analyse automatique a échoué : {a.analysis_error}. Le client voit « on termine ton audit à la main » : remplis et publie ci-dessous.
+        </p>
+      )}
 
       <section className="card p-5 sm:p-6" aria-labelledby="reponses">
         <h2 id="reponses" className="text-lg">Réponses du formulaire</h2>
@@ -92,9 +98,11 @@ export default async function AdminAudit(props: PageProps<"/admin/audits/[id]">)
         </div>
       </section>
 
-      <form action={saveAuditResult} className="card space-y-6 p-5 sm:p-6" aria-labelledby="express">
+      {/* key : remonte le formulaire quand l'analyse IA a pré-rempli les champs */}
+      <form key={`${a.score}-${a.mini_prompt?.length ?? 0}`} action={saveAuditResult} className="card space-y-6 p-5 sm:p-6" aria-labelledby="express">
         <input type="hidden" name="id" value={a.id} />
         <h2 id="express" className="text-lg">1. Audit express</h2>
+        {process.env.ANTHROPIC_API_KEY && <AnalyzeButton auditId={a.id} />}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           <ScoreInput name="score" label="Score /100" value={a.score} />
           <ScoreInput name="score_message" label="Message" value={a.score_message} />

@@ -37,6 +37,8 @@ export type Audit = {
   action_plan: ActionItem[];
   full_prompt: string | null;
   diagnostic_delivered_at: string | null;
+  /** Dernière erreur de l'analyse automatique (null si elle a réussi ou n'a pas tourné). */
+  analysis_error: string | null;
 };
 
 export type Fix = {

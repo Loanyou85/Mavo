@@ -1,9 +1,13 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { db } from "@/lib/supabase/admin";
 import { isToolId } from "@/lib/constants";
 import { isValidEmail, normalizeUrl, optionalAmount, optionalInt } from "@/lib/validation";
 import { auditCookieName } from "@/lib/audit-access";
 import { getUser } from "@/lib/auth";
+import { autoAnalysisEnabled, runAutoAnalysis } from "@/lib/analysis/run";
+
+// L'analyse automatique tourne après la réponse, dans la même fonction : on lui laisse le temps.
+export const maxDuration = 300;
 
 export async function POST(req: Request) {
   let body: Record<string, unknown>;
@@ -57,6 +61,9 @@ export async function POST(req: Request) {
     console.error("Création d'audit impossible", error?.message);
     return NextResponse.json({ error: "Impossible d'enregistrer l'audit. Réessaie dans un instant." }, { status: 500 });
   }
+
+  // Le client est redirigé tout de suite vers sa page de résultat, qui se met à jour seule.
+  if (autoAnalysisEnabled()) after(() => runAutoAnalysis(data.id));
 
   const res = NextResponse.json({ id: data.id });
   res.cookies.set(auditCookieName(data.id), data.access_token, {

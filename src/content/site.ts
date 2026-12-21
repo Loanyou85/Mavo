@@ -51,9 +51,9 @@ export const site = {
 };
 
 /**
- * Phase 1 : l'audit est fait à la main, le résultat arrive par e-mail sous 24 h.
- * Phase 2 : passe NEXT_PUBLIC_ANALYSE_AUTO=1 quand l'analyse automatique est branchée ;
- * la promesse « moins d'une minute » s'affiche alors partout.
+ * NEXT_PUBLIC_ANALYSE_AUTO=1 (+ ANTHROPIC_API_KEY) : l'audit est analysé automatiquement et
+ * s'affiche sur la page de résultat en moins d'une minute ; la promesse s'affiche alors partout.
+ * Sinon : l'admin termine l'audit à la main et il s'affiche sur la même page sous 24 h.
  */
 export const analyseAuto = process.env.NEXT_PUBLIC_ANALYSE_AUTO === "1";
 export const delaiResultat = analyseAuto ? "Résultat en moins d'une minute" : "Résultat sous 24\u00a0h";

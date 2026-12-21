@@ -63,7 +63,7 @@ export default async function AppHome() {
             </div>
           </div>
         ) : (
-          <p className="mt-3 text-muted">⏳ Ton audit est en cours, tu le reçois par e-mail sous 24 h.</p>
+          <p className="mt-3 text-muted">⏳ Ton audit est en cours. Il s&apos;affiche ici dès qu&apos;il est prêt.</p>
         )}
       </section>
 
