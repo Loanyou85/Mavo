@@ -1,8 +1,11 @@
 export const TOOLS = [
   { id: "lovable", label: "Lovable" },
-  { id: "cursor", label: "Cursor" },
-  { id: "bolt", label: "Bolt" },
   { id: "claude_code", label: "Claude Code" },
+  { id: "cursor", label: "Cursor" },
+  { id: "replit", label: "Replit" },
+  { id: "codex", label: "Codex" },
+  { id: "bolt", label: "Bolt" },
+  { id: "v0", label: "v0" },
   { id: "webflow", label: "Webflow" },
   { id: "shopify", label: "Shopify" },
   { id: "wix", label: "Wix" },

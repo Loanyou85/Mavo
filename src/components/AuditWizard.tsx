@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { TOOLS, type ToolId } from "@/lib/constants";
+import { TOOLS, TOOL_IDS, type ToolId } from "@/lib/constants";
 import { isValidEmail, normalizeUrl } from "@/lib/validation";
 import { trackOnce } from "@/lib/track";
 
@@ -46,7 +46,7 @@ const NUMBERS: { key: keyof Data; label: string; suffix?: string }[] = [
   { key: "ad_budget", label: "Budget pub", suffix: "€" },
 ];
 
-export function AuditWizard({ initialUrl }: { initialUrl?: string }) {
+export function AuditWizard({ initialUrl, initialTool }: { initialUrl?: string; initialTool?: string }) {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [data, setData] = useState<Data>(EMPTY);
@@ -65,9 +65,11 @@ export function AuditWizard({ initialUrl }: { initialUrl?: string }) {
       if (raw) restored = JSON.parse(raw);
     } catch {}
     const fromHome = initialUrl ? normalizeUrl(initialUrl) : null;
+    const toolFromHome = TOOL_IDS.find((t) => t === initialTool);
     /* eslint-disable react-hooks/set-state-in-effect -- restauration du brouillon local au montage */
     if (fromHome && (!restored || restored.data.url !== fromHome)) {
-      setData({ ...EMPTY, ...(restored?.data ?? {}), url: fromHome });
+      const base = { ...EMPTY, ...(restored?.data ?? {}), url: fromHome };
+      setData(toolFromHome ? { ...base, tool: toolFromHome } : base);
       setStep(1);
     } else if (restored) {
       setData({ ...EMPTY, ...restored.data });
@@ -76,7 +78,7 @@ export function AuditWizard({ initialUrl }: { initialUrl?: string }) {
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
     trackOnce("audit_commence");
-  }, [initialUrl]);
+  }, [initialUrl, initialTool]);
 
   // Sauvegarde à chaque changement.
   useEffect(() => {

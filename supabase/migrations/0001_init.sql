@@ -20,7 +20,7 @@ create table if not exists public.audits (
 
   -- Réponses du formulaire
   url               text not null,
-  tool              text not null check (tool in ('lovable','cursor','bolt','claude_code','webflow','shopify','wix','autre')),
+  tool              text not null check (tool in ('lovable','claude_code','cursor','replit','codex','bolt','v0','webflow','shopify','wix','autre')),
   target            text not null,           -- cible en une phrase
   offer_price       text not null,           -- prix de l'offre, tel que saisi
   visits            integer check (visits >= 0),
@@ -59,6 +59,11 @@ create table if not exists public.audits (
   -- Phase 2 (analyse automatique) : données brutes de l'IA, pour contrôle
   ai_raw            jsonb
 );
+
+-- Liste des outils : remise à jour si la table existait déjà (script rejouable).
+alter table public.audits drop constraint if exists audits_tool_check;
+alter table public.audits add constraint audits_tool_check
+  check (tool in ('lovable','claude_code','cursor','replit','codex','bolt','v0','webflow','shopify','wix','autre'));
 
 create index if not exists audits_email_idx on public.audits (lower(email));
 create index if not exists audits_created_idx on public.audits (created_at desc);

@@ -33,6 +33,9 @@ export function buildPromptTemplate(tool: ToolId, url: string, problem: string, 
     cursor: "Dans ce projet (ouvert dans Cursor)",
     bolt: "Dans mon projet Bolt",
     claude_code: "Dans ce dépôt",
+    replit: "Dans mon projet Replit",
+    codex: "Dans ce dépôt",
+    v0: "Dans mon projet v0",
     autre: "Sur mon site",
   };
 

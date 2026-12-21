@@ -104,3 +104,58 @@
 @utility section-title {
   @apply text-[28px] leading-[1.1] sm:text-[40px];
 }
+
+/* ---------------------------------------------------------------------------
+   Accueil : bandeau sombre (encre + bleu Mavo)
+   --------------------------------------------------------------------------- */
+@theme {
+  --color-night: #0b0f17;
+  --color-night-2: #111827;
+  --color-night-muted: #a3acb9;
+  --color-accent-bright: #5aa9f5;
+}
+
+@utility container-wide {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+
+@utility hero-night {
+  background-color: var(--color-night);
+  background-image:
+    radial-gradient(60% 55% at 78% 30%, rgba(35, 131, 226, 0.32) 0%, rgba(35, 131, 226, 0) 70%),
+    radial-gradient(45% 40% at 10% 0%, rgba(90, 169, 245, 0.14) 0%, rgba(90, 169, 245, 0) 70%);
+}
+
+/* Quadrillage discret, estompé vers le bas. */
+@utility grid-lines {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 30%, transparent 80%);
+}
+
+@utility text-accent-gradient {
+  background: linear-gradient(100deg, #8cc4fa 0%, #5aa9f5 40%, #2383e2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes flotte {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@utility animate-flotte {
+  animation: flotte 6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-flotte {
+    animation: none;
+  }
+}

@@ -9,9 +9,10 @@ export const metadata: Metadata = {
 export default async function AuditPage(props: PageProps<"/audit">) {
   const sp = await props.searchParams;
   const url = typeof sp.url === "string" ? sp.url : undefined;
+  const outil = typeof sp.outil === "string" ? sp.outil : undefined;
   return (
     <section className="container-page py-10 sm:py-16">
-      <AuditWizard initialUrl={url} />
+      <AuditWizard initialUrl={url} initialTool={outil} />
     </section>
   );
 }
