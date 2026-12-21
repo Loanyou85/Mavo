@@ -1,0 +1,59 @@
+/**
+ * ============================================================================
+ * CONTENU RÉEL À REMPLIR
+ * ============================================================================
+ * Tout ce qui vaut `null` ou une liste vide est MASQUÉ en production.
+ * En développement (npm run dev), un cadre pointillé « [À REMPLIR] » montre
+ * l'emplacement. N'invente rien : ne mets ici que des faits vérifiables.
+ */
+
+export type CasApres = {
+  /** Ex. : { visites: 900, commences: 120, termines: 40, ventes: 6 } */
+  visites: number;
+  commences: number;
+  termines: number;
+  ventes: number;
+  /** Une phrase factuelle sur ce qui a été corrigé. */
+  texte: string;
+};
+
+export type Fondateur = {
+  /** Chemin de la photo dans /public, ex. "/fondateur.jpg" (carrée, 400 px mini). */
+  photo: string;
+  nom: string;
+  /** Exactement 3 lignes courtes. */
+  lignes: [string, string, string];
+};
+
+export type Exemple = {
+  slug: string;
+  site: string;
+  outil: string;
+  scoreAvant: number;
+  scoreApres: number | null;
+  resume: string;
+  /** Uniquement avec l'accord écrit du fondateur concerné. */
+  accordObtenu: true;
+};
+
+export const site = {
+  /** [À REMPLIR : chiffres après corrections] — cas Hormyx, après corrections. */
+  hormyxApres: null as CasApres | null,
+
+  /** [À REMPLIR] — section « Qui est derrière Mavo ». */
+  fondateur: null as Fondateur | null,
+
+  /** [À REMPLIR] — analyses réelles publiées sur /exemples (vide = page masquée du menu). */
+  exemples: [] as Exemple[],
+
+  /** [À REMPLIR] — délai de livraison du diagnostic complet, ex. "48 h ouvrées". */
+  delaiDiagnostic: null as string | null,
+};
+
+/**
+ * Phase 1 : l'audit est fait à la main, le résultat arrive par e-mail sous 24 h.
+ * Phase 2 : passe NEXT_PUBLIC_ANALYSE_AUTO=1 quand l'analyse automatique est branchée ;
+ * la promesse « moins d'une minute » s'affiche alors partout.
+ */
+export const analyseAuto = process.env.NEXT_PUBLIC_ANALYSE_AUTO === "1";
+export const delaiResultat = analyseAuto ? "Résultat en moins d'une minute" : "Résultat sous 24 h";

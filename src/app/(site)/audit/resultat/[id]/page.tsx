@@ -1,0 +1,269 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { db } from "@/lib/supabase/admin";
+import { auditAccess } from "@/lib/audit-access";
+import { toolLabel } from "@/lib/constants";
+import { finalizePrompt } from "@/lib/prompts";
+import { displayHost } from "@/lib/validation";
+import { siteUrl } from "@/lib/env";
+import type { Audit } from "@/lib/types";
+import { ScoreRing, SubScores } from "@/components/ScoreRing";
+import { PromptBlock } from "@/components/CopyButton";
+import { CheckoutButton } from "@/components/CheckoutButton";
+import { ShareButton } from "@/components/ShareButton";
+import { TrackOnMount } from "@/components/TrackOnMount";
+import { FunnelBars } from "@/components/FunnelBars";
+import { UrlForm } from "@/components/UrlForm";
+import { OFFERS } from "@/lib/constants";
+import { site } from "@/content/site";
+
+export const metadata: Metadata = {
+  title: "Résultat de l'audit",
+  robots: { index: false, follow: false },
+};
+
+export default async function ResultPage(props: PageProps<"/audit/resultat/[id]">) {
+  const { id } = await props.params;
+  const sp = await props.searchParams;
+  const key = typeof sp.k === "string" ? sp.k : null;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+
+  const { data } = await db().from("audits").select("*").eq("id", id).maybeSingle();
+  if (!data) notFound();
+  const audit = data as Audit;
+  const access = await auditAccess(audit, key);
+
+  if (!access) {
+    return (
+      <section className="container-page max-w-xl py-16">
+        <span aria-hidden="true" className="text-3xl">🔒</span>
+        <h1 className="mt-3 text-3xl">Ce rapport est privé</h1>
+        <p className="mt-3 text-muted">
+          Ouvre-le avec le lien reçu par e-mail, ou connecte-toi avec l&apos;adresse utilisée pour l&apos;audit.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Link href={`/connexion?next=/audit/resultat/${id}`} className="btn-primary">
+            Me connecter
+          </Link>
+          <Link href="/audit" className="btn-secondary">
+            Lancer un audit gratuit
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  const host = displayHost(audit.url);
+  const isOwner = access === "proprietaire" || access === "admin";
+  const done = audit.status === "termine" && audit.score !== null;
+
+  // ---------- Audit en attente (phase 1 : analyse à la main) ----------
+  if (!done) {
+    if (!isOwner) notFound();
+    return (
+      <section className="container-page max-w-2xl py-12 sm:py-16">
+        <p className="eyebrow">Audit · {host}</p>
+        <div className="card mt-4 p-6 sm:p-8">
+          <span aria-hidden="true" className="text-3xl">⏳</span>
+          <h1 className="mt-3 text-[28px] leading-tight sm:text-[34px]">
+            Ton audit est en cours, tu le reçois par e-mail sous 24 h.
+          </h1>
+          <p className="mt-3 text-muted">
+            On l&apos;envoie à <strong className="text-ink">{audit.email}</strong>. Tu y trouveras ton score sur 100, tes 3
+            plus gros problèmes et le prompt pour corriger le premier.
+          </p>
+          <div className="mt-6 block-soft p-4 text-[15px]">
+            <p className="font-semibold">En attendant</p>
+            <p className="mt-1 text-muted">
+              Crée ton espace avec la même adresse e-mail : ton rapport y apparaîtra dès qu&apos;il est prêt.
+            </p>
+            <Link href="/connexion?next=/app/rapports" className="btn-secondary mt-3">
+              Créer mon espace
+            </Link>
+          </div>
+        </div>
+        {access === "admin" && (
+          <p className="mt-4 text-sm">
+            <Link className="link" href={`/admin/audits/${audit.id}`}>Remplir ce résultat (admin)</Link>
+          </p>
+        )}
+      </section>
+    );
+  }
+
+  const subScores = [
+    { label: "Message", value: audit.score_message ?? 0 },
+    { label: "Confiance", value: audit.score_confiance ?? 0 },
+    { label: "Action", value: audit.score_action ?? 0 },
+    { label: "Mobile", value: audit.score_mobile ?? 0 },
+  ];
+  const problems = (audit.problems ?? []).slice(0, 3);
+  const publicUrl = `${siteUrl}/audit/resultat/${audit.id}`;
+
+  // ---------- Vue publique (après « Partager mon score ») ----------
+  if (!isOwner) {
+    return (
+      <section className="container-page max-w-3xl py-12 sm:py-16">
+        <p className="eyebrow">Score Mavo · {host}</p>
+        <div className="card mt-4 grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center sm:p-8">
+          <ScoreRing score={audit.score!} />
+          <SubScores items={subScores} />
+        </div>
+        <h2 className="mt-10 text-2xl">Les 3 plus gros problèmes</h2>
+        <ol className="mt-4 space-y-3">
+          {problems.map((p, i) => (
+            <li key={i} className="card p-4">
+              <p className="font-semibold">{i + 1}. {p.titre}</p>
+              <p className="mt-1 text-[15px] text-muted">{p.explication}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-12 block-soft p-6 sm:p-8">
+          <h2 className="text-2xl">Et ton site, il est à combien ?</h2>
+          <p className="mt-2 text-muted">Audit gratuit, sans carte bancaire.</p>
+          <div className="mt-5">
+            <UrlForm />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // ---------- Vue propriétaire ----------
+  const miniPrompt = finalizePrompt(audit.mini_prompt);
+  const diagDelivered = audit.diagnostic_status === "livre";
+  const diagPending = audit.diagnostic_status === "en_attente";
+  const hasNumbers = [audit.visits, audit.signups, audit.checkouts, audit.sales].some((v) => v !== null);
+
+  return (
+    <article className="container-page max-w-3xl py-10 sm:py-14">
+      {access === "proprietaire" && <TrackOnMount name="resultat_affiche" />}
+      <p className="eyebrow">
+        Audit · {host} · {toolLabel(audit.tool)}
+      </p>
+      <h1 className="mt-2 text-[32px] leading-tight sm:text-[44px]">Ton score : {audit.score}/100</h1>
+
+      <div className="card mt-6 grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center sm:p-8">
+        <ScoreRing score={audit.score!} />
+        <SubScores items={subScores} />
+      </div>
+
+      <div className="mt-5">
+        <ShareButton auditId={audit.id} accessKey={key ?? undefined} initialPublic={audit.is_public} publicUrl={publicUrl} />
+      </div>
+
+      <section className="mt-12" aria-labelledby="problemes">
+        <h2 id="problemes" className="text-2xl sm:text-3xl">🚧 Tes 3 plus gros problèmes</h2>
+        <ol className="mt-5 space-y-3">
+          {problems.map((p, i) => (
+            <li key={i} className="card flex gap-4 p-4 sm:p-5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-block font-bold tabular-nums">{i + 1}</span>
+              <div>
+                <p className="font-semibold">{p.titre}</p>
+                <p className="mt-1 text-[15px] text-muted">{p.explication}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {miniPrompt && (
+        <section className="mt-12" aria-labelledby="prompt">
+          <h2 id="prompt" className="text-2xl sm:text-3xl">🪄 Corrige le problème n°1</h2>
+          <p className="mt-2 text-muted">
+            {audit.tool === "autre" ? "Prompt prêt à coller" : `Prompt adapté à ${toolLabel(audit.tool)}`}. Copie-le et colle-le dans ton outil.
+          </p>
+          <div className="mt-5">
+            <PromptBlock text={miniPrompt} title={`Prompt · ${toolLabel(audit.tool)}`} />
+          </div>
+        </section>
+      )}
+
+      {/* Diagnostic complet */}
+      {diagDelivered ? (
+        <section className="mt-14" aria-labelledby="diag">
+          <h2 id="diag" className="text-2xl sm:text-3xl">📋 Ton diagnostic complet</h2>
+          {hasNumbers && (
+            <div className="card mt-5 p-5 sm:p-6">
+              <h3 className="mb-4 text-lg">Ton entonnoir · 30 jours</h3>
+              <FunnelBars
+                steps={[
+                  { label: "Visites", value: audit.visits },
+                  { label: "Inscriptions", value: audit.signups },
+                  { label: "Écrans de paiement", value: audit.checkouts },
+                  { label: "Ventes", value: audit.sales },
+                ]}
+              />
+            </div>
+          )}
+          {audit.leakiest_step && (
+            <p className="mt-5 block-soft p-4">
+              <strong>Étape qui fuit le plus :</strong> {audit.leakiest_step}
+            </p>
+          )}
+          {audit.funnel_analysis && <p className="mt-5 whitespace-pre-line leading-relaxed">{audit.funnel_analysis}</p>}
+          <h3 className="mt-10 text-xl">Plan d&apos;action en 3 corrections</h3>
+          <ol className="mt-4 space-y-6">
+            {(audit.action_plan ?? []).map((a, i) => (
+              <li key={i} className="card p-5">
+                <p className="font-semibold">{i + 1}. {a.titre}</p>
+                {a.pourquoi && <p className="mt-1 text-[15px] text-muted">{a.pourquoi}</p>}
+                {a.prompt && (
+                  <div className="mt-4">
+                    <PromptBlock text={finalizePrompt(a.prompt)} title={`Correction ${i + 1}`} />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+          {audit.full_prompt && (
+            <div className="mt-8">
+              <PromptBlock text={finalizePrompt(audit.full_prompt)} title="Prompt complet" />
+            </div>
+          )}
+        </section>
+      ) : diagPending ? (
+        <section className="card mt-14 p-6" aria-live="polite">
+          <span aria-hidden="true" className="text-2xl">✅</span>
+          <h2 className="mt-2 text-xl">Diagnostic complet : paiement reçu</h2>
+          <p className="mt-2 text-muted">
+            On prépare ton analyse d&apos;entonnoir, ton plan d&apos;action et le prompt complet.
+            {site.delaiDiagnostic ? ` Tu les reçois par e-mail sous ${site.delaiDiagnostic}.` : " Tu les reçois par e-mail dès qu'ils sont prêts."}
+          </p>
+        </section>
+      ) : (
+        <section className="mt-14 rounded-[8px] border-2 border-accent p-6 sm:p-8" aria-labelledby="offre">
+          <p className="eyebrow">Pour aller plus loin</p>
+          <h2 id="offre" className="mt-1 text-2xl sm:text-3xl">
+            {OFFERS.diagnostic.nom} — {OFFERS.diagnostic.prix}
+          </h2>
+          <ul className="mt-4 space-y-2 text-[15px]">
+            {OFFERS.diagnostic.points.slice(1).map((p) => (
+              <li key={p} className="flex gap-2.5">
+                <span aria-hidden="true" className="text-accent-ink">✓</span>
+                {p}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-sm text-muted">🛡️ {OFFERS.diagnostic.garantie}</p>
+          <div className="mt-6 max-w-sm">
+            <CheckoutButton plan="diagnostic" auditId={audit.id} accessKey={key ?? undefined}>
+              Obtenir mon diagnostic — 79 €
+            </CheckoutButton>
+            <p className="mt-2 text-xs text-muted">Paiement sécurisé par Stripe · carte, Apple Pay, Google Pay</p>
+          </div>
+          <p className="mt-6 text-sm">
+            Ou le <Link href="/tarifs" className="link">suivi à 24 €/mois</Link> : le diagnostic inclus, puis une nouvelle correction chaque semaine.
+          </p>
+        </section>
+      )}
+
+      {access === "admin" && (
+        <p className="mt-8 text-sm">
+          <Link className="link" href={`/admin/audits/${audit.id}`}>Modifier ce résultat (admin)</Link>
+        </p>
+      )}
+    </article>
+  );
+}
