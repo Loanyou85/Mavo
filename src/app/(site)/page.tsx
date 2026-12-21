@@ -56,9 +56,11 @@ export default function HomePage() {
       {/* ------------------------------------------------------------------ */}
       {/* Bandeau                                                             */}
       {/* ------------------------------------------------------------------ */}
-      {/* Le bandeau remonte sous la barre de navigation flottante (-mt) pour que le fond soit continu. */}
-      <section className="relative -mt-[76px] overflow-hidden bg-night text-white sm:-mt-20" aria-labelledby="titre">
-        <Aurora variant="hero" />
+      {/* Bandeau + « Comment ça marche » partagent un seul fond animé, sans coupure entre les deux.
+          Le bloc remonte sous la barre de navigation flottante (-mt) pour que le fond soit continu. */}
+      <div className="relative isolate -mt-[76px] overflow-hidden bg-night text-white sm:-mt-20">
+        <Aurora variant="continu" />
+      <section className="relative" aria-labelledby="titre">
         <div className="container-wide relative pb-16 pt-[124px] sm:pb-20 sm:pt-40">
           <div className="grid grid-cols-1 items-center gap-12 sm:gap-16 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
             <div>
@@ -119,8 +121,7 @@ export default function HomePage() {
       {/* ------------------------------------------------------------------ */}
       {/* Comment ça marche                                                   */}
       {/* ------------------------------------------------------------------ */}
-      <section id="comment" className="relative scroll-mt-28 overflow-hidden bg-night text-white" aria-labelledby="comment-titre">
-        <Aurora variant="montee" />
+      <section id="comment" className="relative scroll-mt-28" aria-labelledby="comment-titre">
         <div className="container-wide relative pb-16 pt-20 text-center sm:pb-24 sm:pt-28">
           <p className="inline-flex rounded-full border border-accent/45 px-5 py-2 text-[15px] font-bold text-accent-light">
             Comment ça marche ?
@@ -162,9 +163,10 @@ export default function HomePage() {
             </ol>
           </div>
         </div>
+      </section>
         {/* Fondu vers la section claire suivante */}
         <div className="relative h-16 bg-gradient-to-b from-transparent to-block sm:h-24" aria-hidden="true" />
-      </section>
+      </div>
 
       {/* ------------------------------------------------------------------ */}
       {/* Fonctionnalités                                                     */}

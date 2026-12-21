@@ -3,12 +3,25 @@
  * dérivent lentement sur un fond presque noir. Décoratif, CSS uniquement.
  *
  * `variant="hero"`   : nappes en diagonale sur toute la largeur.
- * `variant="montee"` : la lumière monte du bas (section « Comment ça marche »).
+ * `variant="montee"` : la lumière monte du bas.
+ * `variant="continu"` : un seul fond pour le bandeau ET « Comment ça marche » (bloc haut),
+ *   nappes réparties sur toute la hauteur pour qu'aucune coupure ne se voie.
  */
 type Nappe = { pos: string; color: string; anim: string };
 
 // Bleus profonds (cobalt, bleu roi sourd, bleu nuit) : moins « électriques » qu'un bleu pur.
-const NAPPES: Record<"hero" | "montee", Nappe[]> = {
+const NAPPES: Record<"hero" | "montee" | "continu", Nappe[]> = {
+  continu: [
+    { pos: "left-[-25%] top-[-8%] h-[28%] w-[85%] -rotate-[18deg]", color: "38,86,196", anim: "derive-a 8s" },
+    { pos: "right-[-30%] top-[4%] h-[30%] w-[90%] -rotate-[22deg]", color: "44,98,210", anim: "derive-b 10s" },
+    { pos: "left-[15%] top-[-12%] h-[22%] w-[60%] -rotate-[15deg]", color: "28,68,165", anim: "derive-b 10s" },
+    { pos: "left-[35%] top-[16%] h-[22%] w-[45%]", color: "24,58,145", anim: "derive-a 12s" },
+    { pos: "left-[-15%] top-[28%] h-[30%] w-[80%] -rotate-[20deg]", color: "30,72,172", anim: "derive-c 11s" },
+    { pos: "right-[-20%] top-[36%] h-[30%] w-[75%] rotate-[15deg]", color: "36,84,190", anim: "derive-c 9s" },
+    { pos: "left-[-20%] top-[58%] h-[34%] w-[75%] -rotate-[15deg]", color: "40,90,200", anim: "derive-b 8s" },
+    { pos: "right-[-20%] top-[62%] h-[34%] w-[75%] rotate-[15deg]", color: "44,98,210", anim: "derive-a 10s" },
+    { pos: "left-[20%] top-[74%] h-[28%] w-[60%]", color: "30,72,172", anim: "derive-c 12s" },
+  ],
   hero: [
     { pos: "left-[-25%] top-[-20%] h-[55%] w-[85%] -rotate-[18deg]", color: "38,86,196", anim: "derive-a 8s" },
     { pos: "right-[-30%] top-[10%] h-[60%] w-[90%] -rotate-[22deg]", color: "44,98,210", anim: "derive-b 10s" },
