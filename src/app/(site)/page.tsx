@@ -323,8 +323,8 @@ export default function HomePage() {
           <SectionHead
             id="tarifs-titre"
             eyebrow="Tarifs"
-            title="Commence par l'audit express."
-            intro="Passe à la suite seulement si ça t'aide."
+            title="Corrige ce qui bloque tes ventes."
+            intro="Le plan complet en une fois, ou une correction chaque semaine."
             center
           />
           <Pricing />

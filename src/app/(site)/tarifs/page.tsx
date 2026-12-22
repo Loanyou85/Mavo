@@ -18,7 +18,7 @@ export default function TarifsPage() {
             Tarifs
           </h1>
           <p className="mt-4 text-lg text-muted">
-            Commence par l&apos;audit express à 2,99 €. Passe au plan complet ou au suivi seulement si tu veux aller plus loin.
+            Le diagnostic complet pour avoir tout le plan d&apos;un coup, ou le suivi pour progresser chaque semaine. Tu veux juste ton score ? L&apos;audit express est à 2,99&nbsp;€.
           </p>
         </div>
         <h2 className="sr-only">Les 3 offres</h2>

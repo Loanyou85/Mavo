@@ -10,7 +10,7 @@ import { hasFreeAccess, siteUrl } from "@/lib/env";
 import type { Audit } from "@/lib/types";
 import { ScoreRing, SubScores } from "@/components/ScoreRing";
 import { ToolPicker, ToolPrompt } from "@/components/ToolPrompt";
-import { CheckoutButton } from "@/components/CheckoutButton";
+import { Pricing } from "@/components/Pricing";
 import { ShareButton } from "@/components/ShareButton";
 import { TrackOnMount } from "@/components/TrackOnMount";
 import { FunnelBars } from "@/components/FunnelBars";
@@ -18,7 +18,6 @@ import { UrlForm } from "@/components/UrlForm";
 import { AnalysisProgress } from "@/components/AnalysisProgress";
 import { RetryAnalysis } from "@/components/RetryAnalysis";
 import { ANALYSIS_TIMEOUT_MS, DIAGNOSTIC_ERROR_PREFIX, autoAnalysisEnabled } from "@/lib/analysis/run";
-import { OFFERS } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Résultat de l'audit",
@@ -220,7 +219,7 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
           prompt pour corriger le plus coûteux.
         </p>
 
-        <div className="relative mt-8">
+        <div className="relative mt-8 overflow-hidden rounded-[8px]">
           <div aria-hidden="true" className="pointer-events-none select-none blur-[7px]">
             <div className="card grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center sm:p-8">
               <ScoreRing score={50} />
@@ -233,51 +232,24 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
                 ]}
               />
             </div>
-            <ol className="mt-5 space-y-3">
-              {[
-                "Le visiteur ne comprend pas assez vite ce que tu vends",
-                "Ton bouton principal se perd dans la page",
-                "Rien ne rassure avant de payer",
-              ].map((t, i) => (
-                <li key={i} className="card flex gap-4 p-4 sm:p-5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-block font-bold">{i + 1}</span>
-                  <div>
-                    <p className="font-semibold">{t}</p>
-                    <p className="mt-1 text-[15px] text-muted">Explication détaillée du problème et de son impact sur tes ventes.</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
           </div>
-
-          <div className="absolute inset-0 flex items-center justify-center p-3 sm:p-4">
-            <div className="card w-full max-w-md bg-white p-6 text-center shadow-xl sm:p-8">
-              <span aria-hidden="true" className="text-3xl">🔒</span>
-              <h2 className="mt-2 text-2xl">Débloque ton verdict</h2>
-              <ul className="mt-4 space-y-1.5 text-left text-[15px]">
-                <li>✓ Ton score sur 100 et tes 4 sous-notes</li>
-                <li>✓ Tes 3 plus gros problèmes, classés par impact</li>
-                <li>✓ Le prompt prêt à coller pour corriger le n°1</li>
-              </ul>
-              <div className="mt-6">
-                <CheckoutButton plan="audit_express" auditId={audit.id} accessKey={key ?? undefined}>
-                  Voir mon audit — 2,99&nbsp;€
-                </CheckoutButton>
-              </div>
-              <p className="mt-3 text-xs text-muted">Paiement unique, sans abonnement. Carte, Apple Pay ou Google Pay.</p>
-            </div>
+          <div className="absolute inset-0 flex items-center justify-center p-4">
+            <p className="card px-5 py-4 text-center font-semibold shadow-xl">
+              <span aria-hidden="true">🔒</span> Ton score et tes 3 problèmes sont prêts
+            </p>
           </div>
         </div>
 
-        <p className="mt-8 text-center text-sm text-muted">
-          Tu veux aller plus loin ? Le <strong className="text-ink">diagnostic complet</strong> (79&nbsp;€) inclut cet audit,
-          l&apos;analyse de ton entonnoir et un plan en 3 corrections.
-        </p>
-        <div className="mx-auto mt-3 max-w-xs">
-          <CheckoutButton plan="diagnostic" auditId={audit.id} accessKey={key ?? undefined} className="btn-secondary w-full">
-            Prendre le diagnostic complet — 79&nbsp;€
-          </CheckoutButton>
-        </div>
+        <section className="mt-12" aria-labelledby="debloquer">
+          <h2 id="debloquer" className="text-2xl sm:text-3xl">Choisis comment corriger ton site</h2>
+          <p className="mt-2 text-muted">Les 3 formules débloquent ton audit, à partir de 2,99&nbsp;€.</p>
+          <div className="mt-8">
+            <Pricing auditId={audit.id} accessKey={key ?? undefined} />
+          </div>
+          <p className="mt-5 text-center text-sm text-muted">
+            Paiement sécurisé par Stripe · Carte, Apple Pay, Google Pay · Suivi sans engagement, résiliable en un clic
+          </p>
+        </section>
       </article>
     );
   }
@@ -448,57 +420,8 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
             </div>
           )}
 
-          <div className="mt-6 grid gap-4 md:grid-cols-2 md:items-stretch">
-            <div className="card relative flex flex-col border-2 border-accent p-6">
-              <span className="absolute -top-3 left-6 rounded-full bg-accent-ink px-2.5 py-0.5 text-xs font-semibold text-white">
-                La suite logique
-              </span>
-              <h3 className="text-lg">{OFFERS.diagnostic.nom}</h3>
-              <p className="mt-1 text-[15px] text-muted">Pour corriger tes 3 problèmes d&apos;un coup.</p>
-              <p className="mt-3">
-                <span className="text-3xl font-bold tracking-tight">{OFFERS.diagnostic.prix}</span>{" "}
-                <span className="text-muted">{OFFERS.diagnostic.detail}</span>
-              </p>
-              <ul className="mt-4 space-y-2 text-[15px]">
-                {OFFERS.diagnostic.points.slice(1).map((pt) => (
-                  <li key={pt} className="flex gap-2.5">
-                    <span aria-hidden="true" className="text-accent-ink">✓</span>
-                    {pt}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 rounded-[8px] bg-block px-3 py-2 text-sm">🛡️ {OFFERS.diagnostic.garantie}</p>
-              <div className="mt-auto pt-6">
-                <CheckoutButton plan="diagnostic" auditId={audit.id} accessKey={key ?? undefined}>
-                  Obtenir mon diagnostic — 79 €
-                </CheckoutButton>
-              </div>
-            </div>
-
-            <div className="card flex flex-col p-6">
-              <h3 className="text-lg">{OFFERS.suivi.nom}</h3>
-              <p className="mt-1 text-[15px] text-muted">Pour progresser chaque semaine, sans y penser.</p>
-              <p className="mt-3">
-                <span className="text-3xl font-bold tracking-tight">{OFFERS.suivi.prix}</span>{" "}
-                <span className="text-muted">{OFFERS.suivi.detail}</span>
-              </p>
-              <ul className="mt-4 space-y-2 text-[15px]">
-                {OFFERS.suivi.points.map((pt) => (
-                  <li key={pt} className="flex gap-2.5">
-                    <span aria-hidden="true" className="text-accent-ink">✓</span>
-                    {pt}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-auto space-y-2 pt-6">
-                <CheckoutButton plan="suivi_mensuel" auditId={audit.id} accessKey={key ?? undefined} className="btn-secondary w-full">
-                  Démarrer le suivi — 24 €/mois
-                </CheckoutButton>
-                <CheckoutButton plan="suivi_annuel" auditId={audit.id} accessKey={key ?? undefined} className="btn-ghost w-full text-sm">
-                  ou 199 €/an (soit 16,58 €/mois)
-                </CheckoutButton>
-              </div>
-            </div>
+          <div className="mt-8">
+            <Pricing auditId={audit.id} accessKey={key ?? undefined} expressPaye />
           </div>
 
           <p className="mt-5 text-center text-sm text-muted">

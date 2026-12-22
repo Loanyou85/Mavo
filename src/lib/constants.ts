@@ -39,6 +39,8 @@ export const OFFERS = {
   diagnostic: {
     id: "diagnostic",
     nom: "Diagnostic complet",
+    badge: "Sans abonnement",
+    accroche: "Un plan en 3 corrections, avec les prompts prêts à coller.",
     prix: "79 €",
     detail: "une fois",
     points: [
@@ -53,6 +55,8 @@ export const OFFERS = {
   suivi: {
     id: "suivi",
     nom: "Suivi",
+    badge: "Le plus complet",
+    accroche: "Le diagnostic, puis une nouvelle correction chaque semaine.",
     prix: "24 €",
     detail: "/mois sans engagement",
     alternative: "ou 199 €/an, soit 16,58 €/mois",
