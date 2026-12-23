@@ -54,7 +54,20 @@ export type Exemple = {
   accordObtenu: true;
 };
 
+export type Temoignage = {
+  /** Les mots exacts du client, sans les réécrire. */
+  texte: string;
+  nom: string;
+  /** Son site, ex. "monsaas.fr". */
+  site: string;
+  /** Uniquement un vrai client de Maavo, avec son accord écrit. */
+  accordObtenu: true;
+};
+
 export const site = {
+  /** Vrais avis de clients, affichés sous l'étude de cas (vide = bloc masqué). */
+  temoignages: [] as Temoignage[],
+
   /** [CHIFFRE RÉEL] ×4 — bloc « Après les 3 corrections Maavo ». Un seul champ vide = bloc masqué. */
   hormyxApres: { visites: null, commences: null, termines: null, ventes: null } as EntonnoirHormyx,
 
