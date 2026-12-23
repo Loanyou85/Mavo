@@ -115,6 +115,15 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
+                <p className="mt-1.5 pl-1 text-sm text-white/60">
+                  Testé d&apos;abord sur Hormyx{"\u00a0"}:{" "}
+                  <a
+                    href="#resultats"
+                    className="inline-block whitespace-nowrap py-2 text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white"
+                  >
+                    voir le cas <span aria-hidden="true">→</span>
+                  </a>
+                </p>
               </div>
             </div>
 
