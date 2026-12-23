@@ -43,7 +43,7 @@ const ETAPES = ["Colle ton lien", "Maavo trouve ce qui bloque", "Tu colles le pr
 /** Étude de cas Hormyx : chiffres du tableau de bord, relevés le 23 décembre 2026. */
 const CAS_HORMYX = [
   { titre: "Le constat", texte: "Les pubs amènent du monde : 980 visites en moins d'une semaine. Mais aucune vente." },
-  { titre: "La fuite", texte: "942 visites sur 980 s'arrêtent avant le bilan. Tout se perd là, bien avant le prix et le paiement." },
+  { titre: "La fuite", texte: "942 visites sur 980 s'arrêtent avant le bilan. Presque tout se perd là, bien avant le prix et le paiement." },
   { titre: "La priorité", texte: "Corriger la page d'arrivée d'abord. Payer plus de pubs enverrait juste plus de monde vers la même fuite." },
 ];
 
@@ -298,7 +298,7 @@ export default function HomePage() {
         <SectionHead
           id="resultats-titre"
           eyebrow="Étude de cas · hormyx.io"
-          title="980 visites. 0 vente. Pourquoi ?"
+          title={"980 visites. 0\u00a0vente. Pourquoi\u00a0?"}
           intro="Hormyx est un bilan en ligne, créé par le fondateur de Maavo. Moins d'une semaine de trafic payant, et personne n'achète."
         />
         <div className={`grid items-center gap-8 lg:gap-14 ${apres ? "" : "lg:grid-cols-2"}`}>
