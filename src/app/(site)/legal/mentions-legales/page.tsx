@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/Legal";
+import { contactEmail } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Mentions légales" };
 
@@ -19,7 +20,7 @@ export default function MentionsLegales() {
           <br />
           TVA non applicable, article 293 B du Code général des impôts
           <br />
-          Contact : <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a> · Téléphone : <a href="tel:+33780110595">07 80 11 05 95</a>
+          Contact : <a href={`mailto:${contactEmail}`}>{contactEmail}</a> · Téléphone : <a href="tel:+33780110595">07 80 11 05 95</a>
         </p>
       </section>
       <section>

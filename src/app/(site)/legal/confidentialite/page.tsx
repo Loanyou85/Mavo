@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/Legal";
+import { contactEmail } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Politique de confidentialité" };
 
@@ -9,7 +10,7 @@ export default function Confidentialite() {
       <section>
         <h2>Responsable du traitement</h2>
         <p>
-          Loan You EI, 1 impasse des Noisetiers, 85640 Mouchamps, France — contact : <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a>.
+          Loan You EI, 1 impasse des Noisetiers, 85640 Mouchamps, France — contact : <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
         </p>
       </section>
       <section>
@@ -61,7 +62,7 @@ export default function Confidentialite() {
         <h2>Tes droits</h2>
         <p>
           Tu peux exporter ou supprimer tes données à tout moment depuis ton espace (Compte). Tu disposes aussi d&apos;un droit
-          d&apos;accès, de rectification, d&apos;opposition et de limitation : écris à <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a>. Tu peux
+          d&apos;accès, de rectification, d&apos;opposition et de limitation : écris à <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. Tu peux
           saisir la CNIL (cnil.fr).
         </p>
       </section>

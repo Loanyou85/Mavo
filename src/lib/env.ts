@@ -4,6 +4,8 @@
  * au moment où elle sert (et pas au build).
  */
 
+import { site } from "@/content/site";
+
 function required(name: string, value: string | undefined): string {
   if (!value) {
     throw new Error(`Variable d'environnement manquante : ${name}. Voir .env.example.`);
@@ -21,7 +23,8 @@ export const siteUrl = (
   "http://localhost:3000"
 ).replace(/\/$/, "");
 
-export const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
+/** Adresse affichée partout. Se change dans src/content/site.ts (emailContact). */
+export const contactEmail = site.emailContact || process.env.NEXT_PUBLIC_CONTACT_EMAIL || "maavosupport@gmail.com";
 
 export function supabaseUrl() {
   return required("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL);

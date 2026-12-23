@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Pricing } from "@/components/Pricing";
+import { Tarifs } from "@/components/Tarifs";
 import { Faq } from "@/components/Faq";
 
 export const metadata: Metadata = {
@@ -18,11 +18,11 @@ export default function TarifsPage() {
             Tarifs
           </h1>
           <p className="mt-4 text-lg text-muted">
-            Commence par l&apos;audit express à 2,99 €. Passe au plan complet ou au suivi seulement si tu veux aller plus loin.
+            Commence par l&apos;audit express à 2,99 €. Passe au plan complet ou au suivi seulement si tu veux aller plus loin.
           </p>
         </div>
         <h2 className="sr-only">Les 3 offres</h2>
-        <Pricing />
+        <Tarifs />
         <p className="mt-6 text-sm text-muted">
           Prix nets, TVA non applicable (art. 293 B du CGI). Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay). Le suivi se résilie en un clic depuis ton espace.
         </p>
