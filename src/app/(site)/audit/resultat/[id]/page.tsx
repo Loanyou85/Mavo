@@ -270,12 +270,12 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
         </div>
 
         <p className="mt-8 text-center text-sm text-muted">
-          Tu veux aller plus loin ? Le <strong className="text-ink">diagnostic complet</strong> (79&nbsp;€) inclut cet audit,
+          Tu veux aller plus loin ? Le <strong className="text-ink">diagnostic complet</strong> (39&nbsp;€) inclut cet audit,
           l&apos;analyse de ton entonnoir et un plan en 3 corrections.
         </p>
         <div className="mx-auto mt-3 max-w-xs">
           <CheckoutButton plan="diagnostic" auditId={audit.id} accessKey={key ?? undefined} className="btn-secondary w-full">
-            Prendre le diagnostic complet — 79&nbsp;€
+            Prendre le diagnostic complet — 39&nbsp;€
           </CheckoutButton>
         </div>
       </article>
@@ -470,7 +470,7 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
               <p className="mt-4 rounded-[8px] bg-block px-3 py-2 text-sm">🛡️ {OFFERS.diagnostic.garantie}</p>
               <div className="mt-auto pt-6">
                 <CheckoutButton plan="diagnostic" auditId={audit.id} accessKey={key ?? undefined}>
-                  Obtenir mon diagnostic — 79 €
+                  Obtenir mon diagnostic — 39 €
                 </CheckoutButton>
               </div>
             </div>
@@ -492,10 +492,10 @@ export default async function ResultPage(props: PageProps<"/audit/resultat/[id]"
               </ul>
               <div className="mt-auto space-y-2 pt-6">
                 <CheckoutButton plan="suivi_mensuel" auditId={audit.id} accessKey={key ?? undefined} className="btn-secondary w-full">
-                  Démarrer le suivi — 24 €/mois
+                  Démarrer le suivi — 19 €/mois
                 </CheckoutButton>
                 <CheckoutButton plan="suivi_annuel" auditId={audit.id} accessKey={key ?? undefined} className="btn-ghost w-full text-sm">
-                  ou 199 €/an (soit 16,58 €/mois)
+                  ou 149 €/an (soit 12,42 €/mois)
                 </CheckoutButton>
               </div>
             </div>

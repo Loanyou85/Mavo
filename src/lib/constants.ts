@@ -39,7 +39,7 @@ export const OFFERS = {
   diagnostic: {
     id: "diagnostic",
     nom: "Diagnostic complet",
-    prix: "79 €",
+    prix: "39 €",
     detail: "une fois",
     points: [
       "L'audit express",
@@ -53,9 +53,9 @@ export const OFFERS = {
   suivi: {
     id: "suivi",
     nom: "Suivi",
-    prix: "24 €",
+    prix: "19 €",
     detail: "/mois sans engagement",
-    alternative: "ou 199 €/an, soit 16,58 €/mois",
+    alternative: "ou 149 €/an, soit 12,42 €/mois",
     points: [
       "Le diagnostic complet inclus",
       "Ton entonnoir mis à jour chaque semaine",

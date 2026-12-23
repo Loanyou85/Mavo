@@ -14,9 +14,9 @@ export const LOOKUP_KEYS = {
 
 const PRICES = {
   audit_express: { amount: 299, product: "audit", nickname: "Audit express — 2,99 €" },
-  diagnostic: { amount: 7900, product: "diagnostic", nickname: "Diagnostic complet — 79 €" },
-  suivi_mensuel: { amount: 2400, interval: "month", product: "suivi", nickname: "Suivi — 24 €/mois" },
-  suivi_annuel: { amount: 19900, interval: "year", product: "suivi", nickname: "Suivi — 199 €/an" },
+  diagnostic: { amount: 3900, product: "diagnostic", nickname: "Diagnostic complet — 39 €" },
+  suivi_mensuel: { amount: 1900, interval: "month", product: "suivi", nickname: "Suivi — 19 €/mois" },
+  suivi_annuel: { amount: 14900, interval: "year", product: "suivi", nickname: "Suivi — 149 €/an" },
 };
 
 const PRODUCTS = {
@@ -60,6 +60,8 @@ async function findOrCreateProduct(stripe, kind) {
 
 /**
  * Crée ce qui manque : 4 prix, portail client, webhook (6 événements).
+ * Si un montant a changé dans PRICES, un nouveau prix est créé et reprend la « lookup key ».
+ * L'ancien prix reste actif : les abonnés en cours gardent leur tarif.
  * - siteUrl : adresse publique (https) du site en production.
  * - hasSecret : un secret de webhook est déjà enregistré pour cette adresse.
  * Renvoie le secret du webhook UNIQUEMENT s'il vient d'être créé.
@@ -71,11 +73,12 @@ export async function ensureStripe(stripe, { siteUrl, hasSecret, recreateWebhook
 
   for (const plan of Object.keys(PRICES)) {
     const existing = await findPrice(stripe, plan);
-    if (existing) {
+    const def = PRICES[plan];
+    if (existing && existing.unit_amount === def.amount) {
       priceIds[plan] = existing.id;
       continue;
     }
-    const def = PRICES[plan];
+    if (existing) productIds[def.product] = typeof existing.product === "string" ? existing.product : existing.product.id;
     if (!productIds[def.product]) productIds[def.product] = await findOrCreateProduct(stripe, def.product);
     const price = await stripe.prices.create({
       product: productIds[def.product],
@@ -87,11 +90,35 @@ export async function ensureStripe(stripe, { siteUrl, hasSecret, recreateWebhook
       ...(def.interval ? { recurring: { interval: def.interval } } : {}),
     });
     priceIds[plan] = price.id;
-    done.push(`Prix créé : ${def.nickname}`);
+    // L'ancien prix perd sa lookup key : on garde l'offre en métadonnée pour reconnaître les abonnés existants.
+    if (existing) await stripe.prices.update(existing.id, { metadata: { maavo_plan: plan } });
+    done.push(`Prix ${existing ? "remplacé" : "créé"} : ${def.nickname}`);
   }
 
-  const confs = await stripe.billingPortal.configurations.list({ active: true, limit: 100 });
-  if (!confs.data.some((c) => c.metadata?.maavo === "1")) {
+  const confs = await stripe.billingPortal.configurations.list({
+    active: true,
+    limit: 100,
+    expand: ["data.features.subscription_update.products"],
+  });
+  const suiviPrices = [priceIds.suivi_mensuel, priceIds.suivi_annuel];
+  const portal = confs.data.find((c) => c.metadata?.maavo === "1");
+  if (portal) {
+    const offered = (portal.features?.subscription_update?.products ?? []).flatMap((p) => p.prices);
+    if (suiviPrices.some((id) => !offered.includes(id))) {
+      const monthly = await stripe.prices.retrieve(priceIds.suivi_mensuel);
+      await stripe.billingPortal.configurations.update(portal.id, {
+        features: {
+          subscription_update: {
+            enabled: true,
+            default_allowed_updates: ["price"],
+            proration_behavior: "create_prorations",
+            products: [{ product: monthly.product, prices: suiviPrices }],
+          },
+        },
+      });
+      done.push("Portail client mis à jour (nouveaux prix du suivi)");
+    }
+  } else {
     const monthly = await stripe.prices.retrieve(priceIds.suivi_mensuel);
     await stripe.billingPortal.configurations.create({
       metadata: { maavo: "1" },
@@ -106,7 +133,7 @@ export async function ensureStripe(stripe, { siteUrl, hasSecret, recreateWebhook
           enabled: true,
           default_allowed_updates: ["price"],
           proration_behavior: "create_prorations",
-          products: [{ product: monthly.product, prices: [priceIds.suivi_mensuel, priceIds.suivi_annuel] }],
+          products: [{ product: monthly.product, prices: suiviPrices }],
         },
       },
     });

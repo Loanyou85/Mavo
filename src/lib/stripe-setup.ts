@@ -43,15 +43,17 @@ export async function planFromPrice(price: string | Stripe.Price | null | undefi
   for (const plan of Object.keys(LOOKUP_KEYS) as Plan[]) {
     if (ENV_PRICE[plan] === id || priceCache.get(plan) === id) return plan;
   }
-  let lookup = typeof price === "string" ? undefined : price.lookup_key;
-  if (lookup === undefined) {
+  let full = typeof price === "string" ? null : price;
+  if (!full) {
     try {
-      lookup = (await stripe().prices.retrieve(id)).lookup_key;
+      full = await stripe().prices.retrieve(id);
     } catch {
       return null;
     }
   }
-  return (Object.keys(LOOKUP_KEYS) as Plan[]).find((p) => LOOKUP_KEYS[p] === lookup) ?? null;
+  // Un ancien prix (tarif modifié depuis) n'a plus de lookup key, mais garde son offre en métadonnée.
+  const { lookup_key: lookup, metadata } = full;
+  return (Object.keys(LOOKUP_KEYS) as Plan[]).find((p) => LOOKUP_KEYS[p] === lookup || metadata?.maavo_plan === p) ?? null;
 }
 
 let portalCache: string | null = null;

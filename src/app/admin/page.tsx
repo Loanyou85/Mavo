@@ -15,7 +15,7 @@ const STEPS: { label: string; name: string; step?: number }[] = [
   { label: "Écran 3 validé · chiffres", name: "audit_etape_validee", step: 3 },
   { label: "Écran 4 validé · e-mail (audit envoyé)", name: "audit_etape_validee", step: 4 },
   { label: "Résultat affiché", name: "resultat_affiche" },
-  { label: "Clic sur l'offre 79 €", name: "clic_offre_79" },
+  { label: "Clic sur le diagnostic", name: "clic_offre_79" },
   { label: "Paiement lancé", name: "paiement_lance" },
   { label: "Paiement réussi", name: "paiement_reussi" },
   { label: "Passage au suivi", name: "passage_suivi" },

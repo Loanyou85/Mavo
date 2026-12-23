@@ -16,14 +16,14 @@ export default function Cgv() {
         <ul>
           <li>Audit express : 2,99 €, paiement unique. Score sur 100, 3 problèmes, un mini-prompt pour le problème n°1, affichés dès le paiement.</li>
           <li>
-            Diagnostic complet : 79 €, paiement unique. Audit, analyse de l&apos;entonnoir, plan d&apos;action en 3
+            Diagnostic complet : 39 €, paiement unique. Audit, analyse de l&apos;entonnoir, plan d&apos;action en 3
             corrections et prompt complet (ou liste de modifications à faire à la main pour Webflow, Wix, Shopify). Délai de
             livraison : immédiat. Le diagnostic est rédigé automatiquement juste après le paiement et s&apos;affiche en quelques
             minutes sur la page de l&apos;audit et dans l&apos;espace client. En cas d&apos;incident technique, il est livré sous
             24&nbsp;h.
           </li>
           <li>
-            Suivi : 24 € par mois sans engagement, ou 199 € par an. Diagnostic inclus, entonnoir mis à jour chaque
+            Suivi : 19 € par mois sans engagement, ou 149 € par an. Diagnostic inclus, entonnoir mis à jour chaque
             semaine, une nouvelle correction et son prompt chaque semaine, historique de progression.
           </li>
         </ul>

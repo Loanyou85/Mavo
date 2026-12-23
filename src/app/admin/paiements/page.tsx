@@ -50,7 +50,7 @@ export default async function Paiements() {
           <Row ok={s.mode !== "absent"} label="Clé secrète Stripe (STRIPE_LIVE_SECRET_KEY en mode réel)" />
           <Row
             ok={pricesOk}
-            label="Les 4 prix : 2,99 € et 79 € uniques, 24 €/mois, 199 €/an"
+            label="Les 4 prix : 2,99 € et 39 € uniques, 19 €/mois, 149 €/an"
             detail={pricesOk ? undefined : "Créés par le bouton ci-dessous."}
           />
           <Row ok={s.portal} label="Portail client (résiliation, factures, changement de carte)" />
