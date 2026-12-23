@@ -47,6 +47,12 @@ const CAS_HORMYX = [
   { titre: "La priorité", texte: "Corriger la page d'arrivée d'abord. Payer plus de pubs enverrait juste plus de monde vers la même fuite." },
 ];
 
+const TABLEAU_HORMYX = [
+  { nom: "Visites", valeur: "980", detail: "arrivées sur la page d'accueil" },
+  { nom: "Bilan terminé", valeur: "13,2\u00a0%", detail: "5 sur 38 commencés" },
+  { nom: "Paiement → achat", valeur: "0\u00a0%", detail: "0 achat sur 3 écrans de paiement" },
+];
+
 const EXEMPLE_PROMPT =
   "Dans mon projet Lovable, modifie le haut de la page d'accueil :\n" +
   "- Remplace le titre par une phrase qui dit pour qui est l'outil et ce qu'il fait gagner.\n" +
@@ -365,17 +371,22 @@ export default function HomePage() {
               </div>
             ))}
           </dl>
-          <figure className="mt-6">
-            <a href="/hormyx-7-jours.webp" target="_blank" rel="noopener" aria-label="Agrandir la capture">
-              <Image
-                src="/hormyx-7-jours.webp"
-                alt="Tableau de bord Hormyx sur 7 jours : 980 visites, 5 bilans terminés sur 38 commencés, 0 achat sur 3 écrans de paiement"
-                width={1028}
-                height={214}
-                className="h-auto w-full rounded-xl"
-              />
-            </a>
-            <figcaption className="mt-2 text-sm text-muted">Le vrai tableau de bord d&apos;Hormyx, le 23 décembre 2026.</figcaption>
+          <figure className="mt-7">
+            <div className="rounded-2xl bg-[#fff6f1] p-4 sm:p-6">
+              <p className="text-[13px] font-bold uppercase tracking-[0.1em] text-[#b81f74]">Sur 7 jours</p>
+              <dl className="mt-3 grid gap-3 md:grid-cols-3 md:gap-4">
+                {TABLEAU_HORMYX.map((t) => (
+                  <div key={t.nom} className="rounded-[18px] bg-white p-4 shadow-[0_2px_12px_rgba(80,20,50,0.06)] sm:p-5">
+                    <dt className="text-[15px] font-semibold text-[#6b5563]">{t.nom}</dt>
+                    <dd>
+                      <span className="mt-1 block text-[30px] font-extrabold leading-tight tracking-tight text-[#2a1526]">{t.valeur}</span>
+                      <span className="mt-1 block text-[14px] text-[#6b5563]">{t.detail}</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <figcaption className="mt-3 text-sm text-muted">Chiffres du tableau de bord d&apos;Hormyx, relevés le 23 décembre 2026.</figcaption>
           </figure>
         </article>
         {site.temoignages.length > 0 && (
