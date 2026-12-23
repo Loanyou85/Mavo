@@ -7,14 +7,28 @@
  * l'emplacement. N'invente rien : ne mets ici que des faits vérifiables.
  */
 
-export type CasApres = {
-  /** Ex. : { visites: 900, commences: 120, termines: 40, ventes: 6 } */
-  visites: number;
-  commences: number;
-  termines: number;
-  ventes: number;
-  /** Une phrase factuelle sur ce qui a été corrigé. */
-  texte: string;
+/** Les 4 étapes de l'entonnoir d'Hormyx. */
+export type EntonnoirHormyx = {
+  visites: number | null;
+  commences: number | null;
+  termines: number | null;
+  ventes: number | null;
+};
+
+/** Rapport Maavo d'Hormyx : ne recopier que ce qui est écrit dans le vrai rapport. */
+export type RapportHormyx = {
+  score: number | null;
+  message: number | null;
+  confiance: number | null;
+  action: number | null;
+  mobile: number | null;
+  entonnoir: EntonnoirHormyx;
+  /** Titres des 3 corrections, dans l'ordre du rapport. */
+  corrections: [string | null, string | null, string | null];
+  /** Prompt de la correction n°1. */
+  prompt: string | null;
+  /** Outil pour lequel ce prompt a été écrit, ex. "Lovable". */
+  outil: string | null;
 };
 
 export type Fondateur = {
@@ -23,6 +37,10 @@ export type Fondateur = {
   nom: string;
   /** Exactement 3 lignes courtes. */
   lignes: [string, string, string];
+  /** Ligne affichée sous le nom. */
+  role: string;
+  /** Adresse complète du profil LinkedIn. Vide : pas de lien. */
+  linkedin: string | null;
 };
 
 export type Exemple = {
@@ -37,13 +55,46 @@ export type Exemple = {
 };
 
 export const site = {
-  /** [À REMPLIR : chiffres après corrections] — cas Hormyx, après corrections. */
-  hormyxApres: null as CasApres | null,
+  /** [CHIFFRE RÉEL] ×4 — bloc « Après les 3 corrections Maavo ». Un seul champ vide = bloc masqué. */
+  hormyxApres: { visites: null, commences: null, termines: null, ventes: null } as EntonnoirHormyx,
+
+  /** [CORRECTION 1], [CORRECTION 2], [CORRECTION 3] — ligne « Ce qu'on a changé ». */
+  hormyxCorrections: [null, null, null] as [string | null, string | null, string | null],
+
+  /** [SCORE AVANT] et [SCORE APRÈS], sur 100. */
+  hormyxScore: { avant: null, apres: null } as { avant: number | null; apres: number | null },
+
+  /**
+   * [À REMPLIR] — vrai rapport d'Hormyx. Sert à la section Fonctionnalités et à la fenêtre
+   * « Voir un exemple de rapport complet ». Tant qu'une valeur manque, l'exemple fictif (signalé
+   * comme tel) reste affiché et le lien vers l'exemple est masqué.
+   */
+  hormyxRapport: {
+    score: null,
+    message: null,
+    confiance: null,
+    action: null,
+    mobile: null,
+    entonnoir: { visites: null, commences: null, termines: null, ventes: null },
+    corrections: [null, null, null],
+    prompt: null,
+    outil: null,
+  } as RapportHormyx,
+
+  /**
+   * [ADRESSE PRO, ex. contact@maavo.io] — remplace l'adresse actuelle partout (FAQ, pied de page, pages légales).
+   * À remplir seulement quand la boîte reçoit vraiment les e-mails.
+   */
+  emailContact: null as string | null,
 
   /** [À REMPLIR] — section « Qui est derrière Maavo ». */
   fondateur: {
+    /** [PHOTO À AJOUTER] */
     photo: null,
     nom: "Loan You",
+    role: "Fondateur de Maavo et d'Hormyx",
+    /** [URL LINKEDIN] */
+    linkedin: null,
     lignes: ["J'ai lancé Hormyx.", "Je l'ai vu ne pas vendre.", "Alors j'ai construit Maavo pour trouver pourquoi."],
   } as Fondateur | null,
 
@@ -61,3 +112,22 @@ export const site = {
  */
 export const analyseAuto = process.env.NEXT_PUBLIC_ANALYSE_AUTO !== "0";
 export const delaiResultat = analyseAuto ? "Résultat instantané" : "Résultat sous 24\u00a0h";
+
+/** Vrai si toutes les valeurs sont remplies (0 compte comme rempli, une chaîne vide non). */
+type Rempli<T> = T extends readonly unknown[] | object ? { [K in keyof T]: Rempli<T[K]> } : NonNullable<T>;
+
+export function estRempli<T>(v: T): v is T & Rempli<T> {
+  if (v === null || v === undefined) return false;
+  if (typeof v === "string") return v.trim() !== "";
+  if (typeof v === "object") return Object.values(v).every((x) => estRempli(x));
+  return true;
+}
+
+export function etapesHormyx(e: EntonnoirHormyx) {
+  return [
+    { label: "Visites", value: e.visites },
+    { label: "Bilans commencés", value: e.commences },
+    { label: "Bilans terminés", value: e.termines },
+    { label: "Ventes", value: e.ventes },
+  ];
+}

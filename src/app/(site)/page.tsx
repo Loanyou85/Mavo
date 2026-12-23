@@ -5,15 +5,15 @@ import { ScoreRing, SubScores } from "@/components/ScoreRing";
 import { PromptBlock } from "@/components/CopyButton";
 import { HeroVisual } from "@/components/HeroVisual";
 import { Aurora } from "@/components/Aurora";
-import { Pricing } from "@/components/Pricing";
+import { Tarifs } from "@/components/Tarifs";
 import { Faq } from "@/components/Faq";
-import { Placeholder } from "@/components/Placeholder";
+import { ChampsARemplir, Placeholder } from "@/components/Placeholder";
 import { TrackOnMount } from "@/components/TrackOnMount";
 import { PROMPT_FOOTER } from "@/lib/prompts";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
-import { delaiResultat, site } from "@/content/site";
+import { delaiResultat, estRempli, etapesHormyx, site } from "@/content/site";
 
 /** Outils où le prompt se colle tel quel (affichés sous le bandeau). */
 const OUTILS_IA = ["Lovable", "Claude Code", "Cursor", "Replit", "Codex", "Bolt", "v0"];
@@ -49,7 +49,10 @@ const EXEMPLE_PROMPT =
   PROMPT_FOOTER;
 
 export default function HomePage() {
-  const apres = site.hormyxApres;
+  const apres = estRempli(site.hormyxApres) ? site.hormyxApres : null;
+  const changements = estRempli(site.hormyxCorrections) ? site.hormyxCorrections : null;
+  const scores = estRempli(site.hormyxScore) ? site.hormyxScore : null;
+  const rapport = estRempli(site.hormyxRapport) ? site.hormyxRapport : null;
   const fondateur = site.fondateur;
 
   return (
@@ -188,14 +191,14 @@ export default function HomePage() {
               <h3 className="text-xl">Un score sur 100</h3>
               <p className="mt-2 text-[15px] text-muted">Quatre sous-notes pour voir d&apos;un coup d&apos;œil où ça coince.</p>
               <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row">
-                <ScoreRing score={58} size={120} />
+                <ScoreRing score={rapport?.score ?? 58} size={120} />
                 <div className="w-full">
                   <SubScores
                     items={[
-                      { label: "Message", value: 45 },
-                      { label: "Confiance", value: 60 },
-                      { label: "Action", value: 52 },
-                      { label: "Mobile", value: 74 },
+                      { label: "Message", value: rapport?.message ?? 45 },
+                      { label: "Confiance", value: rapport?.confiance ?? 60 },
+                      { label: "Action", value: rapport?.action ?? 52 },
+                      { label: "Mobile", value: rapport?.mobile ?? 74 },
                     ]}
                   />
                 </div>
@@ -207,12 +210,16 @@ export default function HomePage() {
               <p className="mt-2 text-[15px] text-muted">On te montre l&apos;étape où tu perds le plus de monde.</p>
               <div className="mt-6">
                 <FunnelBars
-                  steps={[
-                    { label: "Visites", value: 1200 },
-                    { label: "Inscriptions", value: 36 },
-                    { label: "Écrans de paiement", value: 9 },
-                    { label: "Ventes", value: 2 },
-                  ]}
+                  steps={
+                    rapport
+                      ? etapesHormyx(rapport.entonnoir)
+                      : [
+                          { label: "Visites", value: 1200 },
+                          { label: "Inscriptions", value: 36 },
+                          { label: "Écrans de paiement", value: 9 },
+                          { label: "Ventes", value: 2 },
+                        ]
+                  }
                 />
               </div>
             </article>
@@ -221,11 +228,11 @@ export default function HomePage() {
               <h3 className="text-xl">Trois corrections, dans l&apos;ordre</h3>
               <p className="mt-2 text-[15px] text-muted">La plus rentable d&apos;abord. Pas une liste de cinquante conseils.</p>
               <ol className="mt-6 space-y-2">
-                {[
+                {(rapport?.corrections ?? [
                   "Dire en une phrase pour qui est l'outil",
                   "Un seul bouton visible sans défiler",
                   "Montrer le prix avant l'inscription",
-                ].map((t, i) => (
+                ]).map((t, i) => (
                   <li key={t} className="flex items-start gap-3 rounded-xl border border-line bg-white px-3 py-2.5 text-[14.5px]">
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[11px] font-bold text-accent-ink">
                       {i + 1}
@@ -256,11 +263,24 @@ export default function HomePage() {
                 </ul>
               </div>
               <div className="mt-6">
-                <PromptBlock title="Prompt pour la correction n°1 · Lovable" text={EXEMPLE_PROMPT} />
+                <PromptBlock title={`Prompt pour la correction n°1 · ${rapport?.outil ?? "Lovable"}`} text={rapport?.prompt ?? EXEMPLE_PROMPT} />
               </div>
             </article>
           </div>
-          <p className="mt-4 text-sm text-muted">Données d&apos;exemple, fictives.</p>
+          <p className="mt-4 text-sm text-muted">
+            {rapport ? "Extrait du vrai rapport d'Hormyx." : "Données d'exemple, fictives."}
+          </p>
+          {!rapport && (
+            <ChampsARemplir
+              className="mt-4"
+              titre="Extrait du vrai rapport d'Hormyx."
+              champs={[
+                "Score", "Message", "Confiance", "Action", "Mobile",
+                "Visites", "Bilans commencés", "Bilans terminés", "Ventes",
+                "Correction 1", "Correction 2", "Correction 3", "Prompt n°1", "Outil",
+              ].map((c) => [c, "À REMPLIR"])}
+            />
+          )}
         </div>
       </section>
 
@@ -274,7 +294,7 @@ export default function HomePage() {
           title="Un cas réel : Hormyx"
           intro="Un bilan en ligne. 30 jours de trafic payant."
         />
-        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
+        <div className={`grid items-center gap-8 lg:gap-14 ${apres ? "" : "lg:grid-cols-2"}`}>
           <div>
             <p className="text-[28px] font-bold leading-tight tracking-tight sm:text-[34px]">
               96 % des visiteuses partaient avant même de commencer.
@@ -282,8 +302,18 @@ export default function HomePage() {
             <p className="mt-4 text-lg text-muted">
               Le problème n&apos;était pas les pubs. C&apos;était la page sur laquelle elles arrivaient.
             </p>
+            {scores ? (
+              <p className="mt-4 text-lg text-muted">
+                Le score Maavo de la page est passé de {scores.avant} à {scores.apres}/100.
+              </p>
+            ) : (
+              <ChampsARemplir
+                className="mt-4"
+                titre="Le score Maavo de la page est passé de [SCORE AVANT] à [SCORE APRÈS]/100."
+              />
+            )}
           </div>
-          <div className="grid gap-4">
+          <div className={`grid gap-4 ${apres ? "md:grid-cols-2" : ""}`}>
             <div className="card rounded-2xl p-5 sm:p-7">
               <h3 className="mb-5 text-base">Avant</h3>
               <FunnelBars
@@ -297,19 +327,24 @@ export default function HomePage() {
             </div>
             {apres ? (
               <div className="card rounded-2xl p-5 sm:p-7">
-                <h3 className="mb-5 text-base">Après corrections</h3>
-                <FunnelBars
-                  steps={[
-                    { label: "Visites", value: apres.visites },
-                    { label: "Bilans commencés", value: apres.commences },
-                    { label: "Bilans terminés", value: apres.termines },
-                    { label: "Ventes", value: apres.ventes },
-                  ]}
-                  caption={apres.texte}
-                />
+                <h3 className="mb-5 text-base">Après les 3 corrections Maavo</h3>
+                <FunnelBars steps={etapesHormyx(apres)} />
               </div>
             ) : (
-              <Placeholder label="chiffres après corrections" />
+              <ChampsARemplir
+                titre="Après les 3 corrections Maavo"
+                champs={["Visites", "Bilans commencés", "Bilans terminés", "Ventes"].map((c) => [c, "CHIFFRE RÉEL"])}
+              />
+            )}
+            {changements ? (
+              <p className={`text-[15px] text-muted ${apres ? "md:col-span-2" : ""}`}>
+                Ce qu&apos;on a changé : {changements.join(", ")}.
+              </p>
+            ) : (
+              <ChampsARemplir
+                className={apres ? "md:col-span-2" : ""}
+                titre="Ce qu'on a changé : [CORRECTION 1], [CORRECTION 2], [CORRECTION 3]."
+              />
             )}
           </div>
         </div>
@@ -323,11 +358,11 @@ export default function HomePage() {
           <SectionHead
             id="tarifs-titre"
             eyebrow="Tarifs"
-            title="Corrige ce qui bloque tes ventes."
-            intro="Le plan complet en une fois, ou une correction chaque semaine."
+            title="Commence par l'audit express."
+            intro={"2,99\u00a0€ pour voir ce qui bloque. Tu passes au diagnostic ou au suivi seulement si l'audit t'a convaincu."}
             center
           />
-          <Pricing />
+          <Tarifs />
         </div>
       </section>
 
@@ -341,10 +376,10 @@ export default function HomePage() {
             {fondateur.photo ? (
               <Image
                 src={fondateur.photo}
-                alt={`Photo de ${fondateur.nom}`}
+                alt={`${fondateur.nom}, fondateur de Maavo`}
                 width={112}
                 height={112}
-                className="h-28 w-28 rounded-full object-cover"
+                className="h-28 w-28 shrink-0 rounded-full object-cover"
               />
             ) : (
               <span
@@ -356,11 +391,27 @@ export default function HomePage() {
             )}
             <div>
               <p className="text-lg font-semibold">{fondateur.nom}</p>
+              <p className="text-[15px] font-medium">{fondateur.role}</p>
               {fondateur.lignes.map((l) => (
                 <p key={l} className="mt-1 text-[15px] text-muted">
                   {l}
                 </p>
               ))}
+              {fondateur.linkedin && (
+                <a href={fondateur.linkedin} target="_blank" rel="noopener noreferrer" className="link mt-2 inline-block text-[15px]">
+                  Me suivre sur LinkedIn
+                </a>
+              )}
+              {(!fondateur.photo || !fondateur.linkedin) && (
+                <ChampsARemplir
+                  className="mt-3"
+                  titre="Fondateur"
+                  champs={[
+                    ...(!fondateur.photo ? [["Photo", "PHOTO À AJOUTER"] as [string, string]] : []),
+                    ...(!fondateur.linkedin ? [["Me suivre sur LinkedIn", "URL LINKEDIN"] as [string, string]] : []),
+                  ]}
+                />
+              )}
             </div>
           </div>
         </section>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/Legal";
+import { contactEmail } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Conditions générales de vente" };
 
@@ -8,7 +9,7 @@ export default function Cgv() {
     <LegalPage title="Conditions générales de vente" updated="21 décembre 2026">
       <p>
         Ces conditions encadrent les services vendus sur maavo.io par Loan You EI, entrepreneur individuel (micro-entreprise),
-        SIRET 134 151 075 00014, 1 impasse des Noisetiers, 85640 Mouchamps, France, contact : <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a>, 07 80 11 05 95.
+        SIRET 134 151 075 00014, 1 impasse des Noisetiers, 85640 Mouchamps, France, contact : <a href={`mailto:${contactEmail}`}>{contactEmail}</a>, 07 80 11 05 95.
       </p>
       <section>
         <h2>1. Services</h2>
@@ -39,7 +40,7 @@ export default function Cgv() {
         <h2>3. Garantie du diagnostic complet</h2>
         <p>
           Si nous ne trouvons aucun problème à corriger sur ton site, le diagnostic complet est intégralement remboursé.
-          Demande à adresser à <a href="mailto:maavosupport@gmail.com">maavosupport@gmail.com</a> dans un délai de 14 jours après la livraison.
+          Demande à adresser à <a href={`mailto:${contactEmail}`}>{contactEmail}</a> dans un délai de 14 jours après la livraison.
         </p>
       </section>
       <section>
@@ -64,7 +65,7 @@ export default function Cgv() {
           </li>
           <li>
             <strong>Suivi</strong> : tu peux te rétracter dans les 14 jours suivant la souscription en écrivant à
-            maavosupport@gmail.com. Le service ayant commencé à ta demande, le remboursement est diminué de la part déjà
+            {contactEmail}. Le service ayant commencé à ta demande, le remboursement est diminué de la part déjà
             fournie (article L221-25 du Code de la consommation).
           </li>
         </ul>
@@ -80,7 +81,7 @@ export default function Cgv() {
       <section>
         <h2>7. Médiation et litiges</h2>
         <p>
-          En cas de difficulté, écris d&apos;abord à maavosupport@gmail.com : on cherche une solution amiable. Médiateur de la
+          En cas de difficulté, écris d&apos;abord à {contactEmail} : on cherche une solution amiable. Médiateur de la
           consommation : en cours de désignation. Droit applicable : droit français.
         </p>
       </section>
