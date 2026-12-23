@@ -292,7 +292,7 @@ export default function HomePage() {
           id="resultats-titre"
           eyebrow="Résultats"
           title="Un cas réel : Hormyx"
-          intro="Un bilan en ligne. 30 jours de trafic payant."
+          intro="Un bilan en ligne. 7 jours de trafic payant."
         />
         <div className={`grid items-center gap-8 lg:gap-14 ${apres ? "" : "lg:grid-cols-2"}`}>
           <div>
@@ -318,9 +318,9 @@ export default function HomePage() {
               <h3 className="mb-5 text-base">Avant</h3>
               <FunnelBars
                 steps={[
-                  { label: "Visites", value: 862 },
-                  { label: "Bilans commencés", value: 29 },
-                  { label: "Bilans terminés", value: 4 },
+                  { label: "Visites", value: 980 },
+                  { label: "Bilans commencés", value: 38 },
+                  { label: "Bilans terminés", value: 5 },
                   { label: "Ventes", value: 0 },
                 ]}
               />
@@ -348,6 +348,35 @@ export default function HomePage() {
             )}
           </div>
         </div>
+        <article className="card mt-8 rounded-2xl p-5 sm:mt-12 sm:p-8" aria-labelledby="histoire">
+          <h3 id="histoire" className="text-xl sm:text-2xl">Ma petite histoire avec hormyx.io</h3>
+          <div className="mt-4 max-w-2xl space-y-3 text-[16px] leading-relaxed text-muted sm:text-[17px]">
+            <p>
+              J&apos;ai lancé Hormyx, j&apos;ai payé des pubs, et les visites sont arrivées : 980 en 7 jours. Puis
+              j&apos;ai regardé les ventes. <strong className="text-ink">Zéro.</strong>
+            </p>
+            <p>
+              J&apos;aurais pu changer les pubs. Mais 38 personnes seulement avaient commencé le bilan, et 5
+              l&apos;avaient terminé. Les gens arrivaient sur la page, puis repartaient.
+            </p>
+            <p>
+              J&apos;ai construit Maavo pour trouver ce genre de fuite, et savoir quoi corriger en premier. Hormyx est mon
+              premier cobaye.
+            </p>
+          </div>
+          <figure className="mt-6">
+            <a href="/hormyx-7-jours.webp" target="_blank" rel="noopener" aria-label="Agrandir la capture">
+              <Image
+                src="/hormyx-7-jours.webp"
+                alt="Tableau de bord Hormyx sur 7 jours : 980 visites, 5 bilans terminés sur 38 commencés, 0 achat sur 3 écrans de paiement"
+                width={1028}
+                height={214}
+                className="h-auto w-full rounded-xl"
+              />
+            </a>
+            <figcaption className="mt-2 text-sm text-muted">Mon vrai tableau de bord Hormyx, le 23 décembre 2026.</figcaption>
+          </figure>
+        </article>
       </section>
 
       {/* ------------------------------------------------------------------ */}
