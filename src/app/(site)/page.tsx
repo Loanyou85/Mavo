@@ -40,6 +40,13 @@ function Check({ className = "" }: { className?: string }) {
 
 const ETAPES = ["Colle ton lien", "Maavo trouve ce qui bloque", "Tu colles le prompt"];
 
+/** Étude de cas Hormyx : chiffres du tableau de bord, relevés le 23 décembre 2026. */
+const CAS_HORMYX = [
+  { titre: "Le constat", texte: "Les pubs amènent du monde : 980 visites en moins d'une semaine. Mais aucune vente." },
+  { titre: "La fuite", texte: "942 visites sur 980 s'arrêtent avant le bilan. Tout se perd là, bien avant le prix et le paiement." },
+  { titre: "La priorité", texte: "Corriger la page d'arrivée d'abord. Payer plus de pubs enverrait juste plus de monde vers la même fuite." },
+];
+
 const EXEMPLE_PROMPT =
   "Dans mon projet Lovable, modifie le haut de la page d'accueil :\n" +
   "- Remplace le titre par une phrase qui dit pour qui est l'outil et ce qu'il fait gagner.\n" +
@@ -290,9 +297,9 @@ export default function HomePage() {
       <section id="resultats" className="container-wide scroll-mt-28 py-16 sm:py-28" aria-labelledby="resultats-titre">
         <SectionHead
           id="resultats-titre"
-          eyebrow="Résultats"
-          title="Un cas réel : Hormyx"
-          intro="Un bilan en ligne. 7 jours de trafic payant."
+          eyebrow="Étude de cas · hormyx.io"
+          title="980 visites. 0 vente. Pourquoi ?"
+          intro="Hormyx est un bilan en ligne, créé par le fondateur de Maavo. Moins d'une semaine de trafic payant, et personne n'achète."
         />
         <div className={`grid items-center gap-8 lg:gap-14 ${apres ? "" : "lg:grid-cols-2"}`}>
           <div>
@@ -315,7 +322,7 @@ export default function HomePage() {
           </div>
           <div className={`grid gap-4 ${apres ? "md:grid-cols-2" : ""}`}>
             <div className="card rounded-2xl p-5 sm:p-7">
-              <h3 className="mb-5 text-base">Avant</h3>
+              <h3 className="mb-5 text-base">{apres ? "Avant" : "Le parcours des visites"}</h3>
               <FunnelBars
                 steps={[
                   { label: "Visites", value: 980 },
@@ -348,22 +355,16 @@ export default function HomePage() {
             )}
           </div>
         </div>
-        <article className="card mt-8 rounded-2xl p-5 sm:mt-12 sm:p-8" aria-labelledby="histoire">
-          <h3 id="histoire" className="text-xl sm:text-2xl">Ma petite histoire avec hormyx.io</h3>
-          <div className="mt-4 max-w-2xl space-y-3 text-[16px] leading-relaxed text-muted sm:text-[17px]">
-            <p>
-              J&apos;ai lancé Hormyx, j&apos;ai payé des pubs, et les visites sont arrivées : 980 en 7 jours. Puis
-              j&apos;ai regardé les ventes. <strong className="text-ink">Zéro.</strong>
-            </p>
-            <p>
-              J&apos;aurais pu changer les pubs. Mais 38 personnes seulement avaient commencé le bilan, et 5
-              l&apos;avaient terminé. Les gens arrivaient sur la page, puis repartaient.
-            </p>
-            <p>
-              J&apos;ai construit Maavo pour trouver ce genre de fuite, et savoir quoi corriger en premier. Hormyx est mon
-              premier cobaye.
-            </p>
-          </div>
+        <article className="card mt-8 rounded-2xl p-5 sm:mt-12 sm:p-8" aria-labelledby="cas">
+          <h3 id="cas" className="text-xl sm:text-2xl">Le cas en 3 points</h3>
+          <dl className="mt-5 grid gap-5 md:grid-cols-3 md:gap-8">
+            {CAS_HORMYX.map((c) => (
+              <div key={c.titre}>
+                <dt className="font-semibold">{c.titre}</dt>
+                <dd className="mt-1.5 text-[16px] leading-relaxed text-muted">{c.texte}</dd>
+              </div>
+            ))}
+          </dl>
           <figure className="mt-6">
             <a href="/hormyx-7-jours.webp" target="_blank" rel="noopener" aria-label="Agrandir la capture">
               <Image
@@ -374,9 +375,21 @@ export default function HomePage() {
                 className="h-auto w-full rounded-xl"
               />
             </a>
-            <figcaption className="mt-2 text-sm text-muted">Mon vrai tableau de bord Hormyx, le 23 décembre 2026.</figcaption>
+            <figcaption className="mt-2 text-sm text-muted">Le vrai tableau de bord d&apos;Hormyx, le 23 décembre 2026.</figcaption>
           </figure>
         </article>
+        {site.temoignages.length > 0 && (
+          <ul className="mt-4 grid gap-4 md:grid-cols-2">
+            {site.temoignages.map((t) => (
+              <li key={t.nom} className="card rounded-2xl p-5 sm:p-7">
+                <blockquote className="text-[17px] leading-relaxed">« {t.texte} »</blockquote>
+                <p className="mt-3 text-sm text-muted">
+                  {t.nom}, {t.site}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {/* ------------------------------------------------------------------ */}
