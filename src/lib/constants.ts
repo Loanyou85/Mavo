@@ -41,7 +41,7 @@ export const OFFERS = {
     nom: "Diagnostic complet",
     badge: "Sans abonnement",
     accroche: "Un plan en 3 corrections, avec les prompts prêts à coller.",
-    prix: "79 €",
+    prix: "39 €",
     detail: "une fois",
     points: [
       "L'audit express",
@@ -57,9 +57,9 @@ export const OFFERS = {
     nom: "Suivi",
     badge: "Le plus complet",
     accroche: "Le diagnostic, puis une nouvelle correction chaque semaine.",
-    prix: "24 €",
+    prix: "19 €",
     detail: "/mois sans engagement",
-    alternative: "ou 199 €/an, soit 16,58 €/mois",
+    alternative: "ou 149 €/an, soit 12,42 €/mois",
     points: [
       "Le diagnostic complet inclus",
       "Ton entonnoir mis à jour chaque semaine",

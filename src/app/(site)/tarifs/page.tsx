@@ -5,7 +5,7 @@ import { Faq } from "@/components/Faq";
 export const metadata: Metadata = {
   alternates: { canonical: "/tarifs" },
   title: "Tarifs",
-  description: "Audit express à 2,99 €, diagnostic complet à 79 €, ou suivi à 24 €/mois sans engagement.",
+  description: "Audit express à 2,99 €, diagnostic complet à 39 €, ou suivi à 19 €/mois sans engagement.",
 };
 
 export default function TarifsPage() {

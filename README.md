@@ -18,7 +18,7 @@ npm run dev                  # http://localhost:3000
 |---|---|
 | `/` | Accueil (hero avec champ de lien, Diagnostique/Corrige/Vends, cas Hormyx, aperçu du rapport, outils, tarifs, « Qui est derrière », FAQ, dernier appel) |
 | `/audit` | Audit express (2,99 €, verdict débloqué après paiement) en 4 écrans (lien, cible et prix, chiffres, e-mail ; l'outil se choisit au moment du prompt) (progression sauvegardée, bouton retour) |
-| `/audit/resultat/:id` | Résultat : en attente (phase 1), puis score + 4 sous-notes + 3 problèmes + mini-prompt + offre 79 € + partage. Privé par défaut |
+| `/audit/resultat/:id` | Résultat : en attente (phase 1), puis score + 4 sous-notes + 3 problèmes + mini-prompt + offre 39 € + partage. Privé par défaut |
 | `/tarifs` | Les 3 offres + FAQ |
 | `/exemples` | Analyses réelles (masquée du menu tant que la liste est vide) |
 | `/merci` | Après paiement Stripe |
@@ -56,7 +56,7 @@ Routes serveur : `/api/audits`, `/api/audits/:id/share`, `/api/events`, `/api/ch
 
 **Tout est automatique.** À chaque déploiement en production, `scripts/setup-deploy.mjs` (lancé par `npm run build`) :
 - installe ou met à jour la base Supabase (`supabase/migrations/0001_init.sql`, rejouable) via `POSTGRES_URL_NON_POOLING`, posée par l'intégration Supabase ;
-- crée dans le compte Stripe de `STRIPE_SECRET_KEY` ce qui manque : les 3 prix en EUR (79 € unique, 24 €/mois, 199 €/an, retrouvés par *lookup key*), le portail client (résiliation en fin de période, factures, carte, passage mensuel ↔ annuel) et le webhook `https://ton-domaine/api/webhooks/stripe` avec les 6 événements ;
+- crée dans le compte Stripe de `STRIPE_SECRET_KEY` ce qui manque : les 3 prix en EUR (39 € unique, 19 €/mois, 149 €/an, retrouvés par *lookup key*), le portail client (résiliation en fin de période, factures, carte, passage mensuel ↔ annuel) et le webhook `https://ton-domaine/api/webhooks/stripe` avec les 6 événements ;
 - enregistre le secret du webhook en base (table `app_settings`) : rien à recopier. Si le domaine change, l'ancien webhook est supprimé et un nouveau est créé.
 
 Le journal du build (lignes `[setup]`) dit ce qui a été fait. `/admin/paiements` affiche l'état et peut tout refaire à la demande.

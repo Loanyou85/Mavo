@@ -47,7 +47,7 @@ export function Pricing({ auditId, accessKey, expressPaye = false }: Props) {
           <div className="mt-auto pt-6">
             {auditId ? (
               <CheckoutButton plan="diagnostic" auditId={auditId} accessKey={accessKey}>
-                Obtenir mon diagnostic — 79&nbsp;€
+                Obtenir mon diagnostic — 39&nbsp;€
               </CheckoutButton>
             ) : (
               <>
@@ -72,10 +72,10 @@ export function Pricing({ auditId, accessKey, expressPaye = false }: Props) {
           <Points items={suivi.points} />
           <div className="mt-auto space-y-2 pt-6">
             <CheckoutButton plan="suivi_mensuel" auditId={auditId} accessKey={accessKey}>
-              Démarrer le suivi — 24&nbsp;€/mois
+              Démarrer le suivi — 19&nbsp;€/mois
             </CheckoutButton>
             <CheckoutButton plan="suivi_annuel" auditId={auditId} accessKey={accessKey} className="btn-ghost w-full text-sm">
-              ou 199 €/an (16,58 €/mois)
+              ou 149 €/an (12,42 €/mois)
             </CheckoutButton>
           </div>
         </article>

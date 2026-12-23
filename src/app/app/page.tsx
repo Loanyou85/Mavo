@@ -113,7 +113,7 @@ export default async function AppHome() {
             <p className="text-muted">
               Avec le suivi, tu reçois chaque semaine une nouvelle correction et son prompt, et ton entonnoir est mis à jour.
             </p>
-            <Link href="/tarifs" className="btn-primary mt-4">Découvrir le suivi — 24 €/mois</Link>
+            <Link href="/tarifs" className="btn-primary mt-4">Découvrir le suivi — 19 €/mois</Link>
           </div>
         )}
       </section>

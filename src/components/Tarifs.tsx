@@ -99,10 +99,10 @@ export function Tarifs() {
         <Points items={suivi.points} />
         <div className="mt-auto space-y-2 pt-6">
           <CheckoutButton plan="suivi_mensuel" className="btn-secondary w-full">
-            Démarrer le suivi — 24 €/mois
+            Démarrer le suivi — 19 €/mois
           </CheckoutButton>
           <CheckoutButton plan="suivi_annuel" className="btn-secondary w-full text-sm">
-            ou 199 €/an (16,58 €/mois)
+            ou 149 €/an (12,42 €/mois)
           </CheckoutButton>
         </div>
       </article>
