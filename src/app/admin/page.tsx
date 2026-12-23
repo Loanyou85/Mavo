@@ -11,12 +11,11 @@ const STEPS: { label: string; name: string; step?: number }[] = [
   { label: "Visite accueil", name: "visite_accueil" },
   { label: "Audit commencé", name: "audit_commence" },
   { label: "Écran 1 validé · lien", name: "audit_etape_validee", step: 1 },
-  { label: "Écran 2 validé · outil", name: "audit_etape_validee", step: 2 },
-  { label: "Écran 3 validé · cible et prix", name: "audit_etape_validee", step: 3 },
-  { label: "Écran 4 validé · chiffres", name: "audit_etape_validee", step: 4 },
-  { label: "Écran 5 validé · e-mail (audit envoyé)", name: "audit_etape_validee", step: 5 },
+  { label: "Écran 2 validé · cible et prix", name: "audit_etape_validee", step: 2 },
+  { label: "Écran 3 validé · chiffres", name: "audit_etape_validee", step: 3 },
+  { label: "Écran 4 validé · e-mail (audit envoyé)", name: "audit_etape_validee", step: 4 },
   { label: "Résultat affiché", name: "resultat_affiche" },
-  { label: "Clic sur l'offre 79 €", name: "clic_offre_79" },
+  { label: "Clic sur le diagnostic", name: "clic_offre_79" },
   { label: "Paiement lancé", name: "paiement_lance" },
   { label: "Paiement réussi", name: "paiement_reussi" },
   { label: "Passage au suivi", name: "passage_suivi" },
@@ -61,7 +60,7 @@ export default async function AdminTunnel(props: PageProps<"/admin">) {
     <div className="space-y-10">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl">Tunnel de Mavo</h1>
+          <h1 className="text-3xl">Tunnel de Maavo</h1>
           <p className="mt-1 text-muted">Sessions uniques par étape, sur {days} jours. Compteurs anonymes.</p>
         </div>
         <div className="flex gap-1 rounded-[8px] bg-block p-1" role="group" aria-label="Période">
@@ -135,7 +134,7 @@ export default async function AdminTunnel(props: PageProps<"/admin">) {
             <tbody>
               {SOURCES.filter((s) => s.id).map((s) => {
                 const visits = count("visite_accueil", undefined, s.id);
-                const audits = count("audit_etape_validee", 5, s.id);
+                const audits = count("audit_etape_validee", 4, s.id);
                 const paid = count("paiement_reussi", undefined, s.id);
                 return (
                   <tr key={s.id} className="border-b border-line">

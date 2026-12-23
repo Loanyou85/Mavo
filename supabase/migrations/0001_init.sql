@@ -1,5 +1,5 @@
 -- ============================================================================
--- MAVO — schéma initial
+-- MAAVO — schéma initial
 -- À exécuter dans Supabase : SQL Editor > New query > coller > Run.
 --
 -- Principe de sécurité : RLS activée sur TOUTES les tables, sans aucune
@@ -20,7 +20,8 @@ create table if not exists public.audits (
 
   -- Réponses du formulaire
   url               text not null,
-  tool              text not null check (tool in ('lovable','cursor','bolt','claude_code','webflow','shopify','wix','autre')),
+  -- Outil choisi au moment du prompt (plus demandé dans l'audit) : peut rester vide.
+  tool              text check (tool in ('lovable','claude_code','cursor','replit','codex','bolt','v0','webflow','shopify','wix','autre')),
   target            text not null,           -- cible en une phrase
   offer_price       text not null,           -- prix de l'offre, tel que saisi
   visits            integer check (visits >= 0),
@@ -56,9 +57,32 @@ create table if not exists public.audits (
   full_prompt       text,                     -- prompt complet ou liste de modifs à la main
   diagnostic_delivered_at timestamptz,
 
-  -- Phase 2 (analyse automatique) : données brutes de l'IA, pour contrôle
-  ai_raw            jsonb
+  -- Analyse automatique : données brutes de l'IA (contrôle) et dernière erreur éventuelle
+  ai_raw            jsonb,
+  analysis_error    text
 );
+
+-- Outil facultatif et liste des outils : remise à jour si la table existait déjà (script rejouable).
+alter table public.audits alter column tool drop not null;
+alter table public.audits add column if not exists analysis_error text;
+-- Début de la dernière analyse (création ou relance) : sert à afficher la progression.
+alter table public.audits add column if not exists analysis_started_at timestamptz;
+
+-- Audit express payant (2,99 €) : verdict et mini-prompt débloqués après paiement.
+-- À l'ajout de la colonne, les audits déjà faits (gratuits à l'époque) restent visibles.
+do $$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'audits' and column_name = 'express_paid'
+  ) then
+    alter table public.audits add column express_paid boolean not null default false;
+    update public.audits set express_paid = true;
+  end if;
+end $$;
+alter table public.audits drop constraint if exists audits_tool_check;
+alter table public.audits add constraint audits_tool_check
+  check (tool in ('lovable','claude_code','cursor','replit','codex','bolt','v0','webflow','shopify','wix','autre'));
 
 create index if not exists audits_email_idx on public.audits (lower(email));
 create index if not exists audits_created_idx on public.audits (created_at desc);
@@ -83,12 +107,15 @@ create table if not exists public.payments (
   stripe_checkout_id    text unique,
   stripe_invoice_id     text unique,
   stripe_payment_intent text,
-  product               text not null check (product in ('diagnostic','suivi_mensuel','suivi_annuel')),
+  product               text not null check (product in ('audit_express','diagnostic','suivi_mensuel','suivi_annuel')),
   amount                integer not null,          -- en centimes
   currency              text not null default 'eur',
   status                text not null default 'paye' check (status in ('paye','rembourse')),
   audit_id              uuid references public.audits(id) on delete set null
 );
+alter table public.payments drop constraint if exists payments_product_check;
+alter table public.payments add constraint payments_product_check
+  check (product in ('audit_express','diagnostic','suivi_mensuel','suivi_annuel'));
 create index if not exists payments_created_idx on public.payments (created_at desc);
 create index if not exists payments_email_idx on public.payments (lower(email));
 
@@ -155,7 +182,7 @@ create table if not exists public.fixes (
 create index if not exists fixes_email_idx on public.fixes (lower(email));
 
 -- ---------------------------------------------------------------------------
--- events : tunnel de Mavo, 100 % anonyme.
+-- events : tunnel de Maavo, 100 % anonyme.
 -- JAMAIS d'e-mail, de nom, d'IP ou d'identifiant de compte ici.
 -- session_id = identifiant aléatoire de l'onglet (sessionStorage), sans lien
 -- avec une personne.
@@ -215,6 +242,13 @@ drop trigger if exists funnel_entries_touch on public.funnel_entries;
 create trigger funnel_entries_touch before update on public.funnel_entries
   for each row execute function public.touch_updated_at();
 
+-- Réglages internes (ex. secret du webhook Stripe créé au déploiement). Serveur uniquement.
+create table if not exists public.app_settings (
+  key        text primary key,
+  value      text not null,
+  updated_at timestamptz not null default now()
+);
+
 -- ---------------------------------------------------------------------------
 -- RLS : activée partout, aucune politique => anon/authenticated n'ont aucun accès.
 -- ---------------------------------------------------------------------------
@@ -226,6 +260,20 @@ alter table public.stripe_events  enable row level security;
 alter table public.funnel_entries enable row level security;
 alter table public.fixes          enable row level security;
 alter table public.events         enable row level security;
+alter table public.app_settings   enable row level security;
 
 -- Purge des événements anonymes de plus de 13 mois (à planifier si pg_cron est activé) :
 -- select cron.schedule('purge-events', '0 3 * * *', $$delete from public.events where created_at < now() - interval '13 months'$$);
+
+-- ---------------------------------------------------------------------------
+-- auth_requests : demandes de code de connexion (limite anti-abus), écrites par le serveur
+-- ---------------------------------------------------------------------------
+create table if not exists public.auth_requests (
+  id         bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  email      text not null,
+  ip         text
+);
+create index if not exists auth_requests_email_idx on public.auth_requests (email, created_at desc);
+create index if not exists auth_requests_ip_idx on public.auth_requests (ip, created_at desc);
+alter table public.auth_requests enable row level security;

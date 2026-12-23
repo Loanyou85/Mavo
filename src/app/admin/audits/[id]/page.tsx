@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/supabase/admin";
-import { toolLabel, NO_CODE_TOOLS } from "@/lib/constants";
+import { toolLabel } from "@/lib/constants";
 import { buildPromptTemplate, PROMPT_FOOTER } from "@/lib/prompts";
 import { auditLink } from "@/lib/email";
 import { formatDate } from "@/lib/client-data";
 import type { Audit } from "@/lib/types";
 import { CopyButton } from "@/components/CopyButton";
+import { AnalyzeButton } from "@/components/AnalyzeButton";
 import { saveAuditResult, saveDiagnostic } from "@/app/admin/actions";
 
 export const metadata: Metadata = { title: "Audit" };
@@ -48,8 +49,7 @@ export default async function AdminAudit(props: PageProps<"/admin/audits/[id]">)
   const link = auditLink(a.id, a.access_token);
   const p = [0, 1, 2].map((i) => a.problems?.[i] ?? { titre: "", explication: "" });
   const plan = [0, 1, 2].map((i) => a.action_plan?.[i] ?? { titre: "", pourquoi: "", prompt: "" });
-  const miniDefault = a.mini_prompt || buildPromptTemplate(a.tool, a.url, p[0].titre || "[problème n°1]", p[0].explication);
-  const noCode = NO_CODE_TOOLS.includes(a.tool);
+  const miniDefault = a.mini_prompt || buildPromptTemplate(a.url, p[0].titre || "[problème n°1]", p[0].explication);
   const notice = typeof sp.ok === "string" ? NOTICES[sp.ok] : null;
   const err = typeof sp.erreur === "string" ? ERRORS[sp.erreur] : null;
 
@@ -73,6 +73,11 @@ export default async function AdminAudit(props: PageProps<"/admin/audits/[id]">)
 
       {notice && <p role="status" className="rounded-[8px] bg-accent-soft p-4 text-sm">{notice}</p>}
       {err && <p role="alert" className="rounded-[8px] border border-danger/30 bg-[#fef3f2] p-4 text-sm text-danger">{err}</p>}
+      {a.status !== "termine" && a.analysis_error && (
+        <p role="alert" className="rounded-[8px] border border-danger/30 bg-[#fef3f2] p-4 text-sm text-danger">
+          L&apos;analyse automatique a échoué : {a.analysis_error}. Le client voit « on termine ton audit à la main » : remplis et publie ci-dessous.
+        </p>
+      )}
 
       <section className="card p-5 sm:p-6" aria-labelledby="reponses">
         <h2 id="reponses" className="text-lg">Réponses du formulaire</h2>
@@ -93,9 +98,11 @@ export default async function AdminAudit(props: PageProps<"/admin/audits/[id]">)
         </div>
       </section>
 
-      <form action={saveAuditResult} className="card space-y-6 p-5 sm:p-6" aria-labelledby="express">
+      {/* key : remonte le formulaire quand l'analyse IA a pré-rempli les champs */}
+      <form key={`${a.score}-${a.mini_prompt?.length ?? 0}`} action={saveAuditResult} className="card space-y-6 p-5 sm:p-6" aria-labelledby="express">
         <input type="hidden" name="id" value={a.id} />
         <h2 id="express" className="text-lg">1. Audit express</h2>
+        {process.env.ANTHROPIC_API_KEY && <AnalyzeButton auditId={a.id} />}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           <ScoreInput name="score" label="Score /100" value={a.score} />
           <ScoreInput name="score_message" label="Message" value={a.score_message} />
@@ -111,9 +118,12 @@ export default async function AdminAudit(props: PageProps<"/admin/audits/[id]">)
           </fieldset>
         ))}
         <div>
-          <label htmlFor="mini_prompt" className="label">Mini-prompt pour le problème n°1 ({noCode ? "liste de modifications à la main" : toolLabel(a.tool)})</label>
+          <label htmlFor="mini_prompt" className="label">Mini-prompt pour le problème n°1</label>
           <textarea id="mini_prompt" name="mini_prompt" defaultValue={miniDefault} rows={10} className="field py-3 font-mono text-[13px]" />
-          <p className="hint mt-1">« {PROMPT_FOOTER} » est ajouté automatiquement à la fin s&apos;il manque.</p>
+          <p className="hint mt-1">
+            Écris-le sans nommer d&apos;outil : le client choisit le sien (Lovable, Claude Code, Cursor…) au moment de copier le
+            prompt, et l&apos;entrée en matière s&apos;ajoute toute seule. « {PROMPT_FOOTER} » est ajouté à la fin s&apos;il manque.
+          </p>
         </div>
         <label className="flex items-center gap-2 text-[15px]">
           <input type="checkbox" name="envoyer_email" value="1" defaultChecked={!a.result_emailed_at} className="h-4 w-4" />
@@ -144,14 +154,14 @@ export default async function AdminAudit(props: PageProps<"/admin/audits/[id]">)
             <textarea
               name={`a${i + 1}_prompt`}
               aria-label={`Prompt de la correction ${i + 1}`}
-              defaultValue={it.prompt || buildPromptTemplate(a.tool, a.url, it.titre || `[correction n°${i + 1}]`)}
+              defaultValue={it.prompt || buildPromptTemplate(a.url, it.titre || `[correction n°${i + 1}]`)}
               rows={7}
               className="field py-3 font-mono text-[13px]"
             />
           </fieldset>
         ))}
         <div>
-          <label htmlFor="full_prompt" className="label">{noCode ? "Liste complète des modifications à la main" : "Prompt complet"}</label>
+          <label htmlFor="full_prompt" className="label">Prompt complet</label>
           <textarea id="full_prompt" name="full_prompt" defaultValue={a.full_prompt ?? ""} rows={10} className="field py-3 font-mono text-[13px]" />
         </div>
         <label className="flex items-center gap-2 text-[15px]">

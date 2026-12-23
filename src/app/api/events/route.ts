@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     return new NextResponse(null, { status: 400 });
   }
   const step = name === "audit_etape_validee" ? Number(body.step) : null;
-  if (step !== null && !(Number.isInteger(step) && step >= 1 && step <= 5)) {
+  if (step !== null && !(Number.isInteger(step) && step >= 1 && step <= 4)) {
     return new NextResponse(null, { status: 400 });
   }
   const source = SOURCES.has(String(body.source)) ? String(body.source) : "autre";

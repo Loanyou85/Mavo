@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Police du logo Mavo, servie depuis le site (aucun appel à Google côté visiteur). */
+/* Police du logo Maavo, servie depuis le site (aucun appel à Google côté visiteur). */
 @font-face {
   font-family: "Plus Jakarta Sans";
   font-style: normal;
@@ -13,6 +13,8 @@
 
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Police du logo, pour quelques titres de marque (graisse 800 uniquement). */
+  --font-display: "Plus Jakarta Sans", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --color-ink: #191919;
   --color-muted: #6b6b6b;
@@ -103,4 +105,97 @@
 }
 @utility section-title {
   @apply text-[28px] leading-[1.1] sm:text-[40px];
+}
+
+/* ---------------------------------------------------------------------------
+   Accueil : papier chaud + panneau bleu Maavo (motif des anneaux du logo)
+   --------------------------------------------------------------------------- */
+@theme {
+  --color-paper: #fbfaf7;
+  --color-blue-deep: #185da3;
+}
+
+@utility container-wide {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+
+/* Panneau bleu de la marque : bleu profond, à peine nuancé (pas de néon). */
+@utility stage-blue {
+  background: linear-gradient(165deg, #2a6fc4 0%, #22599f 55%, #1b4682 100%);
+}
+
+@keyframes flotte {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@utility animate-flotte {
+  animation: flotte 7s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-flotte {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Fond noir de l'accueil + lueur bleue Maavo (sans quadrillage)
+   --------------------------------------------------------------------------- */
+@theme {
+  --color-night: #050a17;
+  --color-night-muted: #9ba3b0;
+  --color-accent-light: #5aa9f5;
+}
+
+/* Bandeau : noir, avec une lueur bleue discrète derrière l'illustration. */
+@utility bg-hero-night {
+  background-color: var(--color-night);
+  background-image: radial-gradient(45% 55% at 78% 45%, rgba(35, 131, 226, 0.2) 0%, rgba(35, 131, 226, 0) 70%);
+}
+
+/* Lueur qui monte du bas, comme un lever de soleil bleu. */
+@utility glow-rise {
+  background-image:
+    radial-gradient(60% 70% at 50% 100%, rgba(35, 131, 226, 0.55) 0%, rgba(35, 131, 226, 0.16) 45%, rgba(35, 131, 226, 0) 72%);
+}
+
+/* ---------------------------------------------------------------------------
+   Fond animé : nappes de bleu qui se mélangent et dérivent lentement.
+   Bleus profonds (cobalt, bleu nuit), moins « électriques » que le bleu pur.
+   Seules des transformations sont animées (fluide, peu coûteux).
+   --------------------------------------------------------------------------- */
+@keyframes derive-a {
+  0% { transform: translate3d(-28%, -18%, 0) rotate(-14deg) scale(0.9); opacity: 0.75; }
+  33% { transform: translate3d(22%, 8%, 0) rotate(6deg) scale(1.2); opacity: 1; }
+  66% { transform: translate3d(-6%, 26%, 0) rotate(-4deg) scale(1.05); opacity: 0.85; }
+  100% { transform: translate3d(26%, -10%, 0) rotate(12deg) scale(1.15); opacity: 1; }
+}
+@keyframes derive-b {
+  0% { transform: translate3d(30%, 20%, 0) rotate(16deg) scale(1.1); opacity: 1; }
+  33% { transform: translate3d(-24%, -12%, 0) rotate(-8deg) scale(0.9); opacity: 0.7; }
+  66% { transform: translate3d(10%, -26%, 0) rotate(10deg) scale(1.2); opacity: 1; }
+  100% { transform: translate3d(-18%, 14%, 0) rotate(-12deg) scale(1); opacity: 0.85; }
+}
+@keyframes derive-c {
+  0% { transform: translate3d(0, 28%, 0) scale(0.9); opacity: 0.8; }
+  33% { transform: translate3d(-30%, -6%, 0) scale(1.2); opacity: 1; }
+  66% { transform: translate3d(24%, -20%, 0) scale(1); opacity: 0.75; }
+  100% { transform: translate3d(14%, 18%, 0) scale(1.15); opacity: 1; }
+}
+.nappe {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nappe {
+    animation: none !important;
+  }
 }

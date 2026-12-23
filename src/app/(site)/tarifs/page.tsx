@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Pricing } from "@/components/Pricing";
+import { Tarifs } from "@/components/Tarifs";
 import { Faq } from "@/components/Faq";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tarifs" },
   title: "Tarifs",
-  description: "Audit express gratuit, diagnostic complet à 79 €, ou suivi à 24 €/mois sans engagement.",
+  description: "Audit express à 2,99 €, diagnostic complet à 39 €, ou suivi à 19 €/mois sans engagement.",
 };
 
 export default function TarifsPage() {
@@ -17,13 +18,13 @@ export default function TarifsPage() {
             Tarifs
           </h1>
           <p className="mt-4 text-lg text-muted">
-            Commence par l&apos;audit gratuit. Paie seulement si tu veux le plan complet ou un suivi chaque semaine.
+            Commence par l&apos;audit express à 2,99 €. Passe au plan complet ou au suivi seulement si tu veux aller plus loin.
           </p>
         </div>
         <h2 className="sr-only">Les 3 offres</h2>
-        <Pricing />
+        <Tarifs />
         <p className="mt-6 text-sm text-muted">
-          Prix TTC. Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay). Le suivi se résilie en un clic depuis ton espace.
+          Prix nets, TVA non applicable (art. 293 B du CGI). Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay). Le suivi se résilie en un clic depuis ton espace.
         </p>
       </section>
       <section className="container-page py-12" aria-labelledby="faq">

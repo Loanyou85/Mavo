@@ -7,7 +7,8 @@ export type Audit = {
   id: string;
   created_at: string;
   url: string;
-  tool: ToolId;
+  /** Outil choisi au moment du prompt ; vide tant que le client ne l'a pas choisi. */
+  tool: ToolId | null;
   target: string;
   offer_price: string;
   visits: number | null;
@@ -29,6 +30,10 @@ export type Audit = {
   mini_prompt: string | null;
   completed_at: string | null;
   result_emailed_at: string | null;
+  /** Audit express payé (2,99 €) : verdict et mini-prompt visibles. */
+  express_paid: boolean;
+  /** Début de la dernière analyse automatique (création ou relance). */
+  analysis_started_at?: string | null;
   paid: boolean;
   diagnostic_status: "aucun" | "en_attente" | "livre";
   leakiest_step: string | null;
@@ -36,6 +41,8 @@ export type Audit = {
   action_plan: ActionItem[];
   full_prompt: string | null;
   diagnostic_delivered_at: string | null;
+  /** Dernière erreur de l'analyse automatique (null si elle a réussi ou n'a pas tourné). */
+  analysis_error: string | null;
 };
 
 export type Fix = {
@@ -74,13 +81,15 @@ export type Subscription = {
   cancel_at_period_end: boolean;
   canceled_at: string | null;
   created_at: string;
+  /** Accès offert (pas d'abonnement Stripe derrière). */
+  offert?: boolean;
 };
 
 export type Payment = {
   id: string;
   created_at: string;
   email: string | null;
-  product: "diagnostic" | "suivi_mensuel" | "suivi_annuel";
+  product: "audit_express" | "diagnostic" | "suivi_mensuel" | "suivi_annuel";
   amount: number;
   currency: string;
   status: "paye" | "rembourse";

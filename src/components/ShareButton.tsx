@@ -23,7 +23,7 @@ export function ShareButton({ auditId, accessKey, initialPublic, publicUrl }: { 
     setMsg(null);
     try {
       if (!isPublic) await setVisibility(true);
-      const data = { title: "Mon score Mavo", text: "Voici le score de mon site sur Mavo.", url: publicUrl };
+      const data = { title: "Mon score Maavo", text: "Voici le score de mon site sur Maavo.", url: publicUrl };
       if (navigator.share) {
         await navigator.share(data).catch(() => {});
       } else {

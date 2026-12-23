@@ -2,9 +2,8 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { getAudits, getFixes, getFunnel, getSubscription, isActive } from "@/lib/client-data";
 import { ScoreRing, SubScores } from "@/components/ScoreRing";
-import { PromptBlock } from "@/components/CopyButton";
+import { ToolPrompt } from "@/components/ToolPrompt";
 import { leakiestStep } from "@/components/FunnelBars";
-import { finalizePrompt } from "@/lib/prompts";
 import { displayHost } from "@/lib/validation";
 import { toggleFix } from "@/app/app/actions";
 
@@ -37,9 +36,9 @@ export default async function AppHome() {
       <div className="max-w-xl">
         <h1 className="text-3xl">Bienvenue 👋</h1>
         <p className="mt-3 text-muted">
-          Aucun audit n&apos;est lié à cette adresse pour l&apos;instant. Lance ton audit gratuit avec la même adresse e-mail.
+          Aucun audit n&apos;est lié à cette adresse pour l&apos;instant. Lance ton audit avec la même adresse e-mail.
         </p>
-        <Link href="/audit" className="btn-primary mt-6">Lancer mon audit gratuit</Link>
+        <Link href="/audit" className="btn-primary mt-6">Lancer mon audit</Link>
       </div>
     );
   }
@@ -64,7 +63,7 @@ export default async function AppHome() {
             </div>
           </div>
         ) : (
-          <p className="mt-3 text-muted">⏳ Ton audit est en cours, tu le reçois par e-mail sous 24 h.</p>
+          <p className="mt-3 text-muted">⏳ Ton audit est en cours. Il s&apos;affiche ici dès qu&apos;il est prêt.</p>
         )}
       </section>
 
@@ -97,7 +96,7 @@ export default async function AppHome() {
             <p className="text-xl font-semibold">{weekly.title}</p>
             {weekly.why && <p className="mt-1 text-muted">{weekly.why}</p>}
             <div className="mt-4">
-              <PromptBlock text={finalizePrompt(weekly.prompt)} />
+              <ToolPrompt text={weekly.prompt} title="Prompt" />
             </div>
             <form action={toggleFix} className="mt-4">
               <input type="hidden" name="id" value={weekly.id} />
@@ -114,7 +113,7 @@ export default async function AppHome() {
             <p className="text-muted">
               Avec le suivi, tu reçois chaque semaine une nouvelle correction et son prompt, et ton entonnoir est mis à jour.
             </p>
-            <Link href="/tarifs" className="btn-primary mt-4">Découvrir le suivi — 24 €/mois</Link>
+            <Link href="/tarifs" className="btn-primary mt-4">Découvrir le suivi — 19 €/mois</Link>
           </div>
         )}
       </section>

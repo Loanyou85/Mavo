@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Compteurs ANONYMES du tunnel de Mavo.
+ * Compteurs ANONYMES du tunnel de Maavo.
  * - Identifiant aléatoire par onglet (sessionStorage), effacé à la fermeture.
  * - Aucune donnée personnelle : ni e-mail, ni URL saisie, ni IP stockée.
  */

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { stripe } from "@/lib/stripe";
-import { site } from "@/content/site";
+import { analyseAuto } from "@/content/site";
 
 export const metadata: Metadata = { title: "Merci", robots: { index: false, follow: false } };
 
@@ -27,7 +27,7 @@ export default async function MerciPage(props: PageProps<"/merci">) {
   const sp = await props.searchParams;
   const info = await readSession(typeof sp.session_id === "string" ? sp.session_id : undefined);
   const isSuivi = info?.plan?.startsWith("suivi");
-  const delai = site.delaiDiagnostic ? `sous ${site.delaiDiagnostic}` : "dès qu'il est prêt";
+  const delai = analyseAuto ? "dans une à deux minutes" : "sous 24\u00a0h";
   const loginHref = `/connexion?next=/app${info?.email ? `&email=${encodeURIComponent(info.email)}` : ""}`;
 
   return (
@@ -50,7 +50,7 @@ export default async function MerciPage(props: PageProps<"/merci">) {
             chaque semaine dans ton espace.
           </p>
         ) : (
-          <p>Ton diagnostic complet est en préparation. Tu le reçois par e-mail {delai}.</p>
+          <p>Ton diagnostic complet est en préparation. Il s&apos;affiche sur la page de ton audit et dans ton espace {delai}.</p>
         )}
         {info?.email && (
           <p>
@@ -64,7 +64,7 @@ export default async function MerciPage(props: PageProps<"/merci">) {
           <li className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-semibold">1. Dis-nous quel site analyser</p>
-              <p className="text-[15px] text-muted">5 questions, 1 minute. Utilise la même adresse e-mail.</p>
+              <p className="text-[15px] text-muted">4 questions, 1 minute. Utilise la même adresse e-mail.</p>
             </div>
             <Link href="/audit" className="btn-primary shrink-0">Remplir l&apos;audit</Link>
           </li>

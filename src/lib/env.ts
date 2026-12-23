@@ -4,6 +4,8 @@
  * au moment où elle sert (et pas au build).
  */
 
+import { site } from "@/content/site";
+
 function required(name: string, value: string | undefined): string {
   if (!value) {
     throw new Error(`Variable d'environnement manquante : ${name}. Voir .env.example.`);
@@ -21,7 +23,8 @@ export const siteUrl = (
   "http://localhost:3000"
 ).replace(/\/$/, "");
 
-export const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
+/** Adresse affichée partout. Se change dans src/content/site.ts (emailContact). */
+export const contactEmail = site.emailContact;
 
 export function supabaseUrl() {
   return required("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL);
@@ -39,33 +42,15 @@ export function supabaseServiceKey() {
   return required("SUPABASE_SERVICE_ROLE_KEY", process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY);
 }
 
+/**
+ * Clé Stripe : STRIPE_LIVE_SECRET_KEY (clé du mode réel, posée à la main) a la priorité sur
+ * STRIPE_SECRET_KEY (posée par l'intégration Stripe de Vercel, en mode test).
+ */
 export function stripeSecretKey() {
-  return required("STRIPE_SECRET_KEY", process.env.STRIPE_SECRET_KEY);
+  return required("STRIPE_LIVE_SECRET_KEY", process.env.STRIPE_LIVE_SECRET_KEY || process.env.STRIPE_SECRET_KEY);
 }
 
-export function stripeWebhookSecret() {
-  return required("STRIPE_WEBHOOK_SECRET", process.env.STRIPE_WEBHOOK_SECRET);
-}
-
-export type Plan = "diagnostic" | "suivi_mensuel" | "suivi_annuel";
-
-export function stripePriceId(plan: Plan): string {
-  const map: Record<Plan, [string, string | undefined]> = {
-    diagnostic: ["STRIPE_PRICE_DIAGNOSTIC", process.env.STRIPE_PRICE_DIAGNOSTIC],
-    suivi_mensuel: ["STRIPE_PRICE_SUIVI_MENSUEL", process.env.STRIPE_PRICE_SUIVI_MENSUEL],
-    suivi_annuel: ["STRIPE_PRICE_SUIVI_ANNUEL", process.env.STRIPE_PRICE_SUIVI_ANNUEL],
-  };
-  const [name, value] = map[plan];
-  return required(name, value);
-}
-
-export function planFromPriceId(priceId: string | null | undefined): Plan | null {
-  if (!priceId) return null;
-  if (priceId === process.env.STRIPE_PRICE_DIAGNOSTIC) return "diagnostic";
-  if (priceId === process.env.STRIPE_PRICE_SUIVI_MENSUEL) return "suivi_mensuel";
-  if (priceId === process.env.STRIPE_PRICE_SUIVI_ANNUEL) return "suivi_annuel";
-  return null;
-}
+export type Plan = "audit_express" | "diagnostic" | "suivi_mensuel" | "suivi_annuel";
 
 /** E-mails autorisés sur /admin (ADMIN_EMAIL, séparés par des virgules). */
 export function adminEmails(): string[] {
@@ -73,6 +58,18 @@ export function adminEmails(): string[] {
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
+}
+
+/**
+ * Accès complet offert (suivi + diagnostic, sans paiement) : les e-mails admin
+ * et ceux de ACCES_OFFERT_EMAILS (séparés par des virgules).
+ */
+export function hasFreeAccess(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const list = [...adminEmails(), ...(process.env.ACCES_OFFERT_EMAILS || "").split(",")]
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return list.includes(email.trim().toLowerCase());
 }
 
 export const isProduction = process.env.NODE_ENV === "production";

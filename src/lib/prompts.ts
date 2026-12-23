@@ -12,35 +12,43 @@ export function finalizePrompt(text: string | null | undefined): string {
 }
 
 /**
- * Modèle de mini-prompt adapté à l'outil, pour pré-remplir le formulaire admin
- * (phase 1) et servir de consigne à l'IA (phase 2).
+ * Modèle de prompt pour pré-remplir le formulaire admin (phase 1) et servir de
+ * consigne à l'IA (phase 2). Il est écrit SANS outil : le client choisit son outil
+ * au moment où il reçoit le prompt, et `adaptPromptToTool` ajoute alors la bonne entrée en matière.
  */
-export function buildPromptTemplate(tool: ToolId, url: string, problem: string, explication = ""): string {
+export function buildPromptTemplate(url: string, problem: string, explication = ""): string {
   const contexte = explication ? `\nPourquoi c'est un problème : ${explication}` : "";
-
-  if (NO_CODE_TOOLS.includes(tool)) {
-    return finalizePrompt(
-      `Modifications à faire à la main dans ${toolLabel(tool)} sur ${url} :\n` +
-        `Problème à corriger : ${problem}${contexte}\n\n` +
-        `1. [Page / section à ouvrir dans l'éditeur]\n` +
-        `2. [Élément à modifier et nouveau texte exact]\n` +
-        `3. [Vérifier l'affichage sur mobile dans l'aperçu ${toolLabel(tool)}]`,
-    );
-  }
-
-  const intro: Record<string, string> = {
-    lovable: "Dans mon projet Lovable",
-    cursor: "Dans ce projet (ouvert dans Cursor)",
-    bolt: "Dans mon projet Bolt",
-    claude_code: "Dans ce dépôt",
-    autre: "Sur mon site",
-  };
-
   return finalizePrompt(
-    `${intro[tool] ?? intro.autre}, corrige ce problème sur la page d'accueil (${url}) :\n` +
+    `Corrige ce problème sur la page d'accueil (${url}) :\n` +
       `${problem}${contexte}\n\n` +
-      `Ce que je veux :\n- [Changement précis attendu]\n- Garde le style actuel du site.\n` +
+      `Ce que je veux :\n- [Changement précis attendu, avec le texte exact si utile]\n- Garde le style actuel du site.\n` +
       `- Vérifie le rendu sur mobile (largeur 390 px).\n` +
       `Ne touche à rien d'autre que ce qui est demandé.`,
   );
+}
+
+/** Entrée en matière ajoutée en tête du prompt selon l'outil choisi par le client. */
+const INTRO: Partial<Record<ToolId, string>> = {
+  lovable: "Dans mon projet Lovable :",
+  claude_code: "Dans ce dépôt (Claude Code) :",
+  cursor: "Dans ce projet ouvert dans Cursor :",
+  replit: "Dans mon projet Replit :",
+  codex: "Dans ce dépôt (Codex) :",
+  bolt: "Dans mon projet Bolt :",
+  v0: "Dans mon projet v0 :",
+};
+
+/**
+ * Adapte un prompt écrit sans outil à l'outil choisi par le client.
+ * Outils sans code (Webflow, Wix, Shopify) : le texte devient une liste de modifications à faire à la main.
+ */
+export function adaptPromptToTool(text: string | null | undefined, tool: ToolId | null | undefined): string {
+  const body = finalizePrompt(text);
+  if (!body || !tool || tool === "autre") return body;
+  if (NO_CODE_TOOLS.includes(tool)) {
+    return `À faire à la main dans l'éditeur ${toolLabel(tool)} (pas besoin de code) :\n\n${body}`;
+  }
+  const intro = INTRO[tool];
+  if (!intro || body.startsWith(intro)) return body;
+  return `${intro}\n\n${body}`;
 }

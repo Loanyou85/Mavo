@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/supabase/admin";
+import { hasFreeAccess } from "@/lib/env";
 import type { Audit, Fix, FunnelEntry, Subscription } from "@/lib/types";
 
 export async function getAudits(email: string): Promise<Audit[]> {
@@ -25,7 +26,25 @@ export async function getSubscription(email: string): Promise<Subscription | nul
     .order("created_at", { ascending: false })
     .limit(5);
   const subs = (data ?? []) as Subscription[];
-  return subs.find((s) => ["active", "trialing", "past_due"].includes(s.status)) ?? subs[0] ?? null;
+  const live = subs.find((s) => ["active", "trialing", "past_due"].includes(s.status));
+  if (live) return live;
+  if (hasFreeAccess(email)) {
+    return {
+      stripe_subscription_id: "offert",
+      stripe_customer_id: "",
+      email,
+      status: "active",
+      plan: "suivi_annuel",
+      amount: 0,
+      interval: "year",
+      current_period_end: null,
+      cancel_at_period_end: false,
+      canceled_at: null,
+      created_at: new Date(0).toISOString(),
+      offert: true,
+    };
+  }
+  return subs[0] ?? null;
 }
 
 export const isActive = (s: Subscription | null) => Boolean(s && ["active", "trialing", "past_due"].includes(s.status));

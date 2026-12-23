@@ -25,8 +25,8 @@ export default function ExemplesPage() {
         <div className="mt-10 space-y-4">
           <div className="block-soft p-6">
             <p className="font-semibold">Les premières analyses arrivent bientôt.</p>
-            <p className="mt-1 text-muted">En attendant, lance l&apos;audit gratuit de ton site.</p>
-            <Link href="/audit" className="btn-primary mt-4">Audit gratuit</Link>
+            <p className="mt-1 text-muted">En attendant, lance l&apos;audit de ton site.</p>
+            <Link href="/audit" className="btn-primary mt-4">Lancer mon audit</Link>
           </div>
           <Placeholder label="analyses réelles (src/content/site.ts → exemples)" />
         </div>
