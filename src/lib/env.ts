@@ -24,7 +24,7 @@ export const siteUrl = (
 ).replace(/\/$/, "");
 
 /** Adresse affichée partout. Se change dans src/content/site.ts (emailContact). */
-export const contactEmail = site.emailContact || process.env.NEXT_PUBLIC_CONTACT_EMAIL || "maavosupport@gmail.com";
+export const contactEmail = site.emailContact;
 
 export function supabaseUrl() {
   return required("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL);

@@ -81,11 +81,8 @@ export const site = {
     outil: null,
   } as RapportHormyx,
 
-  /**
-   * [ADRESSE PRO, ex. contact@maavo.io] — remplace l'adresse actuelle partout (FAQ, pied de page, pages légales).
-   * À remplir seulement quand la boîte reçoit vraiment les e-mails.
-   */
-  emailContact: null as string | null,
+  /** Adresse de contact affichée partout (FAQ, pied de page, pages légales). */
+  emailContact: "maavosupport@gmail.com",
 
   /** [À REMPLIR] — section « Qui est derrière Maavo ». */
   fondateur: {
