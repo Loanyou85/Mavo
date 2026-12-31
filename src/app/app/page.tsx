@@ -1,122 +1,120 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
-import { getAudits, getFixes, getFunnel, getSubscription, isActive } from "@/lib/client-data";
-import { ScoreRing, SubScores } from "@/components/ScoreRing";
-import { ToolPrompt } from "@/components/ToolPrompt";
-import { leakiestStep } from "@/components/FunnelBars";
-import { displayHost } from "@/lib/validation";
-import { toggleFix } from "@/app/app/actions";
+import { displayName, getAccount, getProfile } from "@/lib/account";
+import { listAudits, listFixes } from "@/lib/connector";
+import { AuditBox } from "@/components/app/AuditBox";
+import { ScorePill, dateFr } from "@/components/app/ui";
+import { CopyButton } from "@/components/CopyButton";
+import { MaavoMark } from "@/components/icons";
+
+function greeting(name: string) {
+  const h = Number(new Intl.DateTimeFormat("fr-FR", { hour: "numeric", hour12: false, timeZone: "Europe/Paris" }).format(new Date()));
+  if (h >= 5 && h < 12) return `Bonjour, ${name}`;
+  if (h >= 12 && h < 18) return `Bon après-midi, ${name}`;
+  if (h >= 18 && h < 23) return `Bonsoir, ${name}`;
+  return `Encore debout, ${name}\u00a0?`;
+}
 
 export default async function AppHome() {
   const user = await requireUser("/app");
-  const [audits, fixes, funnel, sub] = await Promise.all([
-    getAudits(user.email),
-    getFixes(user.email),
-    getFunnel(user.id),
-    getSubscription(user.email),
-  ]);
-
-  const latest = audits.find((a) => a.status === "termine" && a.score !== null) ?? null;
-  const pending = audits.find((a) => a.status === "en_attente") ?? null;
-  const weekly = fixes.find((f) => !f.done) ?? null;
-
-  const lastWeek = funnel.at(-1);
-  const source = lastWeek ?? latest ?? pending;
-  const leak = source
-    ? leakiestStep([
-        { label: "Visites", value: source.visits },
-        { label: "Inscriptions", value: source.signups },
-        { label: "Écrans de paiement", value: source.checkouts },
-        { label: "Ventes", value: source.sales },
-      ])
-    : null;
-
-  if (audits.length === 0) {
-    return (
-      <div className="max-w-xl">
-        <h1 className="text-3xl">Bienvenue 👋</h1>
-        <p className="mt-3 text-muted">
-          Aucun audit n&apos;est lié à cette adresse pour l&apos;instant. Lance ton audit avec la même adresse e-mail.
-        </p>
-        <Link href="/audit" className="btn-primary mt-6">Lancer mon audit</Link>
-      </div>
-    );
-  }
+  const [profile, account, audits] = await Promise.all([getProfile(user.id), getAccount(user.id, user.email), listAudits(user.id, null, 4)]);
+  const site = profile?.site_url ?? "";
+  const nextFix = (await listFixes(user.id)).find((f) => !f.done);
+  const host = site.replace(/^https?:\/\//, "") || "monsaas.com";
+  const prompts = [
+    `Maavo, pourquoi ${host} ne vend pas ?`,
+    "Maavo, applique ma prochaine correction",
+    "Maavo, cette semaine : 900 visites, 40 inscriptions, 3 ventes",
+  ];
 
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
-      <section className="card p-5 sm:p-6" aria-labelledby="score">
-        <h2 id="score" className="text-lg">📊 Score actuel</h2>
-        {latest ? (
-          <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-center">
-            <ScoreRing score={latest.score!} size={116} />
-            <div className="w-full">
-              <p className="mb-3 text-sm text-muted">{displayHost(latest.url)}</p>
-              <SubScores
-                items={[
-                  { label: "Message", value: latest.score_message ?? 0 },
-                  { label: "Confiance", value: latest.score_confiance ?? 0 },
-                  { label: "Action", value: latest.score_action ?? 0 },
-                  { label: "Mobile", value: latest.score_mobile ?? 0 },
-                ]}
-              />
+    <div className="mx-auto max-w-3xl">
+      <h1 className="title-lg pt-4 text-center sm:pt-10">{greeting(displayName(profile, user.email))}</h1>
+      <div className="mt-8">
+        <AuditBox defaultSite={site} active={Boolean(account.info)} competitors={Boolean(account.info?.competitors)} />
+      </div>
+
+      {!profile?.connected_at ? (
+        <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-accent/25 bg-gradient-to-r from-accent-soft to-white p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex gap-3">
+            <MaavoMark className="mt-0.5 h-5 w-5 shrink-0" />
+            <div>
+              <p className="font-semibold text-ink">Connecte Maavo à ton IA</p>
+              <p className="text-[15px] text-muted">Audite et corrige ton site en 1 prompt, dans Claude, Lovable ou Cursor.</p>
             </div>
           </div>
-        ) : (
-          <p className="mt-3 text-muted">⏳ Ton audit est en cours. Il s&apos;affiche ici dès qu&apos;il est prêt.</p>
-        )}
-      </section>
+          <Link href="/bienvenue?etape=connecter" className="btn-secondary shrink-0">
+            Connecter
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-8 rounded-2xl border border-line p-5">
+          <p className="font-semibold text-ink">À demander à ton IA</p>
+          <ul className="mt-3 space-y-2">
+            {prompts.map((p) => (
+              <li key={p} className="flex items-center justify-between gap-3 rounded-xl bg-block py-1.5 pr-1.5 pl-4">
+                <span className="text-[15px] text-ink">{p}</span>
+                <CopyButton text={p} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
-      <section className="card p-5 sm:p-6" aria-labelledby="fuite">
-        <h2 id="fuite" className="text-lg">🕳️ Étape qui fuit le plus</h2>
-        {latest?.leakiest_step ? (
-          <p className="mt-4 text-xl font-semibold leading-snug">{latest.leakiest_step}</p>
-        ) : leak ? (
-          <>
-            <p className="mt-4 text-xl font-semibold leading-snug">
-              {leak.from} → {leak.to}
-            </p>
-            <p className="mt-1 text-muted">
-              Seulement {(Math.round(leak.rate * 1000) / 10).toLocaleString("fr-FR")} % passent à l&apos;étape suivante
-              {lastWeek ? " (dernière semaine saisie)." : " (chiffres de ton audit)."}
-            </p>
-          </>
-        ) : (
-          <p className="mt-4 text-muted">Pas encore assez de chiffres.</p>
-        )}
-        <Link href="/app/entonnoir" className="link mt-4 inline-block text-sm">
-          Mettre à jour mon entonnoir
-        </Link>
-      </section>
+      {(audits.length > 0 || nextFix) && (
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          {audits.length > 0 && (
+            <section className="rounded-2xl border border-line p-5">
+              <div className="flex items-center justify-between">
+                <h2 className="font-semibold text-ink">Derniers audits</h2>
+                <Link href="/app/audits" className="text-sm text-accent-ink hover:underline">
+                  Tout voir
+                </Link>
+              </div>
+              <ul className="mt-3 divide-y divide-line">
+                {audits.map((a) => (
+                  <li key={a.id}>
+                    <Link href={`/app/audits/${a.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:opacity-80">
+                      <span className="min-w-0">
+                        <span className="block truncate text-[15px] text-ink">{a.host}</span>
+                        <span className="text-xs text-muted">{dateFr(a.created_at)}</span>
+                      </span>
+                      {a.status === "termine" ? (
+                        <ScorePill score={a.score} />
+                      ) : (
+                        <span className="text-xs text-muted">{a.status === "en_cours" ? "En cours…" : "Échec"}</span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {nextFix && (
+            <section className="rounded-2xl border border-line p-5">
+              <div className="flex items-center justify-between">
+                <h2 className="font-semibold text-ink">Prochaine correction</h2>
+                <Link href="/app/corrections" className="text-sm text-accent-ink hover:underline">
+                  Toutes
+                </Link>
+              </div>
+              <p className="mt-3 text-[15px] font-medium text-ink">{nextFix.title}</p>
+              {nextFix.why && <p className="mt-1 text-sm text-muted">{nextFix.why}</p>}
+              <Link href="/app/corrections" className="btn-secondary mt-4 min-h-9 text-sm">
+                Voir la consigne
+              </Link>
+            </section>
+          )}
+        </div>
+      )}
 
-      <section className="card p-5 sm:p-6 lg:col-span-2" aria-labelledby="semaine">
-        <h2 id="semaine" className="text-lg">🛠️ Ta correction de la semaine</h2>
-        {weekly ? (
-          <div className="mt-4">
-            <p className="text-xl font-semibold">{weekly.title}</p>
-            {weekly.why && <p className="mt-1 text-muted">{weekly.why}</p>}
-            <div className="mt-4">
-              <ToolPrompt text={weekly.prompt} title="Prompt" />
-            </div>
-            <form action={toggleFix} className="mt-4">
-              <input type="hidden" name="id" value={weekly.id} />
-              <input type="hidden" name="done" value="1" />
-              <button type="submit" className="btn-secondary">☑︎ J&apos;ai fait cette correction</button>
-            </form>
-          </div>
-        ) : isActive(sub) ? (
-          <p className="mt-3 text-muted">Ta prochaine correction arrive cette semaine. Elle apparaîtra ici.</p>
-        ) : fixes.length > 0 ? (
-          <p className="mt-3 text-muted">Toutes tes corrections sont faites. Bravo.</p>
-        ) : (
-          <div className="mt-3">
-            <p className="text-muted">
-              Avec le suivi, tu reçois chaque semaine une nouvelle correction et son prompt, et ton entonnoir est mis à jour.
-            </p>
-            <Link href="/tarifs" className="btn-primary mt-4">Découvrir le suivi — 19 €/mois</Link>
-          </div>
-        )}
-      </section>
+      {account.info && (
+        <p className="mt-10 text-center text-sm text-muted">
+          Offre {account.info.name}
+          {account.offered ? " (accès offert)" : ""} · {account.auditsThisMonth} audit{account.auditsThisMonth > 1 ? "s" : ""} sur{" "}
+          {account.info.auditsPerMonth} ce mois-ci
+        </p>
+      )}
     </div>
   );
 }

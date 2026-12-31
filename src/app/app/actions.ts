@@ -3,46 +3,71 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/supabase/admin";
 import { requireUser } from "@/lib/auth";
-import { optionalAmount, optionalInt } from "@/lib/validation";
-import { mondayOf } from "@/lib/client-data";
+import { getAccount } from "@/lib/account";
+import { hostOf, markFixTool, mondayOf } from "@/lib/connector";
+import { createPersonalKey, revokeConnection } from "@/lib/oauth";
+import { isToolId } from "@/lib/constants";
+import { normalizeUrl, optionalInt } from "@/lib/validation";
 
-export type ActionState = { ok?: boolean; error?: string } | null;
+export async function toggleFix(id: string, done: boolean) {
+  const user = await requireUser("/app/corrections");
+  const account = await getAccount(user.id, user.email);
+  await markFixTool(account, id, done);
+  revalidatePath("/app/corrections");
+  revalidatePath("/app");
+}
 
-/** Saisie hebdomadaire de l'entonnoir (une ligne par semaine, mise à jour si elle existe). */
-export async function saveFunnelEntry(_prev: ActionState, form: FormData): Promise<ActionState> {
+export async function saveFunnelWeek(formData: FormData) {
   const user = await requireUser("/app/entonnoir");
-  const week = String(form.get("week_start") ?? "");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(week)) return { error: "Semaine invalide." };
-  const weekStart = mondayOf(new Date(`${week}T12:00:00Z`));
-  if (weekStart > mondayOf()) return { error: "Cette semaine n'a pas encore commencé." };
-
+  const account = await getAccount(user.id, user.email);
+  if (!account.info?.funnel) return { error: "Le suivi de l'entonnoir fait partie de l'offre Pro." };
+  const site = normalizeUrl(String(formData.get("site") ?? ""));
+  if (!site) return { error: "Adresse du site invalide." };
+  const weekRaw = String(formData.get("week") ?? "");
+  const week = mondayOf(weekRaw ? new Date(weekRaw) : new Date());
   const row = {
     user_id: user.id,
-    week_start: weekStart,
-    visits: optionalInt(form.get("visits")),
-    signups: optionalInt(form.get("signups")),
-    checkouts: optionalInt(form.get("checkouts")),
-    sales: optionalInt(form.get("sales")),
-    ad_budget: optionalAmount(form.get("ad_budget")),
+    host: hostOf(site),
+    week_start: week,
+    visits: optionalInt(formData.get("visits")),
+    signups: optionalInt(formData.get("signups")),
+    checkouts: optionalInt(formData.get("checkouts")),
+    sales: optionalInt(formData.get("sales")),
   };
-  if ([row.visits, row.signups, row.checkouts, row.sales].every((v) => v === null)) {
-    return { error: "Remplis au moins un chiffre." };
-  }
-  const { error } = await db().from("funnel_entries").upsert(row, { onConflict: "user_id,week_start" });
-  if (error) return { error: "Enregistrement impossible. Réessaie." };
-  revalidatePath("/app", "layout");
+  const { error } = await db().from("site_funnel").upsert(row, { onConflict: "user_id,host,week_start" });
+  if (error) return { error: "Enregistrement impossible pour le moment." };
+  revalidatePath("/app/entonnoir");
   return { ok: true };
 }
 
-/** Cocher / décocher une correction. */
-export async function toggleFix(form: FormData) {
-  const user = await requireUser("/app/corrections");
-  const id = String(form.get("id") ?? "");
-  const done = form.get("done") === "1";
+export async function newPersonalKey() {
+  const user = await requireUser("/app/connecteur");
+  const key = await createPersonalKey(user.id);
+  revalidatePath("/app/connecteur");
+  return { key };
+}
+
+export async function revokeKey(id: string) {
+  const user = await requireUser("/app/connecteur");
+  await revokeConnection(user.id, id);
+  revalidatePath("/app/connecteur");
+}
+
+export async function saveProfile(formData: FormData) {
+  const user = await requireUser("/app/parametres");
+  const siteRaw = String(formData.get("site") ?? "").trim();
+  const site = siteRaw ? normalizeUrl(siteRaw) : null;
+  if (siteRaw && !site) return { error: "Adresse du site invalide." };
+  const tool = String(formData.get("tool") ?? "");
   await db()
-    .from("fixes")
-    .update({ done, done_at: done ? new Date().toISOString() : null })
-    .eq("id", id)
-    .eq("email", user.email);
+    .from("profiles")
+    .update({
+      first_name: String(formData.get("first_name") ?? "").trim().slice(0, 60) || null,
+      site_url: site,
+      target: String(formData.get("target") ?? "").trim().slice(0, 300) || null,
+      tool: isToolId(tool) ? tool : null,
+    })
+    .eq("user_id", user.id);
   revalidatePath("/app", "layout");
+  return { ok: true };
 }

@@ -1,19 +1,22 @@
 /**
- * Lancé avant chaque build sur Vercel (npm run build). En production uniquement :
- *  1. installe / met à jour la base Supabase (supabase/migrations/0001_init.sql, rejouable) ;
- *  2. configure Stripe (3 prix, portail client, webhook) et enregistre le secret du webhook en base.
+ * Lancé avant chaque build sur Vercel (npm run build) :
+ *  1. installe / met à jour la base Supabase (supabase/migrations/*.sql, dans l'ordre, rejouables) ;
+ *  2. configure Stripe (prix, portail client, webhook) et enregistre le secret du webhook en base.
+ * En production : tout. En version de test (preview) : la base et les prix seulement
+ * (le portail et le webhook de production ne sont jamais touchés depuis une preview).
  * Ne fait jamais échouer le build : en cas de souci, il l'écrit dans les journaux et continue.
  * N'affiche jamais de clé ni de secret.
  */
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import postgres from "postgres";
 import Stripe from "stripe";
 import { ensureStripe } from "../src/lib/stripe-setup-core.mjs";
 
 const log = (...a) => console.log("[setup]", ...a);
 
-if (process.env.VERCEL_ENV !== "production" && process.env.SETUP_FORCE !== "1") {
-  log("ignoré (pas un déploiement de production)");
+const isProd = process.env.VERCEL_ENV === "production" || process.env.SETUP_FORCE === "1";
+if (!isProd && process.env.VERCEL_ENV !== "preview") {
+  log("ignoré (ni production ni preview)");
   process.exit(0);
 }
 
@@ -26,9 +29,12 @@ if (!dbUrl) {
 } else {
   try {
     sql = postgres(dbUrl, { ssl: process.env.SETUP_NO_SSL === "1" ? false : "require", max: 1, connect_timeout: 15, onnotice: () => {} });
-    const schema = await readFile(new URL("../supabase/migrations/0001_init.sql", import.meta.url), "utf8");
-    await sql.unsafe(schema);
-    log("base : schéma à jour");
+    const dir = new URL("../supabase/migrations/", import.meta.url);
+    const files = (await readdir(dir)).filter((f) => f.endsWith(".sql")).sort();
+    for (const f of files) {
+      await sql.unsafe(await readFile(new URL(f, dir), "utf8"));
+    }
+    log(`base : schéma à jour (${files.join(", ")})`);
   } catch (e) {
     log("base : ÉCHEC", e.message);
     sql = null;
@@ -74,7 +80,7 @@ if (!stripeKey) {
     const saved = Object.fromEntries(rows.map((r) => [r.key, r.value]));
     const hasSecret = Boolean(saved.stripe_webhook_secret && saved.stripe_webhook_url === url);
 
-    const r = await ensureStripe(new Stripe(stripeKey), { siteUrl, hasSecret });
+    const r = await ensureStripe(new Stripe(stripeKey), { siteUrl, hasSecret, pricesOnly: !isProd });
     if (r.webhookSecret) {
       await sql`
         insert into public.app_settings ${sql([

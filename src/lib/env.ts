@@ -18,6 +18,8 @@ function required(name: string, value: string | undefined): string {
  * on prend le domaine de production fourni automatiquement par Vercel.
  */
 export const siteUrl = (
+  // Version de test (preview) : sa propre adresse, pour que connexion, paiement et connecteur y reviennent.
+  (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : "") ||
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
   "http://localhost:3000"
@@ -50,7 +52,7 @@ export function stripeSecretKey() {
   return required("STRIPE_LIVE_SECRET_KEY", process.env.STRIPE_LIVE_SECRET_KEY || process.env.STRIPE_SECRET_KEY);
 }
 
-export type Plan = "audit_express" | "diagnostic" | "suivi_mensuel" | "suivi_annuel";
+export type { PlanKey as Plan } from "@/lib/plans";
 
 /** E-mails autorisés sur /admin (ADMIN_EMAIL, séparés par des virgules). */
 export function adminEmails(): string[] {

@@ -14,7 +14,7 @@ export async function POST(req: Request) {
 
   const form = await req.formData();
   if (String(form.get("confirmation") ?? "").trim().toUpperCase() !== "SUPPRIMER") {
-    return NextResponse.redirect(`${siteUrl}/app/compte?erreur=confirmation`, 303);
+    return NextResponse.redirect(`${siteUrl}/app/parametres?erreur=confirmation`, 303);
   }
 
   const { data: subs } = await db()
@@ -23,9 +23,10 @@ export async function POST(req: Request) {
     .eq("email", user.email)
     .in("status", ["active", "trialing", "past_due"]);
   if ((subs ?? []).some((s) => !s.cancel_at_period_end)) {
-    return NextResponse.redirect(`${siteUrl}/app/compte?erreur=abonnement-actif`, 303);
+    return NextResponse.redirect(`${siteUrl}/app/parametres?erreur=abonnement-actif`, 303);
   }
 
+  // Audits, corrections, entonnoir, profil et jetons partent avec le compte (on delete cascade).
   await db().from("fixes").delete().eq("email", user.email);
   await db().from("audits").delete().eq("email", user.email);
   await db().from("funnel_entries").delete().eq("user_id", user.id);

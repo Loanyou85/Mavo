@@ -1,37 +1,39 @@
 import type { Metadata } from "next";
-import { Tarifs } from "@/components/Tarifs";
-import { Faq } from "@/components/Faq";
+import { PricingCards } from "@/components/PricingCards";
+import { Faq } from "@/components/site/Faq";
+import { HOME_FAQ } from "@/components/site/HomeFaq";
+import { getUser } from "@/lib/auth";
+import { getAccount } from "@/lib/account";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/tarifs" },
   title: "Tarifs",
-  description: "Audit express à 2,99 €, diagnostic complet à 39 €, ou suivi à 19 €/mois sans engagement.",
+  description: "Le connecteur Maavo dès 19 € par mois : audits, corrections prêtes à appliquer et suivi de l'entonnoir. Annuel : 2 mois offerts.",
 };
 
-export default function TarifsPage() {
+export default async function TarifsPage() {
+  const user = await getUser();
+  const account = user ? await getAccount(user.id, user.email).catch(() => null) : null;
   return (
     <>
-      <section className="container-page pb-12 pt-12 sm:pt-20">
-        <div className="mb-10 max-w-2xl">
-          <span aria-hidden="true" className="text-3xl">🏷️</span>
-          <h1 className="mt-3 text-[40px] leading-[1.05] sm:text-[56px]" style={{ letterSpacing: "-0.04em" }}>
-            Tarifs
-          </h1>
-          <p className="mt-4 text-lg text-muted">
-            Commence par l&apos;audit express à 2,99 €. Passe au plan complet ou au suivi seulement si tu veux aller plus loin.
-          </p>
+      <section className="glow-top -mt-16 pt-16 sm:-mt-20 sm:pt-20">
+        <div className="container-page pt-10 pb-16 sm:pt-14">
+          <div className="text-center">
+            <p className="eyebrow">Tarifs</p>
+            <h1 className="title-lg mt-3">
+              Un connecteur, <span className="mark">trois offres</span>
+            </h1>
+            <p className="mx-auto mt-4 max-w-xl text-lg text-muted">
+              Sans engagement. Paie à l&apos;année et profite de 2 mois offerts.
+            </p>
+          </div>
+          <div className="mx-auto mt-10 max-w-5xl">
+            <PricingCards loggedIn={Boolean(user)} currentTier={account?.subscription ? account.tier : null} />
+          </div>
         </div>
-        <h2 className="sr-only">Les 3 offres</h2>
-        <Tarifs />
-        <p className="mt-6 text-sm text-muted">
-          Prix nets, TVA non applicable (art. 293 B du CGI). Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay). Le suivi se résilie en un clic depuis ton espace.
-        </p>
       </section>
-      <section className="container-page py-12" aria-labelledby="faq">
-        <h2 id="faq" className="section-title mb-8">Questions fréquentes</h2>
-        <div className="max-w-3xl">
-          <Faq />
-        </div>
+      <section className="container-page pb-24">
+        <h2 className="title-md mb-8 text-center">Questions fréquentes</h2>
+        <Faq items={HOME_FAQ} />
       </section>
     </>
   );

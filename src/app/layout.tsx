@@ -10,11 +10,11 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Maavo — Ton SaaS ne vend pas ? On te dit pourquoi.",
+    default: "Maavo — Le connecteur qui fait vendre ton SaaS",
     template: "%s · Maavo",
   },
   description:
-    "Ton site a des visites mais ne vend pas ? Maavo trouve où tu perds tes clients, te dit quoi corriger en premier, et te donne le prompt pour le faire. Audit express à 2,99 €, résultat en une minute.",
+    "Branche Maavo sur Claude, Lovable ou Cursor : il trouve pourquoi ton site ne vend pas et ton IA applique les corrections directement dans ton code. Dès 19 €/mois.",
   applicationName: "Maavo",
   icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
   // Code de validation Google Search Console (méthode « balise HTML »), facultatif.
@@ -25,8 +25,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fr_FR",
     siteName: "Maavo",
-    title: "Ton SaaS ne vend pas ? On te dit pourquoi.",
-    description: "Maavo trouve où tu perds tes clients, te dit quoi corriger en premier, et te donne le prompt pour le faire.",
+    title: "Fais vendre ton SaaS en 1 prompt",
+    description: "Le connecteur qui trouve pourquoi ton site ne vend pas, et le corrige directement dans ton IA.",
   },
 };
 

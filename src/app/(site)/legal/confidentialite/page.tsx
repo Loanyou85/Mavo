@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Politique de confidentialité" };
 
 export default function Confidentialite() {
   return (
-    <LegalPage title="Politique de confidentialité" updated="21 décembre 2026">
+    <LegalPage title="Politique de confidentialité" updated="31 décembre 2026">
       <section>
         <h2>Responsable du traitement</h2>
         <p>
@@ -17,20 +17,21 @@ export default function Confidentialite() {
         <h2>Données collectées et pourquoi</h2>
         <ul>
           <li>
-            <strong>Audit</strong> : lien du site, outil utilisé, cible, prix, chiffres facultatifs, adresse e-mail. But : réaliser
-            l&apos;audit et te l&apos;envoyer. Base légale : exécution du service demandé.
+            <strong>Compte</strong> : adresse e-mail, prénom (si tu te connectes avec Google : nom et adresse fournis par Google), réponses
+            de bienvenue (site, cible, outil). But : créer ton compte et adapter les audits. Base légale : exécution du contrat.
           </li>
           <li>
-            <strong>Conseils par e-mail</strong> : uniquement si tu as coché la case prévue. Base légale : consentement, retirable à
-            tout moment.
+            <strong>Audits et suivi</strong> : adresses des sites audités, résultats, corrections, chiffres de l&apos;entonnoir que tu
+            communiques. But : fournir le service. Base légale : exécution du contrat.
           </li>
           <li>
-            <strong>Compte et paiement</strong> : adresse e-mail, historique de paiements et d&apos;abonnement. Les données de carte
-            sont traitées par Stripe ; nous n&apos;y avons jamais accès. Base légale : contrat et obligations comptables.
+            <strong>Connecteur</strong> : liste des outils connectés (Claude, Lovable, Cursor…), dates de connexion et d&apos;utilisation.
+            Les jetons d&apos;accès sont stockés sous forme chiffrée irréversible. Maavo ne lit pas tes conversations : il ne reçoit que
+            les demandes que ton outil lui envoie (adresse à auditer, chiffres, etc.).
           </li>
           <li>
-            <strong>Mesure du parcours</strong> : compteurs anonymes (page vue, étape du formulaire, source de trafic comme
-            TikTok ou Instagram). Identifiant aléatoire limité à l&apos;onglet, aucun cookie, aucune donnée personnelle.
+            <strong>Paiement</strong> : historique de paiements et d&apos;abonnement. Les données de carte sont traitées par Stripe ; nous
+            n&apos;y avons jamais accès. Base légale : contrat et obligations comptables.
           </li>
           <li>
             <strong>Publicité (TikTok, Meta)</strong> : seulement si tu acceptes dans le bandeau cookies. Tu peux changer
@@ -41,8 +42,8 @@ export default function Confidentialite() {
       <section>
         <h2>Durées de conservation</h2>
         <p>
-          Audits et comptes : 3 ans après le dernier contact. Factures : 10 ans (obligation légale).
-          Compteurs anonymes : 13 mois.
+          Compte, audits et suivi : tant que le compte existe, puis 3 ans après le dernier contact. Factures : 10 ans (obligation
+          légale).
         </p>
       </section>
       <section>
@@ -51,7 +52,9 @@ export default function Confidentialite() {
           <li>Vercel (hébergement)</li>
           <li>Supabase (base de données, connexion) — région États-Unis (Virginie)</li>
           <li>Stripe (paiement)</li>
-          <li>Anthropic (analyse automatique : le lien et le texte public du site à auditer, jamais ta carte)</li>
+          <li>Anthropic (analyse automatique : l&apos;adresse, les captures et le texte public du site audité, jamais ta carte)</li>
+          <li>Google (connexion avec Google, si tu la choisis)</li>
+          <li>Resend (envoi des codes de connexion par e-mail)</li>
         </ul>
         <p className="mt-2">
           Certains de ces prestataires sont situés aux États-Unis. Les transferts sont encadrés par le Data Privacy Framework
@@ -61,7 +64,7 @@ export default function Confidentialite() {
       <section>
         <h2>Tes droits</h2>
         <p>
-          Tu peux exporter ou supprimer tes données à tout moment depuis ton espace (Compte). Tu disposes aussi d&apos;un droit
+          Tu peux exporter ou supprimer tes données à tout moment depuis ton espace (Paramètres). Tu disposes aussi d&apos;un droit
           d&apos;accès, de rectification, d&apos;opposition et de limitation : écris à <a href={`mailto:${contactEmail}`}>{contactEmail}</a>. Tu peux
           saisir la CNIL (cnil.fr).
         </p>

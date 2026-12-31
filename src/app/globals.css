@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Police du logo Maavo, servie depuis le site (aucun appel à Google côté visiteur). */
+/* Police du logo Maavo (et des grands titres), servie depuis le site (aucun appel à Google côté visiteur). */
 @font-face {
   font-family: "Plus Jakarta Sans";
   font-style: normal;
@@ -13,21 +13,23 @@
 
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* Police du logo, pour quelques titres de marque (graisse 800 uniquement). */
+  /* Grands titres : la police du logo, graisse 800. */
   --font-display: "Plus Jakarta Sans", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --color-ink: #191919;
+  --color-ink-soft: #2b2b2b;
   --color-muted: #6b6b6b;
   --color-block: #f7f6f3;
   --color-line: #e9e9e7;
-  /* Accent de marque (bordures, focus, éléments graphiques). */
+  /* Bleu Maavo (cible du logo). Texte et boutons bleus : #1F75CB (4,7:1 sur blanc). */
   --color-accent: #2383e2;
-  /* Même bleu, un cran plus soutenu, pour le texte et le fond des boutons :
-     #2383E2 sur blanc = 3,9:1 (sous le seuil AA de 4,5:1) ; #1F75CB = 4,7:1. */
   --color-accent-ink: #1f75cb;
   --color-accent-hover: #1a64ae;
   --color-accent-soft: #eef5fc;
+  --color-accent-mark: #d3e5f8;
+  --color-success: #1e874b;
   --color-danger: #b42318;
+  --color-star: #f5b301;
 
   --radius-card: 8px;
 }
@@ -49,8 +51,7 @@
   h1,
   h2,
   h3 {
-    @apply font-bold text-ink;
-    letter-spacing: -0.03em;
+    @apply text-ink;
     text-wrap: balance;
   }
   p {
@@ -59,18 +60,60 @@
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
   ::selection {
-    background: #d3e5f8;
+    background: var(--color-accent-mark);
   }
 }
 
 @utility container-page {
-  @apply mx-auto w-full max-w-5xl px-5 sm:px-8;
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
 }
+@utility container-narrow {
+  @apply mx-auto w-full max-w-3xl px-5 sm:px-8;
+}
+
+/* Grand titre façon « affiche » : police du logo, serré. */
+@utility title-xl {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  @apply text-[2.6rem] sm:text-6xl lg:text-7xl;
+}
+@utility title-lg {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  @apply text-[2rem] sm:text-5xl;
+}
+@utility title-md {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  @apply text-2xl sm:text-[2rem];
+}
+
+/* Surligneur bleu derrière un mot clé. */
+@utility mark {
+  background: linear-gradient(transparent 52%, var(--color-accent-mark) 52%, var(--color-accent-mark) 94%, transparent 94%);
+  padding: 0 0.08em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@utility eyebrow {
+  @apply text-xs font-semibold tracking-[0.14em] text-accent-ink uppercase;
+}
+
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[8px] px-4 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-5 text-[15px] font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-dark {
+  @apply btn bg-ink text-white shadow-[0_1px_2px_rgba(0,0,0,0.2),0_6px_16px_rgba(25,25,25,0.18)] hover:bg-ink-soft;
 }
 @utility btn-primary {
   @apply btn bg-accent-ink text-white hover:bg-accent-hover;
@@ -81,121 +124,86 @@
 @utility btn-ghost {
   @apply btn text-ink hover:bg-block;
 }
+@utility btn-lg {
+  @apply min-h-14 rounded-[12px] px-7 text-lg;
+}
+
 @utility card {
-  @apply rounded-[8px] border border-line bg-white;
-  box-shadow: 0 1px 2px rgba(15, 15, 15, 0.03);
+  @apply rounded-2xl border border-[#efefed] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03),0_10px_30px_-8px_rgba(0,0,0,0.08)];
 }
-@utility block-soft {
-  @apply rounded-[8px] bg-block;
+@utility card-flat {
+  @apply rounded-2xl border border-line bg-white;
 }
+
 @utility field {
-  @apply block w-full min-h-12 rounded-[8px] border border-line bg-white px-3.5 text-base text-ink placeholder:text-[#767676] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25;
+  @apply w-full rounded-[10px] border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-[#9b9b9b] focus:border-accent focus:ring-2 focus:ring-accent/20 focus:outline-none;
 }
 @utility label {
-  @apply mb-1.5 block text-sm font-semibold text-ink;
+  @apply mb-1.5 block text-sm font-medium text-ink;
 }
 @utility hint {
   @apply text-sm text-muted;
 }
 @utility link {
-  @apply font-medium text-accent-ink underline decoration-accent/40 underline-offset-2 hover:decoration-accent;
-}
-@utility eyebrow {
-  @apply text-sm font-semibold text-muted;
-}
-@utility section-title {
-  @apply text-[28px] leading-[1.1] sm:text-[40px];
+  @apply font-medium text-accent-ink underline decoration-accent/40 underline-offset-4 hover:decoration-accent-ink;
 }
 
-/* ---------------------------------------------------------------------------
-   Accueil : papier chaud + panneau bleu Maavo (motif des anneaux du logo)
-   --------------------------------------------------------------------------- */
-@theme {
-  --color-paper: #fbfaf7;
-  --color-blue-deep: #185da3;
+/* Halo bleu très léger en haut des pages (l'équivalent du dégradé de l'inspiration, aux couleurs Maavo). */
+@utility glow-top {
+  background:
+    radial-gradient(60% 55% at 50% 0%, rgba(35, 131, 226, 0.13) 0%, rgba(35, 131, 226, 0.05) 45%, rgba(255, 255, 255, 0) 75%),
+    #ffffff;
 }
 
-@utility container-wide {
-  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
-}
-
-/* Panneau bleu de la marque : bleu profond, à peine nuancé (pas de néon). */
-@utility stage-blue {
-  background: linear-gradient(165deg, #2a6fc4 0%, #22599f 55%, #1b4682 100%);
-}
-
-@keyframes flotte {
-  0%,
-  100% {
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
     transform: translateY(0);
   }
+}
+@utility animate-fade-up {
+  animation: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
   50% {
-    transform: translateY(-6px);
+    opacity: 0.35;
   }
 }
-@utility animate-flotte {
-  animation: flotte 7s ease-in-out infinite;
+@utility animate-pulse-dot {
+  animation: pulse-dot 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+@utility text-shimmer {
+  background: linear-gradient(90deg, #b5b5b5 0%, #191919 50%, #b5b5b5 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.2s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .animate-flotte {
+  .animate-fade-up,
+  .animate-pulse-dot,
+  .text-shimmer {
     animation: none;
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Fond noir de l'accueil + lueur bleue Maavo (sans quadrillage)
-   --------------------------------------------------------------------------- */
-@theme {
-  --color-night: #050a17;
-  --color-night-muted: #9ba3b0;
-  --color-accent-light: #5aa9f5;
-}
-
-/* Bandeau : noir, avec une lueur bleue discrète derrière l'illustration. */
-@utility bg-hero-night {
-  background-color: var(--color-night);
-  background-image: radial-gradient(45% 55% at 78% 45%, rgba(35, 131, 226, 0.2) 0%, rgba(35, 131, 226, 0) 70%);
-}
-
-/* Lueur qui monte du bas, comme un lever de soleil bleu. */
-@utility glow-rise {
-  background-image:
-    radial-gradient(60% 70% at 50% 100%, rgba(35, 131, 226, 0.55) 0%, rgba(35, 131, 226, 0.16) 45%, rgba(35, 131, 226, 0) 72%);
-}
-
-/* ---------------------------------------------------------------------------
-   Fond animé : nappes de bleu qui se mélangent et dérivent lentement.
-   Bleus profonds (cobalt, bleu nuit), moins « électriques » que le bleu pur.
-   Seules des transformations sont animées (fluide, peu coûteux).
-   --------------------------------------------------------------------------- */
-@keyframes derive-a {
-  0% { transform: translate3d(-28%, -18%, 0) rotate(-14deg) scale(0.9); opacity: 0.75; }
-  33% { transform: translate3d(22%, 8%, 0) rotate(6deg) scale(1.2); opacity: 1; }
-  66% { transform: translate3d(-6%, 26%, 0) rotate(-4deg) scale(1.05); opacity: 0.85; }
-  100% { transform: translate3d(26%, -10%, 0) rotate(12deg) scale(1.15); opacity: 1; }
-}
-@keyframes derive-b {
-  0% { transform: translate3d(30%, 20%, 0) rotate(16deg) scale(1.1); opacity: 1; }
-  33% { transform: translate3d(-24%, -12%, 0) rotate(-8deg) scale(0.9); opacity: 0.7; }
-  66% { transform: translate3d(10%, -26%, 0) rotate(10deg) scale(1.2); opacity: 1; }
-  100% { transform: translate3d(-18%, 14%, 0) rotate(-12deg) scale(1); opacity: 0.85; }
-}
-@keyframes derive-c {
-  0% { transform: translate3d(0, 28%, 0) scale(0.9); opacity: 0.8; }
-  33% { transform: translate3d(-30%, -6%, 0) scale(1.2); opacity: 1; }
-  66% { transform: translate3d(24%, -20%, 0) scale(1); opacity: 0.75; }
-  100% { transform: translate3d(14%, 18%, 0) scale(1.15); opacity: 1; }
-}
-.nappe {
-  position: absolute;
-  border-radius: 9999px;
-  will-change: transform;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
-}
-@media (prefers-reduced-motion: reduce) {
-  .nappe {
-    animation: none !important;
-  }
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-sm text-ink-soft transition-colors hover:bg-block;
 }

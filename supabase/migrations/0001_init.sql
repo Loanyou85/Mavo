@@ -107,7 +107,7 @@ create table if not exists public.payments (
   stripe_checkout_id    text unique,
   stripe_invoice_id     text unique,
   stripe_payment_intent text,
-  product               text not null check (product in ('audit_express','diagnostic','suivi_mensuel','suivi_annuel')),
+  product               text not null check (product in ('audit_express','diagnostic','suivi_mensuel','suivi_annuel','starter_mensuel','starter_annuel','pro_mensuel','pro_annuel','max_mensuel','max_annuel')),
   amount                integer not null,          -- en centimes
   currency              text not null default 'eur',
   status                text not null default 'paye' check (status in ('paye','rembourse')),
@@ -115,7 +115,7 @@ create table if not exists public.payments (
 );
 alter table public.payments drop constraint if exists payments_product_check;
 alter table public.payments add constraint payments_product_check
-  check (product in ('audit_express','diagnostic','suivi_mensuel','suivi_annuel'));
+  check (product in ('audit_express','diagnostic','suivi_mensuel','suivi_annuel','starter_mensuel','starter_annuel','pro_mensuel','pro_annuel','max_mensuel','max_annuel'));
 create index if not exists payments_created_idx on public.payments (created_at desc);
 create index if not exists payments_email_idx on public.payments (lower(email));
 
@@ -127,7 +127,7 @@ create table if not exists public.subscriptions (
   stripe_customer_id     text not null,
   email                  text,
   status                 text not null,          -- statut Stripe : active, trialing, past_due, canceled...
-  plan                   text not null check (plan in ('suivi_mensuel','suivi_annuel')),
+  plan                   text not null check (plan in ('suivi_mensuel','suivi_annuel','starter_mensuel','starter_annuel','pro_mensuel','pro_annuel','max_mensuel','max_annuel')),
   amount                 integer not null,       -- en centimes, par période
   interval               text not null check (interval in ('month','year')),
   current_period_end     timestamptz,

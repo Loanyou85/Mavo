@@ -14,10 +14,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
   outputFileTracingIncludes: {
-    "/api/audits": CHROMIUM_FILES,
-    "/api/audits/[id]/relancer": CHROMIUM_FILES,
-    "/api/webhooks/stripe": CHROMIUM_FILES,
-    "/api/admin/audits/[id]/analyze": CHROMIUM_FILES,
+    "/mcp": CHROMIUM_FILES,
+    "/api/site-audits": CHROMIUM_FILES,
   },
   images: { formats: ["image/avif", "image/webp"] },
   async headers() {

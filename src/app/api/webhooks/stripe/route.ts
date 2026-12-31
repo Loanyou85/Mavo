@@ -1,13 +1,9 @@
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { db } from "@/lib/supabase/admin";
-import type { Plan } from "@/lib/env";
 import { planFromPrice, webhookSecrets } from "@/lib/stripe-setup";
-import { autoAnalysisEnabled, runAutoDiagnostic } from "@/lib/analysis/run";
-
-// Le diagnostic complet est généré juste après la réponse à Stripe (after) : il lui faut du temps.
-export const maxDuration = 300;
+import { isPlanKey } from "@/lib/plans";
 
 /**
  * Webhook Stripe : la SEULE source de vérité pour les paiements et abonnements.
@@ -82,80 +78,29 @@ async function saveCustomer(email: string | null | undefined, customerId: string
     .upsert({ email: email.toLowerCase(), stripe_customer_id: customerId }, { onConflict: "email" });
 }
 
-/** Compteur anonyme côté serveur (identifiant d'onglet transmis dans les métadonnées). */
-async function logEvent(name: "paiement_reussi" | "passage_suivi", meta: Stripe.Metadata | null | undefined) {
-  const sessionId = meta?.anon_session;
-  if (!sessionId) return;
-  await db()
-    .from("events")
-    .insert({ name, session_id: sessionId, source: meta?.source ?? "direct" });
-}
-
 async function onCheckoutCompleted(session: Stripe.Checkout.Session) {
   if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") return;
-
   const email = (session.customer_details?.email ?? session.customer_email ?? null)?.toLowerCase() ?? null;
   const customerId = idOf(session.customer);
   await saveCustomer(email, customerId);
-
-  const auditId = session.metadata?.audit_id ?? null;
-  const isExpress = session.metadata?.plan === "audit_express";
-
-  if (session.mode === "payment") {
-    await db()
-      .from("payments")
-      .upsert(
-        {
-          email,
-          stripe_customer_id: customerId,
-          stripe_checkout_id: session.id,
-          stripe_payment_intent: idOf(session.payment_intent),
-          product: isExpress ? "audit_express" : "diagnostic",
-          amount: session.amount_total ?? 0,
-          currency: session.currency ?? "eur",
-          status: "paye",
-          audit_id: auditId,
-        },
-        { onConflict: "stripe_checkout_id" },
-      );
-  }
+  // Le compte Maavo peut avoir payé avec une autre adresse : on rattache aussi l'e-mail du compte.
+  const accountEmail = session.metadata?.account_email?.toLowerCase();
+  if (accountEmail && accountEmail !== email) await saveCustomer(accountEmail, customerId);
 
   if (session.mode === "subscription") {
     const subId = idOf(session.subscription);
-    if (subId) await upsertSubscription(await stripe().subscriptions.retrieve(subId));
-    await logEvent("passage_suivi", session.metadata);
+    if (subId) await upsertSubscription(await stripe().subscriptions.retrieve(subId), accountEmail);
   }
-
-  // Audit express (2,99 €) : débloque le verdict et le mini-prompt, rien d'autre.
-  if (isExpress) {
-    if (auditId) await db().from("audits").update({ express_paid: true }).eq("id", auditId);
-    await logEvent("paiement_reussi", session.metadata);
-    return;
-  }
-
-  // Le diagnostic (payé seul ou inclus dans le suivi) passe en attente de livraison.
-  if (auditId) {
-    await db()
-      .from("audits")
-      .update({ paid: true, diagnostic_status: "en_attente" })
-      .eq("id", auditId)
-      .eq("diagnostic_status", "aucun");
-    await db().from("audits").update({ paid: true, express_paid: true }).eq("id", auditId);
-    // Livraison instantanée : le diagnostic est écrit par l'IA et s'affiche sur la page du client.
-    if (autoAnalysisEnabled()) after(() => runAutoDiagnostic(auditId));
-  }
-
-  await logEvent("paiement_reussi", session.metadata);
 }
 
 async function onInvoicePaid(invoice: Stripe.Invoice) {
   const subDetails = invoice.parent?.subscription_details;
   if (!subDetails) return; // Les factures du paiement unique sont déjà couvertes par checkout.session.completed.
 
-  let plan = (subDetails.metadata?.plan as Plan | undefined) ?? null;
-  if (!plan || plan === "diagnostic") {
+  let plan: string | null = subDetails.metadata?.plan ?? null;
+  if (!plan) {
     const line = invoice.lines?.data?.[0];
-    plan = (await planFromPrice(line?.pricing?.price_details?.price as string | undefined)) ?? "suivi_mensuel";
+    plan = (await planFromPrice(line?.pricing?.price_details?.price as string | undefined)) ?? "starter_mensuel";
   }
 
   let paymentIntent: string | null = null;
@@ -183,15 +128,17 @@ async function onInvoicePaid(invoice: Stripe.Invoice) {
     );
 }
 
-async function upsertSubscription(sub: Stripe.Subscription) {
+async function upsertSubscription(sub: Stripe.Subscription, accountEmail?: string) {
   const item = sub.items.data[0];
   const price = item?.price;
-  const plan = (sub.metadata?.plan as Plan | undefined) ?? (await planFromPrice(price)) ?? "suivi_mensuel";
+  // Le prix fait foi (changement d'offre depuis le portail), puis la métadonnée posée au paiement.
+  const fromPrice = await planFromPrice(price);
+  const plan = fromPrice ?? (isPlanKey(sub.metadata?.plan) ? sub.metadata.plan : null) ?? "starter_mensuel";
   const interval = price?.recurring?.interval === "year" ? "year" : "month";
   const customerId = idOf(sub.customer as string | Stripe.Customer)!;
 
   const { data: existing } = await db().from("customers").select("email").eq("stripe_customer_id", customerId).maybeSingle();
-  let email = existing?.email ?? null;
+  let email: string | null = sub.metadata?.account_email?.toLowerCase() ?? accountEmail ?? existing?.email ?? null;
   if (!email) {
     const customer = await stripe().customers.retrieve(customerId);
     if (!customer.deleted) email = customer.email?.toLowerCase() ?? null;
@@ -206,7 +153,7 @@ async function upsertSubscription(sub: Stripe.Subscription) {
         stripe_customer_id: customerId,
         email,
         status: sub.status,
-        plan: plan === "diagnostic" ? "suivi_mensuel" : plan,
+        plan,
         amount: price?.unit_amount ?? 0,
         interval,
         current_period_end: item?.current_period_end ? new Date(item.current_period_end * 1000).toISOString() : null,

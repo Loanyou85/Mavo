@@ -82,8 +82,8 @@ export function LoginForm({ next, defaultEmail = "", linkError = false }: { next
   if (sent) {
     return (
       <div>
-        <div className="block-soft p-5" role="status">
-          <p className="text-lg font-semibold">📬 Regarde ta boîte mail</p>
+        <div className="rounded-xl bg-block p-5" role="status">
+          <p className="text-lg font-semibold">Regarde ta boîte mail</p>
           {viaCode ? (
             <p className="mt-1 text-[15px] text-muted">
               On a envoyé un code de connexion à <strong className="text-ink">{email}</strong>. Entre-le ci-dessous. Pense à
@@ -112,7 +112,7 @@ export function LoginForm({ next, defaultEmail = "", linkError = false }: { next
               aria-invalid={Boolean(error)}
               aria-describedby={error ? "login-err" : undefined}
             />
-            <button type="submit" className="btn-primary" disabled={busy}>
+            <button type="submit" className="btn-dark" disabled={busy}>
               Valider
             </button>
           </div>
@@ -151,17 +151,16 @@ export function LoginForm({ next, defaultEmail = "", linkError = false }: { next
         }}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? "login-err" : undefined}
-        autoFocus
       />
       {error && (
         <p id="login-err" role="alert" className="mt-2 text-sm text-danger">
           {error}
         </p>
       )}
-      <button type="submit" className="btn-primary mt-4 min-h-12 w-full text-base" disabled={busy}>
-        {busy ? "Envoi…" : "Recevoir mon lien de connexion"}
+      <button type="submit" className="btn-secondary mt-3 min-h-12 w-full text-base" disabled={busy}>
+        {busy ? "Envoi…" : "Recevoir un code par e-mail"}
       </button>
-      <p className="hint mt-3">Pas de mot de passe. Utilise l&apos;adresse donnée lors de ton audit ou de ton paiement.</p>
+      <p className="hint mt-3 text-center">Pas de mot de passe : on t&apos;envoie un code à 6 chiffres.</p>
     </form>
   );
 }

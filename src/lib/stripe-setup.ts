@@ -3,7 +3,7 @@ import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { siteUrl, type Plan } from "@/lib/env";
 import { getSetting, setSetting, WEBHOOK_SECRET_KEY, WEBHOOK_URL_KEY } from "@/lib/settings";
-import { ensureStripe, LOOKUP_KEYS, WEBHOOK_EVENTS } from "@/lib/stripe-setup-core.mjs";
+import { ensureStripe, LEGACY_LOOKUP_KEYS, LOOKUP_KEYS, WEBHOOK_EVENTS } from "@/lib/stripe-setup-core.mjs";
 
 /**
  * Stripe sans copier-coller d'identifiants :
@@ -16,12 +16,7 @@ export { LOOKUP_KEYS, WEBHOOK_EVENTS };
 
 export const webhookUrl = () => `${siteUrl}/api/webhooks/stripe`;
 
-const ENV_PRICE: Record<Plan, string | undefined> = {
-  audit_express: process.env.STRIPE_PRICE_AUDIT_EXPRESS,
-  diagnostic: process.env.STRIPE_PRICE_DIAGNOSTIC,
-  suivi_mensuel: process.env.STRIPE_PRICE_SUIVI_MENSUEL,
-  suivi_annuel: process.env.STRIPE_PRICE_SUIVI_ANNUEL,
-};
+const ENV_PRICE: Partial<Record<Plan, string | undefined>> = {};
 
 const priceCache = new Map<Plan, string>();
 
@@ -36,8 +31,8 @@ export async function priceIdFor(plan: Plan): Promise<string | null> {
   return id;
 }
 
-/** Retrouve l'offre à partir d'un prix Stripe (objet ou identifiant). */
-export async function planFromPrice(price: string | Stripe.Price | null | undefined): Promise<Plan | null> {
+/** Retrouve l'offre à partir d'un prix Stripe (objet ou identifiant). Anciennes offres « suivi » comprises. */
+export async function planFromPrice(price: string | Stripe.Price | null | undefined): Promise<string | null> {
   if (!price) return null;
   const id = typeof price === "string" ? price : price.id;
   for (const plan of Object.keys(LOOKUP_KEYS) as Plan[]) {
@@ -53,7 +48,8 @@ export async function planFromPrice(price: string | Stripe.Price | null | undefi
   }
   // Un ancien prix (tarif modifié depuis) n'a plus de lookup key, mais garde son offre en métadonnée.
   const { lookup_key: lookup, metadata } = full;
-  return (Object.keys(LOOKUP_KEYS) as Plan[]).find((p) => LOOKUP_KEYS[p] === lookup || metadata?.maavo_plan === p) ?? null;
+  const all: Record<string, string> = { ...LOOKUP_KEYS, ...LEGACY_LOOKUP_KEYS };
+  return Object.keys(all).find((p) => all[p] === lookup || metadata?.maavo_plan === p) ?? null;
 }
 
 let portalCache: string | null = null;
@@ -88,7 +84,7 @@ export async function stripeStatus(): Promise<StripeStatus> {
   const key = process.env.STRIPE_LIVE_SECRET_KEY || process.env.STRIPE_SECRET_KEY || "";
   const base: StripeStatus = {
     mode: !key ? "absent" : key.startsWith("sk_live") || key.startsWith("rk_live") ? "reel" : "test",
-    prices: { audit_express: null, diagnostic: null, suivi_mensuel: null, suivi_annuel: null },
+    prices: Object.fromEntries(Object.keys(LOOKUP_KEYS).map((k) => [k, null])) as Record<Plan, string | null>,
     portal: false,
     webhook: { exists: false, missingEvents: [...WEBHOOK_EVENTS] },
     webhookSecretSet: false,

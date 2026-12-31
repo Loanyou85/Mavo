@@ -1,38 +1,52 @@
 /**
  * Configuration Stripe idempotente, partagée entre :
- * - le script de déploiement (scripts/setup-deploy.mjs), lancé à chaque déploiement en production ;
- * - le bouton « Configurer Stripe » de /admin/paiements.
+ * - le script de déploiement (scripts/setup-deploy.mjs), lancé à chaque déploiement ;
+ * - le bouton « Configurer Stripe » de /admin.
  * JavaScript simple (pas d'alias « @/ ») pour que Node puisse l'exécuter tel quel.
+ *
+ * Offres : Starter, Pro, Max, chacune en mensuel ou en annuel (annuel = 10 mois : 2 mois offerts).
+ * Pour changer un prix : modifie PRICES ci-dessous (en centimes) ET src/lib/plans.ts, puis redéploie.
  */
 
 export const LOOKUP_KEYS = {
-  audit_express: "maavo_audit_express",
-  diagnostic: "maavo_diagnostic",
+  starter_mensuel: "maavo_starter_mensuel",
+  starter_annuel: "maavo_starter_annuel",
+  pro_mensuel: "maavo_pro_mensuel",
+  pro_annuel: "maavo_pro_annuel",
+  max_mensuel: "maavo_max_mensuel",
+  max_annuel: "maavo_max_annuel",
+};
+
+/** Anciennes offres (avant le connecteur) : seulement pour reconnaître d'anciens abonnés. */
+export const LEGACY_LOOKUP_KEYS = {
   suivi_mensuel: "maavo_suivi_mensuel",
   suivi_annuel: "maavo_suivi_annuel",
 };
 
 const PRICES = {
-  audit_express: { amount: 299, product: "audit", nickname: "Audit express — 2,99 €" },
-  diagnostic: { amount: 3900, product: "diagnostic", nickname: "Diagnostic complet — 39 €" },
-  suivi_mensuel: { amount: 1900, interval: "month", product: "suivi", nickname: "Suivi — 19 €/mois" },
-  suivi_annuel: { amount: 14900, interval: "year", product: "suivi", nickname: "Suivi — 149 €/an" },
+  starter_mensuel: { amount: 1900, interval: "month", product: "starter", nickname: "Starter — 19 €/mois" },
+  starter_annuel: { amount: 19000, interval: "year", product: "starter", nickname: "Starter — 190 €/an" },
+  pro_mensuel: { amount: 3900, interval: "month", product: "pro", nickname: "Pro — 39 €/mois" },
+  pro_annuel: { amount: 39000, interval: "year", product: "pro", nickname: "Pro — 390 €/an" },
+  max_mensuel: { amount: 7900, interval: "month", product: "max", nickname: "Max — 79 €/mois" },
+  max_annuel: { amount: 79000, interval: "year", product: "max", nickname: "Max — 790 €/an" },
 };
 
 const PRODUCTS = {
-  audit: {
-    name: "Audit express Maavo",
-    description: "Score sur 100, tes 3 plus gros problèmes et le prompt pour corriger le premier.",
-  },
-  diagnostic: {
-    name: "Diagnostic complet Maavo",
-    description: "Analyse de l'entonnoir, plan d'action en 3 corrections et prompt complet.",
-  },
-  suivi: {
-    name: "Suivi Maavo",
-    // Abonnements : Stripe prend le libellé bancaire sur le produit (« … MAAVO » sur le relevé).
+  starter: {
+    name: "Maavo Starter",
     statement_descriptor: "MAAVO",
-    description: "Le diagnostic complet, puis une nouvelle correction et son prompt chaque semaine.",
+    description: "Le connecteur Maavo pour 1 site : audits, score sur 100 et corrections prêtes à coller.",
+  },
+  pro: {
+    name: "Maavo Pro",
+    statement_descriptor: "MAAVO",
+    description: "Le connecteur Maavo pour 3 sites, avec le suivi de l'entonnoir et le plan d'action complet.",
+  },
+  max: {
+    name: "Maavo Max",
+    statement_descriptor: "MAAVO",
+    description: "Le connecteur Maavo pour 10 sites, avec le support prioritaire.",
   },
 };
 
@@ -59,16 +73,17 @@ async function findOrCreateProduct(stripe, kind) {
 }
 
 /**
- * Crée ce qui manque : 4 prix, portail client, webhook (6 événements).
+ * Crée ce qui manque : 6 prix, portail client, webhook (6 événements).
  * Si un montant a changé dans PRICES, un nouveau prix est créé et reprend la « lookup key ».
  * L'ancien prix reste actif : les abonnés en cours gardent leur tarif.
  * - siteUrl : adresse publique (https) du site en production.
  * - hasSecret : un secret de webhook est déjà enregistré pour cette adresse.
+ * - pricesOnly : ne touche ni au portail ni au webhook (déploiements de test).
  * Renvoie le secret du webhook UNIQUEMENT s'il vient d'être créé.
  */
-export async function ensureStripe(stripe, { siteUrl, hasSecret, recreateWebhook = false }) {
+export async function ensureStripe(stripe, { siteUrl, hasSecret, recreateWebhook = false, pricesOnly = false }) {
   const done = [];
-  const productIds = { diagnostic: "", suivi: "" };
+  const productIds = {};
   const priceIds = {};
 
   for (const plan of Object.keys(PRICES)) {
@@ -76,9 +91,10 @@ export async function ensureStripe(stripe, { siteUrl, hasSecret, recreateWebhook
     const def = PRICES[plan];
     if (existing && existing.unit_amount === def.amount) {
       priceIds[plan] = existing.id;
+      productIds[def.product] ??= typeof existing.product === "string" ? existing.product : existing.product.id;
       continue;
     }
-    if (existing) productIds[def.product] = typeof existing.product === "string" ? existing.product : existing.product.id;
+    if (existing) productIds[def.product] ??= typeof existing.product === "string" ? existing.product : existing.product.id;
     if (!productIds[def.product]) productIds[def.product] = await findOrCreateProduct(stripe, def.product);
     const price = await stripe.prices.create({
       product: productIds[def.product],
@@ -87,57 +103,62 @@ export async function ensureStripe(stripe, { siteUrl, hasSecret, recreateWebhook
       nickname: def.nickname,
       lookup_key: LOOKUP_KEYS[plan],
       transfer_lookup_key: true,
-      ...(def.interval ? { recurring: { interval: def.interval } } : {}),
+      recurring: { interval: def.interval },
+      metadata: { maavo_plan: plan },
     });
     priceIds[plan] = price.id;
-    // L'ancien prix perd sa lookup key : on garde l'offre en métadonnée pour reconnaître les abonnés existants.
     if (existing) await stripe.prices.update(existing.id, { metadata: { maavo_plan: plan } });
     done.push(`Prix ${existing ? "remplacé" : "créé"} : ${def.nickname}`);
   }
 
+  if (pricesOnly) {
+    if (!done.length) done.push("Prix déjà en place.");
+    return { done, webhookSecret: undefined, priceIds };
+  }
+
+  // Portail client : résiliation, factures, carte, et changement d'offre entre les 6 prix.
+  const portalProducts = ["starter", "pro", "max"].map((kind) => ({
+    product: productIds[kind],
+    prices: Object.keys(PRICES)
+      .filter((p) => PRICES[p].product === kind)
+      .map((p) => priceIds[p]),
+  }));
+  const allPrices = Object.values(priceIds);
   const confs = await stripe.billingPortal.configurations.list({
     active: true,
     limit: 100,
     expand: ["data.features.subscription_update.products"],
   });
-  const suiviPrices = [priceIds.suivi_mensuel, priceIds.suivi_annuel];
   const portal = confs.data.find((c) => c.metadata?.maavo === "1");
+  const subscriptionUpdate = {
+    enabled: true,
+    default_allowed_updates: ["price"],
+    proration_behavior: "create_prorations",
+    products: portalProducts,
+  };
   if (portal) {
     const offered = (portal.features?.subscription_update?.products ?? []).flatMap((p) => p.prices);
-    if (suiviPrices.some((id) => !offered.includes(id))) {
-      const monthly = await stripe.prices.retrieve(priceIds.suivi_mensuel);
+    if (allPrices.some((id) => !offered.includes(id))) {
       await stripe.billingPortal.configurations.update(portal.id, {
-        features: {
-          subscription_update: {
-            enabled: true,
-            default_allowed_updates: ["price"],
-            proration_behavior: "create_prorations",
-            products: [{ product: monthly.product, prices: suiviPrices }],
-          },
-        },
+        default_return_url: `${siteUrl}/app/abonnement`,
+        features: { subscription_update: subscriptionUpdate },
       });
-      done.push("Portail client mis à jour (nouveaux prix du suivi)");
+      done.push("Portail client mis à jour (offres Starter, Pro, Max)");
     }
   } else {
-    const monthly = await stripe.prices.retrieve(priceIds.suivi_mensuel);
     await stripe.billingPortal.configurations.create({
       metadata: { maavo: "1" },
       business_profile: { headline: "Maavo : gère ton abonnement et tes factures" },
-      default_return_url: `${siteUrl}/app/compte`,
+      default_return_url: `${siteUrl}/app/abonnement`,
       features: {
         customer_update: { enabled: true, allowed_updates: ["email", "name", "address", "tax_id"] },
         invoice_history: { enabled: true },
         payment_method_update: { enabled: true },
         subscription_cancel: { enabled: true, mode: "at_period_end", proration_behavior: "none" },
-        subscription_update: {
-          enabled: true,
-          default_allowed_updates: ["price"],
-          proration_behavior: "create_prorations",
-          products: [{ product: monthly.product, prices: suiviPrices }],
-        },
+        subscription_update: subscriptionUpdate,
       },
     });
-    done.push("Portail client activé (résiliation, factures, carte, passage mensuel ↔ annuel)");
+    done.push("Portail client activé (résiliation, factures, carte, changement d'offre)");
   }
 
   let webhookSecret;
@@ -149,13 +170,11 @@ export async function ensureStripe(stripe, { siteUrl, hasSecret, recreateWebhook
     const mine = hooks.data.filter((h) => h.metadata?.maavo === "1" || h.url === url);
     const current = mine.filter((h) => h.url === url);
 
-    // Anciennes adresses (ex. avant le nom de domaine) : supprimées pour ne pas recevoir deux fois.
     for (const h of mine.filter((h) => h.url !== url)) {
       await stripe.webhookEndpoints.del(h.id);
       done.push(`Ancien webhook supprimé : ${h.url}`);
     }
 
-    // Sans secret connu, on recrée : Stripe ne redonne jamais le secret d'un webhook existant.
     const recreate = recreateWebhook || !hasSecret;
     if (current.length && recreate) {
       for (const h of current) await stripe.webhookEndpoints.del(h.id);

@@ -7,20 +7,23 @@ export async function GET() {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "Non connecté." }, { status: 401 });
 
-  const [audits, funnel, fixes, payments, subscriptions] = await Promise.all([
-    db().from("audits").select("*").eq("email", user.email),
-    db().from("funnel_entries").select("*").eq("user_id", user.id),
-    db().from("fixes").select("*").eq("email", user.email),
+  const [profile, audits, funnel, fixes, connections, payments, subscriptions] = await Promise.all([
+    db().from("profiles").select("email, first_name, site_url, target, tool, onboarded_at, connected_at, created_at").eq("user_id", user.id).maybeSingle(),
+    db().from("site_audits").select("created_at, url, host, tool, competitor, status, score, score_message, score_confiance, score_action, score_mobile, verdict, strengths, problems").eq("user_id", user.id),
+    db().from("site_funnel").select("host, week_start, visits, signups, checkouts, sales").eq("user_id", user.id),
+    db().from("site_fixes").select("created_at, host, position, title, why, prompt, done, done_at").eq("user_id", user.id),
+    db().from("oauth_tokens").select("label, created_at, last_used_at, revoked_at").eq("user_id", user.id),
     db().from("payments").select("created_at, product, amount, currency, status").eq("email", user.email),
     db().from("subscriptions").select("status, plan, amount, interval, current_period_end, cancel_at_period_end, created_at").eq("email", user.email),
   ]);
 
   const data = {
     exporte_le: new Date().toISOString(),
-    compte: { email: user.email },
-    audits: (audits.data ?? []).map(({ access_token: _t, ai_raw: _r, ...rest }) => rest),
+    compte: { email: user.email, profil: profile.data ?? null },
+    audits: audits.data ?? [],
     entonnoir: funnel.data ?? [],
     corrections: fixes.data ?? [],
+    connexions: connections.data ?? [],
     paiements: payments.data ?? [],
     abonnements: subscriptions.data ?? [],
   };
@@ -28,7 +31,7 @@ export async function GET() {
   return new NextResponse(JSON.stringify(data, null, 2), {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": `attachment; filename="mavo-mes-donnees.json"`,
+      "Content-Disposition": `attachment; filename="maavo-mes-donnees.json"`,
       "Cache-Control": "no-store",
     },
   });

@@ -1,143 +1,85 @@
 /**
  * ============================================================================
- * CONTENU RÉEL À REMPLIR
+ * CONTENU DU SITE À METTRE À JOUR
  * ============================================================================
- * Tout ce qui vaut `null` ou une liste vide est MASQUÉ en production.
- * En développement (npm run dev), un cadre pointillé « [À REMPLIR] » montre
- * l'emplacement. N'invente rien : ne mets ici que des faits vérifiables.
  */
 
-/** Les 4 étapes de l'entonnoir d'Hormyx. */
-export type EntonnoirHormyx = {
-  visites: number | null;
-  commences: number | null;
-  termines: number | null;
-  ventes: number | null;
-};
-
-/** Rapport Maavo d'Hormyx : ne recopier que ce qui est écrit dans le vrai rapport. */
-export type RapportHormyx = {
-  score: number | null;
-  message: number | null;
-  confiance: number | null;
-  action: number | null;
-  mobile: number | null;
-  entonnoir: EntonnoirHormyx;
-  /** Titres des 3 corrections, dans l'ordre du rapport. */
-  corrections: [string | null, string | null, string | null];
-  /** Prompt de la correction n°1. */
-  prompt: string | null;
-  /** Outil pour lequel ce prompt a été écrit, ex. "Lovable". */
-  outil: string | null;
-};
-
-export type Fondateur = {
-  /** Chemin de la photo dans /public, ex. "/fondateur.jpg" (carrée, 400 px mini). Sans photo : l'initiale du prénom. */
-  photo: string | null;
-  nom: string;
-  /** Exactement 3 lignes courtes. */
-  lignes: [string, string, string];
-  /** Ligne affichée sous le nom. */
-  role: string;
-  /** Adresse complète du profil LinkedIn. Vide : pas de lien. */
-  linkedin: string | null;
-};
-
-export type Exemple = {
-  slug: string;
-  site: string;
-  outil: string;
-  scoreAvant: number;
-  scoreApres: number | null;
-  resume: string;
-  /** Uniquement avec l'accord écrit du fondateur concerné. */
-  accordObtenu: true;
-};
-
-export type Temoignage = {
-  /** Les mots exacts du client, sans les réécrire. */
+export type Avis = {
+  /** Les mots exacts du client. */
   texte: string;
   nom: string;
-  /** Son site, ex. "monsaas.fr". */
-  site: string;
-  /** Uniquement un vrai client de Maavo, avec son accord écrit. */
-  accordObtenu: true;
+  /** Ligne sous le nom, ex. « Fondateur de monsaas.com ». */
+  role: string;
+  /** Photo dans /public (carrée), ou null pour l'initiale. */
+  photo: string | null;
+  /**
+   * true = avis d'EXEMPLE, écrit pour la maquette. Affiché uniquement sur les versions de test
+   * (avec la mention « Avis d'exemple »), JAMAIS sur le site en production : un faux avis présenté
+   * comme vrai est interdit (pratique commerciale trompeuse).
+   * Pour publier un vrai avis : mets exemple: false, avec l'accord écrit du client.
+   */
+  exemple: boolean;
 };
+
+const AVIS_EXEMPLES: Avis[] = [
+  {
+    texte:
+      "J'ai branché Maavo dans Lovable, demandé pourquoi mon site ne vendait pas, et il m'a montré que mon bouton d'inscription n'apparaissait pas sur mobile. Corrigé en deux minutes.",
+    nom: "Julie",
+    role: "Fondatrice d'un SaaS de facturation",
+    photo: null,
+    exemple: true,
+  },
+  {
+    texte:
+      "Plus besoin de copier-coller un rapport. Je demande à Claude, il appelle Maavo, et la correction est appliquée directement dans mon code.",
+    nom: "Thomas",
+    role: "Développeur solo",
+    photo: null,
+    exemple: true,
+  },
+  {
+    texte:
+      "Le suivi de l'entonnoir chaque lundi m'a fait voir que je perdais tout le monde à l'écran de paiement. C'est la première chose qu'on a réglée.",
+    nom: "Sarah",
+    role: "Cofondatrice d'une appli de réservation",
+    photo: null,
+    exemple: true,
+  },
+  {
+    texte: "Ce que j'aime : une seule priorité à la fois. Pas trente conseils, juste la correction qui rapporte le plus.",
+    nom: "Karim",
+    role: "Fondateur d'un outil no-code",
+    photo: null,
+    exemple: true,
+  },
+  {
+    texte:
+      "J'ai audité le site de mon concurrent principal. Maavo m'a dit précisément ce qu'il faisait mieux sur sa page de prix. Repris le soir même.",
+    nom: "Emma",
+    role: "Fondatrice d'un SaaS RH",
+    photo: null,
+    exemple: true,
+  },
+  {
+    texte: "Installation en une minute dans Claude. Le score avant / après entre deux audits, c'est ce qui me motive à corriger chaque semaine.",
+    nom: "Hugo",
+    role: "Indie hacker",
+    photo: null,
+    exemple: true,
+  },
+];
+
+/** Vrais avis de clients (avec leur accord écrit). Dès qu'il y en a 3, ils remplacent les exemples. */
+const AVIS_REELS: Avis[] = [];
+
+/** Versions de test (preview Vercel, local) : les exemples sont visibles, avec la mention « Avis d'exemple ». */
+const estVersionDeTest = process.env.NEXT_PUBLIC_VERCEL_ENV !== "production";
+
+export const avis: Avis[] = AVIS_REELS.length >= 3 ? AVIS_REELS : estVersionDeTest ? AVIS_EXEMPLES : AVIS_REELS;
+export const avisSontDesExemples = avis.length > 0 && avis.every((a) => a.exemple);
 
 export const site = {
-  /** Vrais avis de clients, affichés sous l'étude de cas (vide = bloc masqué). */
-  temoignages: [] as Temoignage[],
-
-  /** [CHIFFRE RÉEL] ×4 — bloc « Après les 3 corrections Maavo ». Un seul champ vide = bloc masqué. */
-  hormyxApres: { visites: null, commences: null, termines: null, ventes: null } as EntonnoirHormyx,
-
-  /** [CORRECTION 1], [CORRECTION 2], [CORRECTION 3] — ligne « Ce qu'on a changé ». */
-  hormyxCorrections: [null, null, null] as [string | null, string | null, string | null],
-
-  /** [SCORE AVANT] et [SCORE APRÈS], sur 100. */
-  hormyxScore: { avant: null, apres: null } as { avant: number | null; apres: number | null },
-
-  /**
-   * [À REMPLIR] — vrai rapport d'Hormyx. Sert à la section Fonctionnalités et à la fenêtre
-   * « Voir un exemple de rapport complet ». Tant qu'une valeur manque, l'exemple fictif (signalé
-   * comme tel) reste affiché et le lien vers l'exemple est masqué.
-   */
-  hormyxRapport: {
-    score: null,
-    message: null,
-    confiance: null,
-    action: null,
-    mobile: null,
-    entonnoir: { visites: null, commences: null, termines: null, ventes: null },
-    corrections: [null, null, null],
-    prompt: null,
-    outil: null,
-  } as RapportHormyx,
-
   /** Adresse de contact affichée partout (FAQ, pied de page, pages légales). */
   emailContact: "maavosupport@gmail.com",
-
-  /** [À REMPLIR] — section « Qui est derrière Maavo ». */
-  fondateur: {
-    /** [PHOTO À AJOUTER] */
-    photo: null,
-    nom: "Loan You",
-    role: "Fondateur de Maavo et d'Hormyx",
-    /** [URL LINKEDIN] */
-    linkedin: null,
-    lignes: ["J'ai lancé Hormyx.", "Je l'ai vu ne pas vendre.", "Alors j'ai construit Maavo pour trouver pourquoi."],
-  } as Fondateur | null,
-
-  /** [À REMPLIR] — analyses réelles publiées sur /exemples (vide = page masquée du menu). */
-  exemples: [] as Exemple[],
-
-  /** Délai de livraison du diagnostic complet (écrit par l'IA juste après le paiement). */
-  delaiDiagnostic: (process.env.NEXT_PUBLIC_ANALYSE_AUTO !== "0" ? "instantané" : "24\u00a0h") as string | null,
 };
-
-/**
- * Analyse automatique activée par défaut (il faut ANTHROPIC_API_KEY sur Vercel) : l'audit
- * s'affiche sur la page de résultat dès qu'il est prêt, d'où « Résultat instantané ».
- * NEXT_PUBLIC_ANALYSE_AUTO=0 la coupe : l'admin termine l'audit à la main (sous 24 h).
- */
-export const analyseAuto = process.env.NEXT_PUBLIC_ANALYSE_AUTO !== "0";
-export const delaiResultat = analyseAuto ? "Résultat instantané" : "Résultat sous 24\u00a0h";
-
-/** Vrai si toutes les valeurs sont remplies (0 compte comme rempli, une chaîne vide non). */
-type Rempli<T> = T extends readonly unknown[] | object ? { [K in keyof T]: Rempli<T[K]> } : NonNullable<T>;
-
-export function estRempli<T>(v: T): v is T & Rempli<T> {
-  if (v === null || v === undefined) return false;
-  if (typeof v === "string") return v.trim() !== "";
-  if (typeof v === "object") return Object.values(v).every((x) => estRempli(x));
-  return true;
-}
-
-export function etapesHormyx(e: EntonnoirHormyx) {
-  return [
-    { label: "Visites", value: e.visites },
-    { label: "Bilans commencés", value: e.commences },
-    { label: "Bilans terminés", value: e.termines },
-    { label: "Ventes", value: e.ventes },
-  ];
-}
