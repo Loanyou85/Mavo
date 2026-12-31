@@ -10,7 +10,7 @@ export function Header({ loggedIn }: { loggedIn: boolean }) {
         <Link href="/" aria-label="Maavo, accueil" className="rounded-md">
           <Logo size={26} />
         </Link>
-        <nav aria-label="Navigation principale" className="flex items-center gap-1 sm:gap-2">
+        <nav aria-label="Navigation principale" className="flex items-center sm:gap-2">
           <div className="group relative hidden md:block">
             <button type="button" className="btn-ghost gap-1 px-3 text-[15px] font-medium text-ink-soft" aria-haspopup="true">
               Fonctionnalités <IconChevronDown />
@@ -31,7 +31,7 @@ export function Header({ loggedIn }: { loggedIn: boolean }) {
               </div>
             </div>
           </div>
-          <Link href="/tarifs" className="btn-ghost hidden px-3 text-[15px] font-medium text-ink-soft sm:inline-flex">
+          <Link href="/tarifs" className="btn-ghost px-2 text-sm font-medium text-ink-soft sm:px-3 sm:text-[15px]">
             Tarifs
           </Link>
           {loggedIn ? (
@@ -40,10 +40,11 @@ export function Header({ loggedIn }: { loggedIn: boolean }) {
             </Link>
           ) : (
             <>
-              <Link href="/connexion" className="btn-ghost px-3 text-[15px] font-medium text-ink-soft">
-                Se connecter
+              <Link href="/connexion" className="btn-ghost px-2 max-[359px]:hidden text-sm font-medium text-ink-soft sm:px-3 sm:text-[15px]">
+                <span className="sm:hidden">Connexion</span>
+                <span className="hidden sm:inline">Se connecter</span>
               </Link>
-              <Link href="/connexion?inscription=1" className="btn-dark min-h-10 px-4 text-[15px]">
+              <Link href="/connexion?inscription=1" className="btn-dark min-h-10 px-3 text-sm sm:px-4 sm:text-[15px]">
                 Démarrer
               </Link>
             </>

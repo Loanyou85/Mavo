@@ -2,11 +2,12 @@ import Link from "next/link";
 import { GoogleButton } from "@/components/GoogleButton";
 import { Reviews } from "@/components/site/Reviews";
 import { HomeFaq } from "@/components/site/HomeFaq";
+import { Founder } from "@/components/site/Founder";
 import { AuditMock, ChatPrompt, FixMock, FunnelMock, NextFixMock, ToolsMock } from "@/components/mock/Mockups";
 import { IconCheck, MaavoMark } from "@/components/icons";
 import { avis, avisSontDesExemples } from "@/content/site";
 
-const STEPS: { id: string; title: string; points: string[]; mock: React.ReactNode }[] = [
+const STEPS: { id: string; title: string; points: string[]; mock: React.ReactNode; exemple?: boolean }[] = [
   {
     id: "audit",
     title: "Audit en 1 minute",
@@ -16,6 +17,7 @@ const STEPS: { id: string; title: string; points: string[]; mock: React.ReactNod
       "Tes problèmes classés, du plus coûteux en ventes au moins coûteux",
     ],
     mock: <AuditMock />,
+    exemple: true,
   },
   {
     id: "correction",
@@ -26,6 +28,7 @@ const STEPS: { id: string; title: string; points: string[]; mock: React.ReactNod
       "Webflow, Wix ou Shopify : la liste exacte des modifications à faire",
     ],
     mock: <FixMock />,
+    exemple: true,
   },
   {
     id: "priorite",
@@ -36,6 +39,7 @@ const STEPS: { id: string; title: string; points: string[]; mock: React.ReactNod
       "Relance un audit : avant / après, tu vois ton score monter",
     ],
     mock: <NextFixMock />,
+    exemple: true,
   },
   {
     id: "entonnoir",
@@ -46,6 +50,7 @@ const STEPS: { id: string; title: string; points: string[]; mock: React.ReactNod
       "Et oriente les corrections là où ça rapporte vraiment",
     ],
     mock: <FunnelMock />,
+    exemple: true,
   },
   {
     id: "outils",
@@ -58,6 +63,9 @@ const STEPS: { id: string; title: string; points: string[]; mock: React.ReactNod
     mock: <ToolsMock />,
   },
 ];
+
+/** Étapes suivies d'un bouton : sans lui, la page défile longtemps sans rien proposer. */
+const CTA_APRES = ["correction", "entonnoir"];
 
 function Line({ className = "h-16" }: { className?: string }) {
   return <div aria-hidden="true" className={`mx-auto w-px bg-accent/60 ${className}`} />;
@@ -74,7 +82,7 @@ export default function HomePage() {
         <div className="container-page pt-10 pb-16 text-center sm:pt-14 sm:pb-20">
           <p className="animate-fade-up inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[15px] text-ink-soft">
             <span className="flex items-center gap-1.5 font-medium">
-              <MaavoMark className="h-4 w-4" /> Connecteur MCP
+              <MaavoMark className="h-4 w-4" /> Connecteur pour ton IA
             </span>
             <span aria-hidden="true" className="text-line">
               ·
@@ -88,15 +96,22 @@ export default function HomePage() {
             Fais vendre ton SaaS <span className="mark">en 1 prompt</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-xl leading-snug text-muted sm:text-[1.65rem]">
-            Le connecteur qui trouve pourquoi ton site ne vend pas, et le corrige directement dans{" "}
+            Tu lances ton SaaS et les clients ne viennent pas&nbsp;? Maavo trouve ce qui bloque sur ton site, et le corrige directement dans{" "}
             <span className="font-medium text-ink">ton IA</span>
           </p>
           <div className="mx-auto mt-9 max-w-sm">
             <GoogleButton next="/app" />
-            <p className="mt-3 text-[15px] text-muted">Sans engagement · Résiliable en 1 clic</p>
-            <Link href="/connexion?inscription=1" className="mt-3 inline-block text-[15px] text-ink-soft underline underline-offset-4 hover:text-ink">
-              ou continuer avec un e-mail
-            </Link>
+            <p className="mt-3 text-[15px] text-muted">
+              <strong className="font-semibold text-ink">Dès 19&nbsp;€/mois</strong> · Sans engagement · Résiliable en 1&nbsp;clic
+            </p>
+            <p className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[15px] text-ink-soft">
+              <Link href="/tarifs" className="underline underline-offset-4 hover:text-ink">
+                Voir les tarifs
+              </Link>
+              <Link href="/connexion?inscription=1" className="underline underline-offset-4 hover:text-ink">
+                Continuer avec un e-mail
+              </Link>
+            </p>
           </div>
         </div>
         <div className="container-page pb-20 sm:pb-24">
@@ -134,7 +149,10 @@ export default function HomePage() {
                 >
                   {i + 1}
                 </span>
-                <div className={mockLeft ? "lg:order-1" : "lg:order-2"}>{s.mock}</div>
+                <div className={mockLeft ? "lg:order-1" : "lg:order-2"}>
+                  {s.mock}
+                  {s.exemple && <p className="mt-3 text-center text-[13px] text-muted">Exemple fictif, pour illustrer</p>}
+                </div>
                 <div className={`${mockLeft ? "lg:order-2" : "lg:order-1"}`}>
                   <span className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-accent font-semibold text-accent-ink lg:hidden">
                     {i + 1}
@@ -148,6 +166,14 @@ export default function HomePage() {
                       </li>
                     ))}
                   </ul>
+                  {CTA_APRES.includes(s.id) && (
+                    <div className="mt-7">
+                      <Link href="/connexion?inscription=1" className="btn-dark btn-lg w-full sm:w-auto">
+                        Démarrer
+                      </Link>
+                      <p className="mt-2.5 text-center text-sm text-muted sm:text-left">Dès 19&nbsp;€/mois · Sans engagement</p>
+                    </div>
+                  )}
                 </div>
               </li>
             );
@@ -155,15 +181,16 @@ export default function HomePage() {
         </ol>
       </section>
 
+      <Founder />
+
       {/* À toi de jouer */}
       <section className="container-page pt-6 pb-20 text-center sm:pb-24">
-        <Line className="hidden h-16 lg:block" />
         <h2 className="title-lg mt-2">À toi de jouer</h2>
         <p className="mx-auto mt-4 max-w-xl text-lg text-muted sm:text-xl">
           Dans <span className="mark text-ink">1 minute</span>, Maavo est branché sur ton IA, prêt à trouver ce qui bloque tes ventes
         </p>
         <Link href="/connexion?inscription=1" className="btn-dark btn-lg mt-8 px-8">
-          Je branche Maavo sur mon IA
+          Démarrer
         </Link>
         <p className="mt-3 text-[15px] text-muted">Dès 19&nbsp;€/mois · Sans engagement</p>
         {suivants.length > 0 && (
@@ -190,7 +217,7 @@ export default function HomePage() {
         <div className="mx-auto mt-8 max-w-sm">
           <GoogleButton next="/app" />
           <Link href="/tarifs" className="mt-4 inline-block text-[15px] text-ink-soft underline underline-offset-4 hover:text-ink">
-            Voir les offres
+            Voir les tarifs
           </Link>
         </div>
       </section>

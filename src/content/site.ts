@@ -83,3 +83,15 @@ export const site = {
   /** Adresse de contact affichée partout (FAQ, pied de page, pages légales). */
   emailContact: "maavosupport@gmail.com",
 };
+
+/** Section « Qui est derrière Maavo » de l'accueil. N'y écris que des choses vraies. */
+export const fondateur: { nom: string; role: string; photo: string | null; texte: string[] } = {
+  nom: "Loan",
+  role: "Fondateur de Maavo",
+  /** Photo carrée dans /public, ex. "/loan.jpg". null = l'initiale. */
+  photo: null,
+  texte: [
+    "Je m'appelle Loan et j'édite Maavo en entreprise individuelle, en France.",
+    "Une question avant de t'abonner, ou un audit qui ne te paraît pas juste ? Écris-moi.",
+  ],
+};
