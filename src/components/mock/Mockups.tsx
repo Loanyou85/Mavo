@@ -195,7 +195,7 @@ export function FunnelMock() {
   ] as const;
   return (
     <div className="card w-full p-5 sm:p-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-semibold text-ink">Semaine du 5 janvier</span>
         <ToolCall name="voir_entonnoir" />
       </div>
