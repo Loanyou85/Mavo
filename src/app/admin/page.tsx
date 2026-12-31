@@ -6,6 +6,7 @@ import { hasFreeAccess } from "@/lib/env";
 import { tierOfPlan, euros } from "@/lib/plans";
 import { toolLabel } from "@/lib/constants";
 import { Logo } from "@/components/Logo";
+import { ExcludeMe } from "@/components/Tracker";
 
 export const metadata = { title: "Admin", robots: { index: false } };
 
@@ -102,7 +103,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const since = startOfDayParis(Number(periode));
   const sinceIso = since.toISOString();
 
-  const [profiles, subs, audits, stats, breakdown, canceled] = await Promise.all([
+  const [profiles, subs, audits, stats, breakdown, canceled, recentViews] = await Promise.all([
     db()
       .from("profiles")
       .select("user_id, email, first_name, site_url, tool, source, onboarded_at, connected_at, checkout_started_at, last_seen_at, created_at")
@@ -113,6 +114,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     db().rpc("visit_stats", { p_since: sinceIso }),
     db().rpc("visit_breakdown", { p_since: sinceIso }),
     db().from("subscriptions").select("stripe_subscription_id", { count: "exact", head: true }).gte("canceled_at", monthStart().toISOString()),
+    db().from("page_views").select("session_id, created_at, path, source, device, referrer_host").gte("created_at", sinceIso).order("created_at", { ascending: false }).limit(1500),
   ]);
 
   const users = (profiles.data ?? []) as ProfileRow[];
@@ -186,8 +188,26 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const auditsPeriode = allAudits.filter((a) => a.created_at >= sinceIso).length;
   const etapeLabel = (id: EtapeId) => ETAPES.find((e) => e.id === id)!;
 
+  // --- Dernières visites, une ligne par visite (onglet)
+  type Vue = { session_id: string; created_at: string; path: string; source: string; device: string; referrer_host: string | null };
+  const visites = new Map<string, { debut: string; fin: string; pages: string[]; source: string; device: string; ref: string | null }>();
+  for (const v of ((recentViews.data ?? []) as Vue[]).slice().reverse()) {
+    const cur = visites.get(v.session_id);
+    if (!cur) visites.set(v.session_id, { debut: v.created_at, fin: v.created_at, pages: [v.path], source: v.source, device: v.device, ref: v.referrer_host });
+    else {
+      cur.fin = v.created_at;
+      if (cur.pages[cur.pages.length - 1] !== v.path) cur.pages.push(v.path);
+    }
+  }
+  const dernieres = [...visites.values()].sort((a, b) => (a.debut < b.debut ? 1 : -1)).slice(0, 60);
+  const duree = (a: string, b: string) => {
+    const s = Math.round((new Date(b).getTime() - new Date(a).getTime()) / 1000);
+    return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")}`;
+  };
+
   return (
     <div className="min-h-dvh bg-white">
+      <ExcludeMe />
       <header className="border-b border-line">
         <div className="container-page flex h-16 items-center justify-between">
           <Link href="/app" aria-label="Retour à mon espace">
@@ -278,6 +298,50 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <Repartition title="Pages vues" rows={pages} total={visiteurs} />
           <Repartition title="Appareil" rows={devices} total={visiteurs} />
         </div>
+
+        <section className="card mt-6 overflow-hidden">
+          <div className="border-b border-line px-5 py-3">
+            <h2 className="font-semibold">Dernières visites</h2>
+            <p className="text-xs text-muted">
+              Une ligne par visite, la plus récente en haut. Tes propres visites ne sont plus comptées depuis que tu as ouvert l&apos;admin
+              sur cet appareil.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead className="bg-block/60 text-xs text-muted">
+                <tr>
+                  <th className="px-5 py-2.5 font-medium">Arrivée</th>
+                  <th className="px-3 py-2.5 font-medium">Durée</th>
+                  <th className="px-3 py-2.5 font-medium">Vient de</th>
+                  <th className="px-3 py-2.5 font-medium">Appareil</th>
+                  <th className="px-5 py-2.5 font-medium">Pages vues, dans l&apos;ordre</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {dernieres.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-5 py-6 text-center text-muted">
+                      Pas encore de visite sur la période.
+                    </td>
+                  </tr>
+                )}
+                {dernieres.map((v) => (
+                  <tr key={v.debut + v.pages.join()} className="align-top">
+                    <td className="whitespace-nowrap px-5 py-2.5">{quand(v.debut)}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-muted">{duree(v.debut, v.fin)}</td>
+                    <td className="px-3 py-2.5 text-muted">
+                      {v.source}
+                      {v.ref && v.ref !== v.source && <span className="block text-xs">{v.ref}</span>}
+                    </td>
+                    <td className="px-3 py-2.5 text-muted">{v.device}</td>
+                    <td className="px-5 py-2.5">{v.pages.join(" → ")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
         <section className="card mt-6 overflow-hidden">
           <div className="border-b border-line px-5 py-3">

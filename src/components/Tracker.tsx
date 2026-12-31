@@ -10,6 +10,8 @@ import { useEffect } from "react";
  */
 const SID = "maavo_sid";
 export const FIRST_TOUCH = "maavo_origine";
+/** Posé sur les appareils de l'admin : ses propres visites ne sont pas comptées. */
+export const EXCLUDE = "maavo_exclu";
 
 function sessionId(): string {
   try {
@@ -29,6 +31,9 @@ export function Tracker() {
 
   useEffect(() => {
     if (!path || /^\/(admin|api|mcp|oauth|auth)(\/|$)/.test(path)) return;
+    try {
+      if (localStorage.getItem(EXCLUDE) === "1") return;
+    } catch {}
     const sid = sessionId();
     if (!sid) return;
     const q = new URLSearchParams(window.location.search);
@@ -51,5 +56,15 @@ export function Tracker() {
     }
   }, [path]);
 
+  return null;
+}
+
+/** À afficher seulement pour l'admin : marque cet appareil pour ne plus compter ses visites. */
+export function ExcludeMe() {
+  useEffect(() => {
+    try {
+      localStorage.setItem(EXCLUDE, "1");
+    } catch {}
+  }, []);
   return null;
 }

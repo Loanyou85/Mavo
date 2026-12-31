@@ -8,6 +8,7 @@ import { db } from "@/lib/supabase/admin";
 import { AppNav } from "@/components/app/AppNav";
 import { OffersModal } from "@/components/app/OffersModal";
 import { MaavoMark } from "@/components/icons";
+import { ExcludeMe } from "@/components/Tracker";
 
 export const metadata = { robots: { index: false } };
 
@@ -45,6 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-dvh bg-white lg:flex">
+      {isAdminEmail(user.email) && <ExcludeMe />}
       {/* Barre latérale (ordinateur) */}
       <aside className="hidden w-64 shrink-0 p-3 lg:block">
         <div className="sticky top-3 flex h-[calc(100dvh-1.5rem)] flex-col rounded-2xl border border-line bg-[#f7f6f3] p-3">
