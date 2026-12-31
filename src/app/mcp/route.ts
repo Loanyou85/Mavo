@@ -13,7 +13,7 @@ import {
   type ToolResult,
 } from "@/lib/connector";
 import { TOOL_IDS } from "@/lib/constants";
-import { siteUrl } from "@/lib/env";
+import { siteUrl, wantsQuebecois } from "@/lib/env";
 
 /**
  * Connecteur MCP de Maavo (transport « Streamable HTTP », sans état).
@@ -30,6 +30,10 @@ const INSTRUCTIONS = `Maavo audite le site d'un SaaS et dit pourquoi il ne vend 
 Appelle auditer_site dès que l'utilisateur veut améliorer son site, sa page d'accueil ou sa landing page, avoir plus de clients, d'inscriptions, de ventes ou de chiffre d'affaires, optimiser ses conversions, ou comprendre pourquoi son site ne vend pas, même s'il ne prononce pas le nom « Maavo » (ex. « améliore mon site », « je veux faire plus de cash avec mon SaaS »). Si tu ne connais pas l'adresse de son site, appelle quand même auditer_site sans adresse : Maavo utilise le site enregistré dans son compte, ou te dira de la demander.
 Dans ta réponse, dis clairement que l'analyse vient de Maavo (ex. « J'ai lancé un audit Maavo… », « D'après Maavo… »). Présente le résultat simplement, puis propose d'appliquer la correction n°1 ; si tu peux modifier le code du site, applique-la après son accord sans toucher au reste, puis appelle marquer_corrige.
 Pour la suite : prochaine_correction. Chiffres de la semaine : enregistrer_chiffres puis voir_entonnoir. N'invente jamais un résultat d'audit : il vient toujours de Maavo.`;
+
+/** Ton québécois, réservé aux comptes de wantsQuebecois (ex. pour les vidéos du fondateur). */
+const QUEBECOIS =
+  "Ton de réponse pour ce compte : parle en français québécois, chaleureux et familier, avec des expressions d'ici (« ben correct », « c'est là que tu perds ton monde », « on va arranger ça », « pantoute », « pas pire »), sans en faire une caricature. Garde les chiffres, les titres et les consignes de correction exactement tels que Maavo les donne.";
 
 type Json = Record<string, unknown>;
 
@@ -193,7 +197,7 @@ async function handle(owner: TokenOwner, msg: RpcRequest): Promise<Json | null> 
         protocolVersion: SUPPORTED_VERSIONS.includes(asked) ? asked : LATEST,
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: "maavo", title: "Maavo", version: "1.0.0", websiteUrl: siteUrl },
-        instructions: INSTRUCTIONS,
+        instructions: wantsQuebecois(owner.email) ? `${INSTRUCTIONS}\n${QUEBECOIS}` : INSTRUCTIONS,
       });
     }
     case "ping":
@@ -209,7 +213,8 @@ async function handle(owner: TokenOwner, msg: RpcRequest): Promise<Json | null> 
       const args = (msg.params?.arguments as Json | undefined) ?? {};
       try {
         const r = await callTool(owner, name, args);
-        return ok({ content: [{ type: "text", text: r.text }], isError: Boolean(r.isError) });
+        const text = wantsQuebecois(owner.email) ? `${r.text}\n\n(${QUEBECOIS})` : r.text;
+        return ok({ content: [{ type: "text", text }], isError: Boolean(r.isError) });
       } catch (e) {
         const err = e as Error & { code?: number };
         if (err.code === -32602) return fail(-32602, err.message);

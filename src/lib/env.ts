@@ -62,6 +62,13 @@ export function adminEmails(): string[] {
     .filter(Boolean);
 }
 
+/** Comptes qui reçoivent les réponses du connecteur en québécois : l'admin, plus TON_QUEBECOIS_EMAILS (séparés par des virgules). */
+export function wantsQuebecois(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const list = [...adminEmails(), ...(process.env.TON_QUEBECOIS_EMAILS || "").split(",")].map((e) => e.trim().toLowerCase());
+  return list.includes(email.toLowerCase());
+}
+
 /**
  * Accès complet offert (suivi + diagnostic, sans paiement) : les e-mails admin
  * et ceux de ACCES_OFFERT_EMAILS (séparés par des virgules).
