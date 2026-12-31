@@ -34,6 +34,12 @@ export default function Confidentialite() {
             n&apos;y avons jamais accès. Base légale : contrat et obligations comptables.
           </li>
           <li>
+            <strong>Mesure d&apos;audience</strong> : pages vues, site d&apos;où tu arrives, type d&apos;appareil, rattachés à un
+            identifiant aléatoire propre à l&apos;onglet. Sans cookie, sans adresse IP, sans lien avec ton compte. Pour ton compte, nous
+            gardons seulement la provenance de ta première visite et les étapes franchies (questions, connecteur, audit, paiement). But :
+            comprendre où le parcours bloque. Base légale : intérêt légitime. Conservation : 13 mois.
+          </li>
+          <li>
             <strong>Publicité (TikTok, Meta)</strong> : seulement si tu acceptes dans le bandeau cookies. Tu peux changer
             d&apos;avis via « Gérer les cookies » en bas de page.
           </li>

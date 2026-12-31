@@ -12,6 +12,9 @@ export type Profile = {
   tool: string | null;
   onboarded_at: string | null;
   connected_at: string | null;
+  source?: string | null;
+  checkout_started_at?: string | null;
+  last_seen_at?: string | null;
 };
 
 export type SubscriptionRow = {

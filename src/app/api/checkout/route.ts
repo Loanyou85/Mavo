@@ -68,6 +68,7 @@ export async function POST(req: Request) {
 
   try {
     const session = await stripe().checkout.sessions.create(params);
+    await db().from("profiles").update({ checkout_started_at: new Date().toISOString() }).eq("user_id", user.id);
     return NextResponse.json({ url: session.url });
   } catch (e) {
     console.error("Stripe Checkout", (e as Error).message);

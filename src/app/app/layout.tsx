@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { requireUser, isAdminEmail } from "@/lib/auth";
 import { displayName, ensureProfile, getAccount } from "@/lib/account";
 import { Logo } from "@/components/Logo";
+import { db } from "@/lib/supabase/admin";
 import { AppNav } from "@/components/app/AppNav";
 import { OffersModal } from "@/components/app/OffersModal";
 import { MaavoMark } from "@/components/icons";
@@ -14,6 +15,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await requireUser("/app");
   const profile = await ensureProfile(user.id, user.email);
   if (!profile.onboarded_at) redirect("/bienvenue");
+  // Dernière venue dans l'espace, notée au plus une fois par heure (page admin).
+  const seen = profile.last_seen_at;
+  if (!seen || Date.now() - new Date(seen).getTime() > 3_600_000) {
+    void db().from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("user_id", user.id).then(() => {});
+  }
   const account = await getAccount(user.id, user.email);
   const name = displayName(profile, user.email);
   const hasSub = Boolean(account.subscription);

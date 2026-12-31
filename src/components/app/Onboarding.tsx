@@ -4,7 +4,16 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveOnboarding, skipOnboarding } from "@/app/bienvenue/actions";
 import { InstallGuide, type InstallTool } from "@/components/InstallGuide";
+import { FIRST_TOUCH } from "@/components/Tracker";
 import { IconArrowLeft, IconArrowRight, IconCheck, MaavoMark } from "@/components/icons";
+
+function origine(): { ref?: string; utm_source?: string } {
+  try {
+    return JSON.parse(localStorage.getItem(FIRST_TOUCH) ?? "{}");
+  } catch {
+    return {};
+  }
+}
 
 type Step = "prep" | 1 | 2 | 3 | "connect" | "finish";
 
@@ -81,7 +90,7 @@ export function Onboarding({
   function finishQuestions() {
     setError(null);
     start(async () => {
-      const r = await saveOnboarding({ site, target, tool });
+      const r = await saveOnboarding({ site, target, tool, origine: origine() });
       if (r && "error" in r && r.error) {
         setError(r.error);
         setStep(1);
@@ -93,7 +102,7 @@ export function Onboarding({
 
   function skipAll() {
     start(async () => {
-      await skipOnboarding();
+      await skipOnboarding(origine());
       router.push("/app?offres=1");
     });
   }
