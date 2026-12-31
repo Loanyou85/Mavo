@@ -39,5 +39,11 @@ export async function POST(req: Request) {
       if (error) console.error("Suivi", error.message);
     });
 
+  // Durée de conservation : 13 mois (purge de temps en temps).
+  if (Math.random() < 0.01) {
+    const limite = new Date(Date.now() - 395 * 86_400_000).toISOString();
+    await db().from("page_views").delete().lt("created_at", limite).then(() => {});
+  }
+
   return new NextResponse(null, { status: 204 });
 }
