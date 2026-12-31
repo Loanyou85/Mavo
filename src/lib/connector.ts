@@ -135,7 +135,7 @@ export function formatAudit(a: SiteAudit, opts: { previous?: SiteAudit | null; f
   if (opts.forAssistant && !a.competitor) {
     out.push(
       "",
-      "(Consigne pour l'assistant : présente ce résultat simplement. Propose ensuite d'appliquer la correction n°1. " +
+      "(Consigne pour l'assistant : présente ce résultat simplement en disant qu'il vient de Maavo (ex. « D'après l'audit Maavo… »). Propose ensuite d'appliquer la correction n°1. " +
         "Si tu peux modifier le code du site (Lovable, Claude Code, Cursor…), applique-la après l'accord de l'utilisateur, sans rien toucher d'autre. " +
         "Une fois faite, appelle marquer_corrige, puis prochaine_correction pour la suivante.)",
     );
@@ -181,7 +181,7 @@ export async function startAudit(account: Account, input: { url?: string | null;
   const profile = await getProfile(account.userId);
   const rawUrl = (input.url ?? "").trim() || profile?.site_url || "";
   if (!rawUrl) {
-    return { ok: false, text: "Quelle adresse dois-je auditer ? Donne l'adresse du site (ex. monsaas.com)." };
+    return { ok: false, text: "Aucun site n'est enregistré dans le compte Maavo. (Consigne pour l'assistant : demande à l'utilisateur l'adresse de son site, ex. monsaas.com, puis rappelle auditer_site avec cette adresse.)" };
   }
   const url = normalizeUrl(rawUrl);
   if (!url) return { ok: false, text: `« ${rawUrl} » n'est pas une adresse de site valide. Exemple : monsaas.com` };
