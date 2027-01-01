@@ -20,7 +20,7 @@ export async function toggleFix(id: string, done: boolean) {
 export async function saveFunnelWeek(formData: FormData) {
   const user = await requireUser("/app/entonnoir");
   const account = await getAccount(user.id, user.email);
-  if (!account.info?.funnel) return { error: "Le suivi de l'entonnoir fait partie de l'offre Pro." };
+  if (!account.info?.funnel) return { error: "Le suivi de l'entonnoir n'est pas inclus dans ton forfait. Mets-le à niveau pour y accéder." };
   const site = normalizeUrl(String(formData.get("site") ?? ""));
   if (!site) return { error: "Adresse du site invalide." };
   const weekRaw = String(formData.get("week") ?? "");

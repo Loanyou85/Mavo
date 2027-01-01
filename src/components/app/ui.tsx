@@ -43,10 +43,10 @@ export function PromptBlock({ text, title = "Correction à appliquer" }: { text:
 export function Locked({ feature }: { feature: string }) {
   return (
     <div className="card mx-auto max-w-lg p-8 text-center">
-      <p className="text-lg font-semibold text-ink">{feature} est inclus dans l&apos;offre Pro</p>
+      <p className="text-lg font-semibold text-ink">{feature} n&apos;est pas inclus dans ton forfait</p>
       <p className="mt-2 text-muted">3 sites, 100 audits par mois, suivi de l&apos;entonnoir, avant / après et audit des concurrents.</p>
       <Link href="?offres=1&plan=pro_mensuel" scroll={false} className="btn-dark mt-6">
-        Voir l&apos;offre Pro
+        Mettre mon forfait à niveau
       </Link>
     </div>
   );
@@ -55,10 +55,10 @@ export function Locked({ feature }: { feature: string }) {
 export function NeedPlan() {
   return (
     <div className="card mx-auto max-w-lg p-8 text-center">
-      <p className="text-lg font-semibold text-ink">Choisis ton offre pour commencer</p>
+      <p className="text-lg font-semibold text-ink">Mets ton forfait à niveau pour lancer tes audits</p>
       <p className="mt-2 text-muted">Sans engagement, résiliable en 1 clic.</p>
       <Link href="?offres=1" scroll={false} className="btn-dark mt-6">
-        Voir les offres
+        Mettre mon forfait à niveau
       </Link>
     </div>
   );

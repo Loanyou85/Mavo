@@ -103,7 +103,7 @@ export function Onboarding({
   function skipAll() {
     start(async () => {
       await skipOnboarding(origine());
-      router.push("/app?offres=1");
+      router.push("/app");
     });
   }
 
@@ -285,7 +285,7 @@ export function Onboarding({
                   <p className="flex items-center gap-2 font-semibold text-success" role="status">
                     <IconCheck /> Maavo est branché
                   </p>
-                  <button type="button" onClick={() => router.push("/app?offres=1")} className="btn-dark min-h-12 rounded-full px-7 text-base">
+                  <button type="button" onClick={() => router.push("/app")} className="btn-dark min-h-12 rounded-full px-7 text-base">
                     Aller à mon espace <IconArrowRight />
                   </button>
                 </>
@@ -294,7 +294,7 @@ export function Onboarding({
                   <p className="flex items-center gap-2.5 font-semibold text-ink" role="status">
                     <span className="animate-pulse-dot h-3 w-3 rounded-full bg-[#e5534b]" /> En attente de la connexion…
                   </p>
-                  <button type="button" onClick={() => router.push("/app?offres=1")} className="text-[15px] text-muted hover:text-ink">
+                  <button type="button" onClick={() => router.push("/app")} className="text-[15px] text-muted hover:text-ink">
                     Je le ferai plus tard
                   </button>
                 </>

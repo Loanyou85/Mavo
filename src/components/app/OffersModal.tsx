@@ -37,7 +37,7 @@ export function OffersModal({ currentTier, hasSubscription, offered = false }: {
       <div className="max-h-[90dvh] overflow-y-auto px-5 pt-5 sm:px-8 sm:pt-8">
         <div className="flex items-start justify-between gap-4">
           <h2 id="offres-titre" className="title-md">
-            {hasSubscription ? "Changer d'offre" : "Choisis ton offre Maavo"}
+            {hasSubscription ? "Changer de forfait" : "Mets ton forfait Maavo à niveau"}
           </h2>
           <button type="button" onClick={close} className="btn-ghost -mt-1 -mr-2 min-h-10 px-2.5" aria-label="Fermer">
             <IconClose />

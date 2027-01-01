@@ -8,7 +8,7 @@ import { euros } from "@/lib/plans";
 export const metadata = { title: "Abonnement" };
 
 const ERREURS: Record<string, string> = {
-  "aucun-paiement": "Aucun paiement trouvé pour cette adresse : choisis d'abord une offre.",
+  "aucun-paiement": "Aucun paiement trouvé pour cette adresse : mets d'abord ton forfait à niveau.",
   portail: "L'espace de paiement est momentanément indisponible. Réessaie dans un instant.",
 };
 
@@ -34,7 +34,7 @@ export default async function AbonnementPage(props: PageProps<"/app/abonnement">
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-sm text-muted">Offre actuelle</p>
+                <p className="text-sm text-muted">Forfait actuel</p>
                 <p className="text-2xl font-semibold text-ink">
                   Maavo {i.name}
                   {account.offered && !s && <span className="ml-2 text-base font-normal text-muted">(accès offert)</span>}
@@ -70,19 +70,19 @@ export default async function AbonnementPage(props: PageProps<"/app/abonnement">
               </div>
               <div className="rounded-xl bg-block p-4">
                 <p className="text-sm text-muted">Suivi de l&apos;entonnoir</p>
-                <p className="mt-1 text-xl font-semibold">{i.funnel ? "Inclus" : "Offre Pro"}</p>
+                <p className="mt-1 text-xl font-semibold">{i.funnel ? "Inclus" : "Forfait Pro"}</p>
               </div>
             </div>
           </>
         ) : (
           <div className="text-center">
-            <p className="text-lg font-semibold text-ink">Pas encore d&apos;offre active</p>
+            <p className="text-lg font-semibold text-ink">Aucun forfait actif</p>
             <p className="mt-1 text-muted">Sans engagement, résiliable en 1 clic.</p>
           </div>
         )}
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="?offres=2" scroll={false} className="btn-dark">
-            {s ? "Changer d'offre" : "Voir les offres"}
+            {s ? "Changer de forfait" : "Mettre mon forfait à niveau"}
           </Link>
           {customer && (
             <form action="/api/portal" method="post">

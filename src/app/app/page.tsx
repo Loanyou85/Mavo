@@ -110,7 +110,7 @@ export default async function AppHome() {
 
       {account.info && (
         <p className="mt-10 text-center text-sm text-muted">
-          Offre {account.info.name}
+          Forfait {account.info.name}
           {account.offered ? " (accès offert)" : ""} · {account.auditsThisMonth} audit{account.auditsThisMonth > 1 ? "s" : ""} sur{" "}
           {account.info.auditsPerMonth} ce mois-ci
         </p>

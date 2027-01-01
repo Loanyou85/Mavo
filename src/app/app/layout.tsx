@@ -28,10 +28,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const upsell =
     !account.tier ? (
       <div className="rounded-2xl border border-accent/25 bg-gradient-to-b from-accent-soft to-white p-4">
-        <p className="font-semibold text-ink">Active Maavo</p>
+        <p className="font-semibold text-ink">Passe à la vitesse supérieure</p>
         <p className="mt-1 text-[13px] leading-snug text-muted">Audits, corrections prêtes à appliquer et suivi de l&apos;entonnoir, dans ton IA.</p>
         <Link href="?offres=1" scroll={false} className="btn-secondary mt-3 min-h-9 w-full text-sm">
-          Choisir mon offre →
+          Mettre mon forfait à niveau
         </Link>
       </div>
     ) : account.tier === "starter" && hasSub ? (
@@ -39,7 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <p className="font-semibold text-ink">Passe à Pro</p>
         <p className="mt-1 text-[13px] leading-snug text-muted">3 sites, suivi de l&apos;entonnoir et audit des concurrents.</p>
         <Link href="?offres=1&plan=pro_mensuel" scroll={false} className="btn-secondary mt-3 min-h-9 w-full text-sm">
-          Voir l&apos;offre Pro →
+          Mettre mon forfait à niveau
         </Link>
       </div>
     ) : null;
@@ -81,7 +81,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </Link>
           {!account.tier ? (
             <Link href="?offres=1" scroll={false} className="btn-dark min-h-9 px-3.5 text-sm">
-              Choisir mon offre
+              Mettre à niveau
             </Link>
           ) : (
             <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent-ink">{account.info?.name}</span>
