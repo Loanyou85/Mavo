@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getAudit } from "@/lib/connector";
+import { getAccount } from "@/lib/account";
 import { PromptBlock, ScorePill, dateFr } from "@/components/app/ui";
 import { AuditWaiting } from "@/components/app/AuditWaiting";
 import { IconCheck } from "@/components/icons";
@@ -11,8 +12,10 @@ export const metadata = { title: "Rapport d'audit" };
 export default async function AuditPage(props: PageProps<"/app/audits/[id]">) {
   const user = await requireUser("/app/audits");
   const { id } = await props.params;
-  const a = await getAudit(user.id, id);
+  const [a, account] = await Promise.all([getAudit(user.id, id), getAccount(user.id, user.email)]);
   if (!a) notFound();
+  const locked = !account.info;
+  const rest = Math.max(a.problems.length - 1, 0);
 
   if (a.status === "en_cours") return <AuditWaiting id={a.id} host={a.host} />;
 
@@ -87,6 +90,43 @@ export default async function AuditPage(props: PageProps<"/app/audits/[id]">) {
       )}
 
       <h2 className="mt-10 font-semibold text-ink">{a.competitor ? "Ce que tu peux en tirer" : "Ce qui bloque tes ventes"}, du plus coûteux au moins coûteux</h2>
+      {locked ? (
+        <>
+          {a.problems[0] && (
+            <div className="card mt-4 p-5">
+              <div className="flex gap-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent-ink">1</span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-ink">{a.problems[0].titre}</p>
+                  <p className="mt-1 text-[15px] text-muted">{a.problems[0].explication}</p>
+                </div>
+              </div>
+            </div>
+          )}
+          <div className="relative mt-5 overflow-hidden rounded-2xl border border-line">
+            <div aria-hidden="true" className="space-y-3 p-5 blur-[6px] select-none">
+              {[0, 1, 2].map((k) => (
+                <div key={k} className="rounded-xl bg-block p-4">
+                  <div className="h-3.5 w-2/3 rounded bg-line" />
+                  <div className="mt-2.5 h-3 w-full rounded bg-line" />
+                  <div className="mt-1.5 h-3 w-5/6 rounded bg-line" />
+                </div>
+              ))}
+            </div>
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/70 p-6 text-center">
+              <p className="text-lg font-semibold text-ink">
+                La correction prête à appliquer{rest > 0 ? ` et ${rest} autre${rest > 1 ? "s" : ""} problème${rest > 1 ? "s" : ""}` : ""}
+              </p>
+              <p className="mt-1 max-w-md text-[15px] text-muted">
+                Débloque les consignes que ton IA applique directement dans ton code, problème par problème.
+              </p>
+              <Link href="?offres=1" scroll={false} className="btn-dark mt-5">
+                Mettre mon forfait à niveau
+              </Link>
+            </div>
+          </div>
+        </>
+      ) : (
       <ol className="mt-4 space-y-5">
         {a.problems.map((p, i) => (
           <li key={p.titre} className="card p-5">
@@ -103,6 +143,7 @@ export default async function AuditPage(props: PageProps<"/app/audits/[id]">) {
           </li>
         ))}
       </ol>
+      )}
       <p className="mt-8 text-center text-sm text-muted">
         Astuce : dans ton IA, écris « Maavo, applique ma prochaine correction ». Elle reçoit la consigne et modifie ton site.
       </p>

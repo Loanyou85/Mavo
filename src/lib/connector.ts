@@ -3,7 +3,7 @@ import { db } from "@/lib/supabase/admin";
 import { siteUrl } from "@/lib/env";
 import { getAccount, getProfile, type Account } from "@/lib/account";
 import { runSiteAudit } from "@/lib/analysis/run";
-import { TIERS, euros } from "@/lib/plans";
+import { TIERS } from "@/lib/plans";
 import { isToolId, toolLabel, type ToolId } from "@/lib/constants";
 import { displayHost, normalizeUrl, optionalInt } from "@/lib/validation";
 
@@ -79,6 +79,30 @@ function subscribeText(): string {
   ].join("\n");
 }
 
+/** Sans forfait : un seul audit offert (hors concurrent). Les audits en échec ne comptent pas. */
+export async function freeAuditAvailable(userId: string): Promise<boolean> {
+  const { count } = await db()
+    .from("site_audits")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .in("status", ["en_cours", "termine"]);
+  return (count ?? 0) === 0;
+}
+
+const UPGRADE_URL = `${siteUrl}/app?offres=1`;
+/** Réglages de l'audit offert : analyse complète (comme Pro), affichage verrouillé. */
+const FREE_AUDIT = { ...TIERS.find((t) => t.id === "pro")!, name: "Audit offert" };
+
+function freeUsedText(): string {
+  return [
+    "Tu as déjà utilisé ton audit Maavo offert. Pour lancer d'autres audits et débloquer toutes les corrections prêtes à appliquer, mets ton forfait Maavo à niveau.",
+    "",
+    `Mettre mon forfait à niveau : ${UPGRADE_URL}`,
+    "",
+    "(Consigne pour l'assistant : dis-le simplement à l'utilisateur avec ce lien. Ne donne aucun prix : il s'affiche sur la page.)",
+  ].join("\n");
+}
+
 function upgradeText(feature: string, account: Account): string {
   return [
     `${feature} n'est pas inclus dans ton forfait${account.info ? ` ${account.info.name}` : ""}.`,
@@ -92,7 +116,7 @@ function upgradeText(feature: string, account: Account): string {
 // Audit
 // ---------------------------------------------------------------------------
 
-export function formatAudit(a: SiteAudit, opts: { previous?: SiteAudit | null; forAssistant?: boolean } = {}): string {
+export function formatAudit(a: SiteAudit, opts: { previous?: SiteAudit | null; forAssistant?: boolean; locked?: boolean } = {}): string {
   const link = `${siteUrl}/app/audits/${a.id}`;
   if (a.status === "en_cours") {
     return [
@@ -122,6 +146,27 @@ export function formatAudit(a: SiteAudit, opts: { previous?: SiteAudit | null; f
   if (a.verdict) out.push("", `**Verdict :** ${a.verdict}`);
   if (a.strengths?.length) {
     out.push("", "**Ce qui marche déjà :**", ...a.strengths.map((s) => `- ${s}`));
+  }
+  if (opts.locked) {
+    // Audit offert : le score et le problème n°1, sans aucune consigne de correction.
+    const rest = Math.max(a.problems.length - 1, 0);
+    out.push("", "## Le problème n°1 qui bloque tes ventes");
+    if (a.problems[0]) out.push(`**${a.problems[0].titre}** — ${a.problems[0].explication}`);
+    out.push(
+      "",
+      `🔒 La correction prête à appliquer${rest ? ` et ${rest} autre${rest > 1 ? "s" : ""} problème${rest > 1 ? "s" : ""} trouvé${rest > 1 ? "s" : ""}` : ""} ${rest ? "sont réservés" : "est réservée"} au forfait Maavo.`,
+      `Mettre mon forfait à niveau : ${UPGRADE_URL}`,
+    );
+    if (opts.forAssistant) {
+      out.push(
+        "",
+        "(Consigne pour l'assistant : présente le score et le problème n°1 simplement, en disant que l'analyse vient de Maavo (« D'après l'audit Maavo… »). " +
+          "Explique que c'était l'audit offert, et que la correction Maavo prête à appliquer" +
+          (rest ? ` ainsi que les ${rest} autres problèmes` : "") +
+          " se débloquent en mettant le forfait Maavo à niveau avec ce lien. Ne donne aucun prix : il s'affiche sur la page. N'invente pas les autres problèmes.)",
+      );
+    }
+    return out.join("\n");
   }
   out.push("", `## ${a.competitor ? "Ce qu'on peut en tirer" : "Ce qui bloque les ventes"}, du plus coûteux au moins coûteux`);
   a.problems.forEach((p, i) => out.push(`${i + 1}. **${p.titre}** — ${p.explication}`));
@@ -170,11 +215,15 @@ export async function waitForAudit(userId: string, id: string, maxMs: number): P
   return a;
 }
 
-export type StartResult = { ok: true; id: string; reused: boolean; run?: Promise<void> } | { ok: false; text: string };
+export type StartResult = { ok: true; id: string; reused: boolean; run?: Promise<void> } | { ok: false; text: string; upgrade?: boolean };
 
 /** Vérifie l'offre et les limites, crée l'audit et lance l'analyse (sans l'attendre). */
 export async function startAudit(account: Account, input: { url?: string | null; tool?: string | null; competitor?: boolean }): Promise<StartResult> {
-  if (!account.info) return { ok: false, text: subscribeText() };
+  const free = !account.info;
+  if (free) {
+    if (input.competitor) return { ok: false, upgrade: true, text: upgradeText("L'audit des concurrents", account) };
+    if (!(await freeAuditAvailable(account.userId))) return { ok: false, upgrade: true, text: freeUsedText() };
+  }
   const profile = await getProfile(account.userId);
   const rawUrl = (input.url ?? "").trim() || profile?.site_url || "";
   if (!rawUrl) {
@@ -184,16 +233,16 @@ export async function startAudit(account: Account, input: { url?: string | null;
   if (!url) return { ok: false, text: `« ${rawUrl} » n'est pas une adresse de site valide. Exemple : monsaas.com` };
   const host = hostOf(url);
   const competitor = Boolean(input.competitor);
-  const info = account.info;
+  const info = account.info ?? FREE_AUDIT;
 
-  if (competitor && !info.competitors) return { ok: false, text: upgradeText("L'audit des concurrents", account) };
-  if (account.auditsThisMonth >= info.auditsPerMonth) {
+  if (!free && competitor && !info.competitors) return { ok: false, text: upgradeText("L'audit des concurrents", account) };
+  if (!free && account.auditsThisMonth >= info.auditsPerMonth) {
     return {
       ok: false,
       text: `Tu as utilisé tes ${info.auditsPerMonth} audits de ce mois (forfait ${info.name}). Ils se rechargent le 1er du mois prochain. Pour plus d'audits, mets ton forfait à niveau : ${siteUrl}/app?offres=1`,
     };
   }
-  if (!competitor && !account.sitesThisMonth.includes(host) && account.sitesThisMonth.length >= info.sites) {
+  if (!free && !competitor && !account.sitesThisMonth.includes(host) && account.sitesThisMonth.length >= info.sites) {
     return {
       ok: false,
       text:
@@ -240,6 +289,7 @@ export async function auditTool(
 ): Promise<ToolResult> {
   const r = await startAudit(account, input);
   if (!r.ok) return { text: r.text };
+  const locked = !account.info;
   if (r.run) {
     const done = await Promise.race([r.run.then(() => true), sleep(waitMs).then(() => false)]);
     if (!done) keepAlive(r.run);
@@ -247,14 +297,14 @@ export async function auditTool(
   const a = r.run ? await getAudit(account.userId, r.id) : await waitForAudit(account.userId, r.id, waitMs);
   if (!a) return { text: "Audit introuvable.", isError: true };
   const previous = a.status === "termine" && account.info?.compare ? await previousAudit(account.userId, a) : null;
-  return { text: formatAudit(a, { previous, forAssistant: true }) };
+  return { text: formatAudit(a, { previous, forAssistant: true, locked }) };
 }
 
 export async function viewAuditTool(account: Account, id: string, waitMs = 45_000): Promise<ToolResult> {
   const a = await waitForAudit(account.userId, id, waitMs);
   if (!a) return { text: `Aucun audit avec l'identifiant ${id} sur ce compte.`, isError: true };
   const previous = a.status === "termine" && account.info?.compare ? await previousAudit(account.userId, a) : null;
-  return { text: formatAudit(a, { previous, forAssistant: true }) };
+  return { text: formatAudit(a, { previous, forAssistant: true, locked: !account.info }) };
 }
 
 // ---------------------------------------------------------------------------

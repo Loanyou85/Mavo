@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { displayName, getAccount, getProfile } from "@/lib/account";
-import { listAudits, listFixes } from "@/lib/connector";
+import { freeAuditAvailable, listAudits, listFixes } from "@/lib/connector";
 import { AuditBox } from "@/components/app/AuditBox";
 import { ScorePill, dateFr } from "@/components/app/ui";
 import { CopyButton } from "@/components/CopyButton";
@@ -20,6 +20,7 @@ export default async function AppHome() {
   const [profile, account, audits] = await Promise.all([getProfile(user.id), getAccount(user.id, user.email), listAudits(user.id, null, 4)]);
   const site = profile?.site_url ?? "";
   const nextFix = (await listFixes(user.id)).find((f) => !f.done);
+  const freeAudit = !account.info && (await freeAuditAvailable(user.id));
   const host = site.replace(/^https?:\/\//, "") || "monsaas.com";
   const prompts = [
     `Maavo, pourquoi ${host} ne vend pas ?`,
@@ -31,7 +32,8 @@ export default async function AppHome() {
     <div className="mx-auto max-w-3xl">
       <h1 className="title-lg pt-4 text-center sm:pt-10">{greeting(displayName(profile, user.email))}</h1>
       <div className="mt-8">
-        <AuditBox defaultSite={site} active={Boolean(account.info)} competitors={Boolean(account.info?.competitors)} />
+        <AuditBox defaultSite={site} active={Boolean(account.info) || freeAudit} competitors={Boolean(account.info?.competitors)} />
+        {freeAudit && <p className="mt-3 text-center text-sm font-medium text-accent-ink">Ton premier audit est offert</p>}
       </div>
 
       {!profile?.connected_at ? (
@@ -100,9 +102,15 @@ export default async function AppHome() {
               </div>
               <p className="mt-3 text-[15px] font-medium text-ink">{nextFix.title}</p>
               {nextFix.why && <p className="mt-1 text-sm text-muted">{nextFix.why}</p>}
-              <Link href="/app/corrections" className="btn-secondary mt-4 min-h-9 text-sm">
-                Voir la consigne
-              </Link>
+              {account.info ? (
+                <Link href="/app/corrections" className="btn-secondary mt-4 min-h-9 text-sm">
+                  Voir la consigne
+                </Link>
+              ) : (
+                <Link href="?offres=1" scroll={false} className="btn-dark mt-4 min-h-9 text-sm">
+                  Débloquer la correction
+                </Link>
+              )}
             </section>
           )}
         </div>

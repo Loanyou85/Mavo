@@ -14,7 +14,7 @@ export default async function CorrectionsPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageTitle title="Corrections" sub="Une priorité à la fois : la plus rentable d'abord. Coche quand c'est fait." />
-      {!account.info && fixes.length === 0 ? (
+      {!account.info ? (
         <NeedPlan />
       ) : fixes.length === 0 ? (
         <div className="card p-10 text-center">

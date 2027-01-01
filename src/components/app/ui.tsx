@@ -55,7 +55,7 @@ export function Locked({ feature }: { feature: string }) {
 export function NeedPlan() {
   return (
     <div className="card mx-auto max-w-lg p-8 text-center">
-      <p className="text-lg font-semibold text-ink">Mets ton forfait à niveau pour lancer tes audits</p>
+      <p className="text-lg font-semibold text-ink">Cette partie est réservée au forfait Maavo</p>
       <p className="mt-2 text-muted">Sans engagement, résiliable en 1 clic.</p>
       <Link href="?offres=1" scroll={false} className="btn-dark mt-6">
         Mettre mon forfait à niveau

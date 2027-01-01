@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/supabase/admin";
 import { getUser } from "@/lib/auth";
+import { getAccount } from "@/lib/account";
 
 /** Export RGPD : toutes les données liées au compte, en JSON. */
 export async function GET() {
@@ -17,12 +18,20 @@ export async function GET() {
     db().from("subscriptions").select("status, plan, amount, interval, current_period_end, cancel_at_period_end, created_at").eq("email", user.email),
   ]);
 
+  // Sans forfait, les consignes de correction restent verrouillées (ce ne sont pas des données personnelles).
+  const locked = !(await getAccount(user.id, user.email)).info;
+  type Problem = { titre: string; explication: string; prompt?: string };
+  const auditRows = (audits.data ?? []).map((a) =>
+    locked ? { ...a, problems: ((a.problems ?? []) as Problem[]).slice(0, 1).map(({ titre, explication }) => ({ titre, explication })) } : a,
+  );
+  const fixRows = (fixes.data ?? []).map((f) => (locked ? { ...f, prompt: "(réservé au forfait Maavo)" } : f));
+
   const data = {
     exporte_le: new Date().toISOString(),
     compte: { email: user.email, profil: profile.data ?? null },
-    audits: audits.data ?? [],
+    audits: auditRows,
     entonnoir: funnel.data ?? [],
-    corrections: fixes.data ?? [],
+    corrections: fixRows,
     connexions: connections.data ?? [],
     paiements: payments.data ?? [],
     abonnements: subscriptions.data ?? [],

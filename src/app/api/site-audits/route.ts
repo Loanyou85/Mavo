@@ -11,9 +11,11 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: "Connecte-toi d'abord." }, { status: 401 });
   const body = (await req.json().catch(() => ({}))) as { url?: string; competitor?: boolean };
   const account = await getAccount(user.id, user.email);
-  if (!account.info) return NextResponse.json({ error: "Mets ton forfait à niveau pour lancer tes audits.", offres: true }, { status: 402 });
   const r = await startAudit(account, { url: body.url ?? null, competitor: body.competitor === true });
-  if (!r.ok) return NextResponse.json({ error: r.text }, { status: 400 });
+  if (!r.ok) {
+    if (r.upgrade) return NextResponse.json({ error: "Mets ton forfait à niveau pour lancer d'autres audits.", offres: true }, { status: 402 });
+    return NextResponse.json({ error: r.text }, { status: 400 });
+  }
   if (r.run) after(r.run);
   return NextResponse.json({ id: r.id });
 }
