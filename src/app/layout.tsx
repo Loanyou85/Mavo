@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: "%s · Maavo",
   },
   description:
-    "Branche Maavo sur Claude, Lovable ou Cursor : il trouve pourquoi ton site ne vend pas et ton IA applique les corrections directement dans ton code. Dès 19 €/mois.",
+    "Branche Maavo sur Claude, Lovable ou Cursor : il trouve pourquoi ton site ne vend pas et ton IA applique les corrections directement dans ton code.",
   applicationName: "Maavo",
   icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
   // Code de validation Google Search Console (méthode « balise HTML »), facultatif.

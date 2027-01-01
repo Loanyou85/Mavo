@@ -17,9 +17,9 @@ export default function InstallerPage() {
           Branche Maavo <span className="mark">en 1 minute</span>
         </h1>
         <p className="mt-4 text-lg text-muted">
-          Il te faut un compte Maavo avec une offre active.{" "}
-          <Link href="/tarifs" className="link">
-            Voir les offres
+          Il te faut d&apos;abord un compte Maavo.{" "}
+          <Link href="/connexion?inscription=1" className="link">
+            Créer mon compte
           </Link>
         </p>
         <div className="card mt-10 p-6 sm:p-8">

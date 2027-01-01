@@ -7,7 +7,6 @@ const cols: { title: string; links: [string, string][] }[] = [
     title: "Produit",
     links: [
       ["/", "Accueil"],
-      ["/tarifs", "Tarifs"],
       ["/installer", "Installer le connecteur"],
       ["/connexion", "Se connecter"],
     ],

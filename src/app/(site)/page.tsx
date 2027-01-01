@@ -93,7 +93,7 @@ export default function HomePage() {
           </p>
           <div className="mx-auto mt-9 max-w-sm">
             <GoogleButton next="/app" />
-            <p className="mt-3 text-[15px] text-muted">Sans engagement · Résiliable en 1 clic</p>
+            <p className="mt-3 text-[15px] text-muted">Compte créé en 30 secondes · Sans carte bancaire</p>
             <Link href="/connexion?inscription=1" className="mt-3 inline-block text-[15px] text-ink-soft underline underline-offset-4 hover:text-ink">
               ou continuer avec un e-mail
             </Link>
@@ -165,7 +165,7 @@ export default function HomePage() {
         <Link href="/connexion?inscription=1" className="btn-dark btn-lg mt-8 px-8">
           Je branche Maavo sur mon IA
         </Link>
-        <p className="mt-3 text-[15px] text-muted">Dès 19&nbsp;€/mois · Sans engagement</p>
+        <p className="mt-3 text-[15px] text-muted">Branché en 1 minute sur Claude, Lovable ou Cursor</p>
         {suivants.length > 0 && (
           <div className="mt-16 text-left">
             <Reviews items={suivants} offset={3} exemples={false} />
@@ -186,12 +186,9 @@ export default function HomePage() {
         <h2 className="title-lg mx-auto max-w-3xl">
           Fais vendre ton SaaS <span className="mark">dès cette semaine</span>
         </h2>
-        <p className="mx-auto mt-5 max-w-xl text-lg text-muted sm:text-xl">À partir de 19&nbsp;€/mois. Sans engagement, résiliable en 1 clic.</p>
+        <p className="mx-auto mt-5 max-w-xl text-lg text-muted sm:text-xl">Maavo trouve ce qui bloque tes ventes, ton IA le corrige dans ton code.</p>
         <div className="mx-auto mt-8 max-w-sm">
           <GoogleButton next="/app" />
-          <Link href="/tarifs" className="mt-4 inline-block text-[15px] text-ink-soft underline underline-offset-4 hover:text-ink">
-            Voir les offres
-          </Link>
         </div>
       </section>
     </>

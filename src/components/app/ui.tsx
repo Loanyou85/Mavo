@@ -56,7 +56,7 @@ export function NeedPlan() {
   return (
     <div className="card mx-auto max-w-lg p-8 text-center">
       <p className="text-lg font-semibold text-ink">Choisis ton offre pour commencer</p>
-      <p className="mt-2 text-muted">Dès 19&nbsp;€/mois, sans engagement.</p>
+      <p className="mt-2 text-muted">Sans engagement, résiliable en 1 clic.</p>
       <Link href="?offres=1" scroll={false} className="btn-dark mt-6">
         Voir les offres
       </Link>

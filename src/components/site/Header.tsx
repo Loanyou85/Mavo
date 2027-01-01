@@ -31,9 +31,6 @@ export function Header({ loggedIn }: { loggedIn: boolean }) {
               </div>
             </div>
           </div>
-          <Link href="/tarifs" className="btn-ghost hidden px-3 text-[15px] font-medium text-ink-soft sm:inline-flex">
-            Tarifs
-          </Link>
           {loggedIn ? (
             <Link href="/app" className="btn-dark min-h-10 px-4 text-[15px]">
               Mon espace

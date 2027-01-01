@@ -77,7 +77,7 @@ export default async function AbonnementPage(props: PageProps<"/app/abonnement">
         ) : (
           <div className="text-center">
             <p className="text-lg font-semibold text-ink">Pas encore d&apos;offre active</p>
-            <p className="mt-1 text-muted">Dès 19&nbsp;€/mois, sans engagement.</p>
+            <p className="mt-1 text-muted">Sans engagement, résiliable en 1 clic.</p>
           </div>
         )}
         <div className="mt-6 flex flex-wrap gap-3">
