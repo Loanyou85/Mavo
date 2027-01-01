@@ -1,0 +1,2 @@
+Plus Jakarta Sans (graisse 800, sous-ensemble latin) — Tokotype, licence SIL Open Font License 1.1 (https://openfontlicense.org).
+Utilisée uniquement pour le logo Mavo. Servie depuis le site : aucun appel à Google Fonts côté visiteur.
